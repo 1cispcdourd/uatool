@@ -495,12 +495,11 @@ body.lk #pcApp{display:none!important}
 }
 /* v3.0.179: Letter Generator form takes half the page, preview the other half */
 @media screen and (min-width:1281px){.app{grid-template-columns:1fr 1fr}}
-/* blue loading block with a percentage, while any tool is waiting for Google Sheets */
-.gs-blk{position:relative;height:30px;border-radius:8px;overflow:hidden;background:#7ea6e8;color:#fff;font:700 13px/30px system-ui,Segoe UI,Arial,sans-serif}
-.gs-blk{width:100%;margin:6px 0}
-.gs-blk i{position:absolute;left:0;top:0;bottom:0;width:0;transition:width .25s ease;background:repeating-linear-gradient(45deg,#0b3d91 0 12px,#1557b0 12px 24px);background-size:34px 34px;animation:gsstripe 1s linear infinite}
-@keyframes gsstripe{to{background-position:34px 0}}
-.gs-blk span{position:relative;display:block;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+/* loading block with a percentage, in the three colors of the theme (yellow, red, blue) */
+.gs-blk{position:relative;width:100%;height:30px;margin:6px 0;border-radius:8px;overflow:hidden;background:#dde5f1;border:1px solid #c9d3e4;color:#12306b;font:700 13px/22px system-ui,Segoe UI,Arial,sans-serif}
+.gs-blk i{position:absolute;left:0;top:0;bottom:0;width:0;transition:width .25s ease;background:repeating-linear-gradient(45deg,rgba(255,255,255,.28) 0 10px,transparent 10px 20px),linear-gradient(90deg,#f2c200 0 34%,#c8262f 34% 67%,#1e4fa0 67%);background-size:28px 28px,var(--gs,100%) 100%;animation:gsstripe 1s linear infinite}
+@keyframes gsstripe{to{background-position:28px 0,0 0}}
+.gs-blk span{position:absolute;right:5px;top:3px;display:block;padding:0 12px;height:22px;border-radius:11px;background:rgba(255,255,255,.94);white-space:nowrap;max-width:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){.gs-blk i{animation:none}}
 </style></head><body class="lk">
 <script>
@@ -510,7 +509,7 @@ body.lk #pcApp{display:none!important}
  let reqs=new Map(),seq=0,total=0,done=0,planned=0,shown=0,fin=false,t0=0,tick=0,finTm=0,planTm=0;
  const part=t=>Math.min(.9,1-Math.exp(-t/5000)),active=()=>reqs.size>0||planned>0;
  const calc=()=>{if(!total)return 0;let p=done;const n=Date.now();reqs.forEach(s=>{p+=part(n-s)});return Math.min(99,Math.floor(100*p/total))};
- const paint=()=>{const T=" "+shown+"%";inl.forEach(e=>{e.f.style.width=shown+"%";e.l.textContent=e.m+T;e.b.setAttribute("aria-valuenow",shown)})};
+ const paint=()=>{const T=" "+shown+"%";inl.forEach(e=>{e.f.style.width=shown+"%";e.f.style.setProperty("--gs",(shown>0?10000/shown:100)+"%");e.l.textContent=e.m+T;e.b.setAttribute("aria-valuenow",shown)})};
  const upd=()=>{if(active())shown=Math.max(shown,calc());paint()};
  const run=()=>{if(!tick)tick=setInterval(()=>{upd();if(!active()&&!fin){clearInterval(tick);tick=0}},150)};
  const newBatch=()=>{clearTimeout(finTm);fin=false;total=0;done=0;planned=0;shown=0;t0=Date.now()};
@@ -2344,7 +2343,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.202";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.203";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No.")S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
