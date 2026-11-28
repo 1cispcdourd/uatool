@@ -497,7 +497,7 @@ body.lk #pcApp{display:none!important}
 @media screen and (min-width:1281px){.app{grid-template-columns:1fr 1fr}}
 /* blue loading block with a percentage, while any tool is waiting for Google Sheets */
 .gs-blk{position:relative;height:30px;border-radius:8px;overflow:hidden;background:#7ea6e8;color:#fff;font:700 13px/30px system-ui,Segoe UI,Arial,sans-serif}
-.gs-blk{max-width:640px;margin:6px 0}
+.gs-blk{width:100%;margin:6px 0}
 .gs-blk i{position:absolute;left:0;top:0;bottom:0;width:0;transition:width .25s ease;background:repeating-linear-gradient(45deg,#0b3d91 0 12px,#1557b0 12px 24px);background-size:34px 34px;animation:gsstripe 1s linear infinite}
 @keyframes gsstripe{to{background-position:34px 0}}
 .gs-blk span{position:relative;display:block;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.5)}
@@ -2344,7 +2344,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.201";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.202";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No.")S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
