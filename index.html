@@ -327,7 +327,10 @@ body.lk #srDd{display:none}
 #srApp .sr-msg{min-height:1.3em;font-size:13px;color:var(--mu);margin-top:8px}#srApp .sr-msg.err{color:var(--rd);font-weight:600}
 #srApp .sr-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
 #srApp .sr-k{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
-#srApp .sr-k b{display:block;font-size:22px;color:var(--ac);line-height:1.2}#srApp .sr-k span{font-size:12px;color:var(--mu);font-weight:600}
+#srApp .sr-k b{display:block;font-size:22px;color:var(--ac);line-height:1.2}
+#srApp .sr-k{container-type:inline-size}
+#srApp .sr-k b.lg{font-size:17px;white-space:nowrap}
+@supports (width:1cqw){#srApp .sr-k b.lg{font-size:max(12px,min(22px,9cqw))}}#srApp .sr-k span{font-size:12px;color:var(--mu);font-weight:600}
 #srApp .sr-wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
 #srApp table{border-collapse:collapse;width:100%;font-size:13px}
 #srApp th,#srApp td{padding:7px 12px;border-bottom:1px solid var(--bd);white-space:nowrap;text-align:right}
@@ -2343,7 +2346,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.204";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.205";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No.")S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3365,7 +3368,7 @@ function depHtml(d,mon){if(!d.dep)return"";const u=$("#srUA").value,dl=a=>!a||!a
 function mirror(){const a=$("#srSrc"),b=$("#srYr"),c=$("#srMon"),e=$("#srMo2");if(b){b.innerHTML=a.innerHTML;b.value=a.value}if(e){e.innerHTML=c.innerHTML;e.value=c.value}}
 function render(){const d=DATA[$("#srSrc").value];if(!d)return;mirror();
  const mon=$("#srMon").value,rows=sel(rowsOf(d)).filter(r=>mon==="*"||r[3]===+mon),T=sum(rows);
- $("#srKpi").innerHTML=[["Total net premium",n2(T.P)],["Total female",n0(T.F)],["Total male",n0(T.M)],["Total members",n0(T.M+T.F)],["Total premium adjustments",n2(T.A)]].concat(xk(d,rows,mon)).map(k=>'<div class="sr-k"><span>'+k[0]+"</span><b>"+k[1]+"</b></div>").join("");
+ $("#srKpi").innerHTML=[["Total net premium",n2(T.P)],["Total female",n0(T.F)],["Total male",n0(T.M)],["Total members",n0(T.M+T.F)],["Total premium adjustments",n2(T.A)]].concat(xk(d,rows,mon)).map(k=>'<div class="sr-k"><span>'+k[0]+"</span><b"+(String(k[1]).length>11?' class="lg"':"")+">"+k[1]+"</b></div>").join("");
  const vw=$("#srView").value,byUA=vw==="ua",byBr=vw==="br",g={};(byBr?sel(dconv(d,$("#srBr").value)).filter(r=>mon==="*"||r[3]===+mon):rows).forEach(r=>{const k=byBr?r[8]:byUA?r[0]:r[1];(g[k]=g[k]||[]).push(r)});
  const body=Object.keys(g).map(k=>[k,sum(g[k])]).sort((a,b)=>b[1].P-a[1].P).map(([k,s])=>"<tr><td>"+E(byUA?(NAMES[k]||k):k)+"</td><td>"+n0(s.M)+"</td><td>"+n0(s.F)+"</td><td>"+n0(s.M+s.F)+"</td><td>"+n2(s.P)+"</td><td>"+n2(s.A)+"</td></tr>").join("");
  $("#srTbl").innerHTML='<div class="sr-wrap"><table><thead><tr><th>'+(byBr?"Branch":byUA?"UA":"Plan name")+"</th><th>Male</th><th>Female</th><th>Members</th><th>Net premium</th><th>Premium adjustments</th></tr></thead><tbody>"+(body||'<tr><td colspan="6">No data for this selection.</td></tr>')+'<tr class="sr-t"><td>Total</td><td>'+n0(T.M)+"</td><td>"+n0(T.F)+"</td><td>"+n0(T.M+T.F)+"</td><td>"+n2(T.P)+"</td><td>"+n2(T.A)+"</td></tr></tbody></table></div>"+(($("#srBr").value!=="*"||byBr)&&d.det&&!hasX(d)?'<p class="sr-mut">Totals per branch need the Google Apps Script v3.0.188: paste it and deploy a new version. Until then the cards and table above are not filtered by branch.</p>':"")+(d.bad?'<p class="sr-mut">'+d.bad+" cell(s) with a sheet error (#REF!, #VALUE!) were counted as 0.</p>":"")+'<p class="sr-mut">Updated '+d.at.toLocaleTimeString()+"</p>";
@@ -3447,7 +3450,7 @@ function filters(){opts($("#ocReg"),[["*","All regions"]].concat(uniq(11).map(x=
  opts($("#ocCmp"),[["","No comparison"]].concat(ys.map(y=>[String(y),String(y)])),1)}
 const base=()=>{const rg=$("#ocReg").value,k=$("#ocMk").value,p=$("#ocPlan").value,u=$("#ocUa").value;return ALL.filter(r=>(rg==="*"||r[11]===rg)&&(u==="*"||r[10]===u)&&(k==="*"||r[2]===k)&&(p==="*"||r[0]===p))};
 function render(){const y=$("#ocYr").value,mo=$("#ocMon").value,rows=base().filter(r=>(y==="*"||r[3]===+y)&&(mo==="*"||r[4]===+mo)),T=sum(rows);
- $("#ocKpi").innerHTML=[["Total A.R. received",n0(T.R)],["Total A.R. processed",n0(T.P)],["Total A.R. pending",n0(T.R-T.P)],["Original gross premium",n2(T.O)],["Approved total sum insured",n2(T.T)],["Approved gross premium",n2(T.G)],["Approved service fee",n2(T.S)],["Approved net premium",n2(T.N)],["Total female",n0(T.F)],["Total male",n0(T.M)],["Total members",n0(T.M+T.F)],["Refund / other",n0(T.Rf)]].map(k=>'<div class="sr-k"><span>'+k[0]+"</span><b>"+k[1]+"</b></div>").join("");
+ $("#ocKpi").innerHTML=[["Total A.R. received",n0(T.R)],["Total A.R. processed",n0(T.P)],["Total A.R. pending",n0(T.R-T.P)],["Original gross premium",n2(T.O)],["Approved total sum insured",n2(T.T)],["Approved gross premium",n2(T.G)],["Approved service fee",n2(T.S)],["Approved net premium",n2(T.N)],["Total female",n0(T.F)],["Total male",n0(T.M)],["Total members",n0(T.M+T.F)],["Refund / other",n0(T.Rf)]].map(k=>'<div class="sr-k"><span>'+k[0]+"</span><b"+(String(k[1]).length>11?' class="lg"':"")+">"+k[1]+"</b></div>").join("");
  const v=$("#ocView").value,g={};rows.forEach(r=>{const k=v==="plan"?r[0]:v==="coop"?r[1]:v==="mkt"?mk(r):v==="ua"?r[10]:r[11];(g[k]=g[k]||[]).push(r)});
  const all=Object.keys(g).map(k=>[k,sum(g[k])]).sort((a,b)=>v==="ua"?UAO.indexOf(a[0])-UAO.indexOf(b[0]):b[1].N-a[1].N),cut=all.slice(0,300);
  const body=cut.map(([k,s])=>"<tr><td>"+E(v==="ua"?uan(k):k)+"</td><td>"+n0(s.R)+"</td><td>"+n0(s.P)+"</td><td>"+n0(s.R-s.P)+"</td><td>"+n0(s.M)+"</td><td>"+n0(s.F)+"</td><td>"+n0(s.M+s.F)+"</td><td>"+n0(s.Rf)+"</td><td>"+n2(s.O)+"</td><td>"+n2(s.T)+"</td><td>"+n2(s.G)+"</td><td>"+n2(s.S)+"</td><td>"+n2(s.N)+"</td></tr>").join("");
