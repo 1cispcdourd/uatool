@@ -466,6 +466,9 @@ body.lk #srDd{display:none}
 #pcApp .pc-flt label.pc-sc{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 6px;font-size:13px;color:var(--tx)}
 #pcApp .pc-flt label.pc-sc input{width:auto;min-height:0;margin:0}
 #pcApp #pcCnt{margin-left:auto;font-size:13px;color:var(--mu)}
+#pcApp .pc-ddp .pc-mi{display:block;width:100%;text-align:left;border:0;border-radius:6px;background:transparent;padding:8px 10px;font-size:14px;font-weight:400;color:var(--tx);white-space:nowrap}
+#pcApp .pc-ddp .pc-mi:hover{background:var(--bg)}
+#pcApp .pc-ddp .pc-mi.on{color:var(--ac);font-weight:700}
 #pcApp #pcSelAll{border-color:var(--ac);color:var(--ac);background:var(--card);font-weight:600}
 #pcApp th.sel,#pcApp td.sel{width:30px;text-align:center}
 #pcApp th.sel input,#pcApp td.sel input{width:16px;height:16px;min-height:0;padding:0;margin:0;cursor:pointer}
@@ -2364,7 +2367,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.211";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.212";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No.")S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -2736,7 +2739,15 @@ const STS=["New","Renewal","Reinstated","Denied","Terminated"];
 function stNorm(v){const t=String(v==null?"":v).toLowerCase().replace(/[^a-z]/g,"");if(!t)return"";
  if(/^new/.test(t))return"New";if(/^renew/.test(t))return"Renewal";if(/^reinstat/.test(t))return"Reinstated";
  if(/^(deny|denie|declin|disapprov)/.test(t))return"Denied";if(/^terminat/.test(t))return"Terminated";return""}
-let RF={res:[],T:{}},VIS=[],scoped=false;
+let RF={res:[],T:{}},VIS=[],scoped=false,TRS=[],SORTED=false;
+const SORT={k:"",d:1};
+const SORTS=[["name","Name",["Name (A to Z)","Name (Z to A)"]],["age","Age",["Age (min)","Age (max)"]],["prem","Premium",["Premium (min)","Premium (max)"]],["eff","Effectivity",["Effectivity (earliest)","Effectivity (latest)"]],["exp","Expiry",["Expiry (earliest)","Expiry (latest)"]],["loan","Loan Amount",["Loan Amount (min)","Loan Amount (max)"]]];
+function applySort(){const t=tb();if(!t||!TRS.length)return null;
+ if(!SORT.k&&!SORTED)return null;SORTED=!!SORT.k;
+ const ord=TRS.map((_,i)=>i),fin=x=>typeof x==="number"&&!isNaN(x)?x:null;
+ const val=i=>{const o=RF.res[i]||{};switch(SORT.k){case"name":return o.active?nm(rows[i]).toLowerCase():null;case"age":return fin(o.age);case"prem":return fin(o.pd);case"eff":return fin(o.ef);case"exp":return fin(o.ex);case"loan":return fin(o.si)}return null};
+ if(SORT.k){const V=ord.map(val);ord.sort((a,b)=>{const x=V[a],y=V[b];if(x==null&&y==null)return a-b;if(x==null)return 1;if(y==null)return -1;if(x===y)return a-b;return(x<y?-1:1)*SORT.d})}
+ const fr=document.createDocumentFragment();ord.forEach(i=>fr.appendChild(TRS[i]));t.appendChild(fr);return ord}
 const SEL=new Set(),FLT={q:"",amin:"",amax:"",cmin:"",cmax:"",st:{},scope:false};
 function filtOn(){return!!(FLT.q.trim()||FLT.amin.trim()||FLT.amax.trim()||FLT.cmin.trim()||FLT.cmax.trim()||STS.some(k=>FLT.st[k]))}
 function computeVis(){
@@ -2752,7 +2763,9 @@ function computeVis(){
 function recalc(){RF=PCX.calcAll(rows,core());computeVis();
  scoped=FLT.scope&&filtOn();
  R=scoped?PCX.calcAll(rows.map((r,i)=>VIS[i]===false?mk():r),core()):RF}
-function applyView(){const t=tb();if(!t)return;Array.prototype.forEach.call(t.rows,tr=>{tr.hidden=VIS[+tr.dataset.i]===false;const c=tr.querySelector("[data-sel]");if(c)c.checked=SEL.has(+tr.dataset.i)});updateFlt()}
+function applyView(){const t=tb();if(!t)return;applySort();let n=0;
+ Array.prototype.forEach.call(t.rows,tr=>{const i=+tr.dataset.i;tr.hidden=VIS[i]===false;const c=tr.querySelector("[data-sel]");if(c)c.checked=SEL.has(i);
+  const nc=tr.querySelector("td.n");if(nc)nc.textContent=SORT.k?(tr.hidden?"":String(++n)):String(i+1)});updateFlt()}
 function updateFlt(){const m=root.querySelector("#pcCnt");if(!m)return;
  let tot=0,sh=0;RF.res.forEach((o,i)=>{if(o.active){tot++;if(VIS[i]!==false)sh++}});
  m.textContent=filtOn()?"Showing "+sh+" of "+tot+" members":tot+" member"+(tot===1?"":"s");
@@ -2760,7 +2773,9 @@ function updateFlt(){const m=root.querySelector("#pcCnt");if(!m)return;
  const v=[];rows.forEach((_,i)=>{if(VIS[i]!==false&&RF.res[i]&&RF.res[i].active)v.push(i)});const all=v.length>0&&v.every(i=>SEL.has(i));
  const a=root.querySelector("#pcAll");if(a)a.checked=all;
  const sa=root.querySelector("#pcSelAll");if(sa)sa.textContent=all?"Deselect all":"Select all";
- const on={cov:!!(FLT.cmin.trim()||FLT.cmax.trim()),age:!!(FLT.amin.trim()||FLT.amax.trim()),st:STS.some(k=>FLT.st[k])};
+ const on={cov:!!(FLT.cmin.trim()||FLT.cmax.trim()),st:STS.some(k=>FLT.st[k])};if(SORT.k)on["s_"+SORT.k]=true;
+ root.querySelectorAll("[data-sort]").forEach(b=>b.classList.toggle("on",SORT.k===b.dataset.sort&&SORT.d===+b.dataset.dir));
+ {const ab=root.querySelector("[data-sort].on");if(ab)m.textContent+=" \u00b7 Sorted by "+ab.textContent}
  root.querySelectorAll("[data-dd]").forEach(b=>b.classList.toggle("on",!!on[b.dataset.dd]));
  const cn=root.querySelector("#pcStN");if(cn){const n=STS.filter(k=>FLT.st[k]).length;cn.textContent=n?String(n):""}}
 function closeDD(){root.querySelectorAll("[data-ddp]").forEach(p=>p.hidden=true);root.querySelectorAll("[data-dd]").forEach(b=>b.setAttribute("aria-expanded","false"))}
@@ -2824,7 +2839,7 @@ root.innerHTML='<h1>Premium calculator</h1>'
 +   '<div class="pc-fb">'
 +   '<div class="pc-dd"><button type="button" class="pc-ddb" data-dd="cov" aria-haspopup="true" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>Coverage<span class="cr" aria-hidden="true">&#9662;</span></button><div class="pc-ddp" data-ddp="cov" hidden><div class="pc-rg"><label>Minimum<input data-q="cmin" inputmode="decimal" placeholder="Min" aria-label="Minimum coverage" autocomplete="off"></label><label>Maximum<input data-q="cmax" inputmode="decimal" placeholder="Max" aria-label="Maximum coverage" autocomplete="off"></label></div></div></div>'
 +   '<div class="pc-dd"><button type="button" class="pc-ddb" data-dd="st" aria-haspopup="true" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 21V4M5 4h13l-3 4 3 4H5"/></svg>Status<span class="cn" id="pcStN"></span><span class="cr" aria-hidden="true">&#9662;</span></button><div class="pc-ddp" data-ddp="st" hidden>'+STS.map(k=>'<label class="pc-opt"><input type="checkbox" data-qs="'+k+'"> '+k+'</label>').join("")+'</div></div>'
-+   '<div class="pc-dd"><button type="button" class="pc-ddb" data-dd="age" aria-haspopup="true" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Age<span class="cr" aria-hidden="true">&#9662;</span></button><div class="pc-ddp" data-ddp="age" hidden><div class="pc-rg"><label>Minimum<input data-q="amin" inputmode="numeric" placeholder="Min" aria-label="Minimum age" autocomplete="off"></label><label>Maximum<input data-q="amax" inputmode="numeric" placeholder="Max" aria-label="Maximum age" autocomplete="off"></label></div></div></div>'
++   SORTS.map(sd=>'<div class="pc-dd"><button type="button" class="pc-ddb" data-dd="s_'+sd[0]+'" aria-haspopup="true" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M15 6h6M15 12h4M15 18h2"/></svg>'+sd[1]+'<span class="cr" aria-hidden="true">&#9662;</span></button><div class="pc-ddp" data-ddp="s_'+sd[0]+'" hidden>'+sd[2].map((l,j)=>'<button type="button" class="pc-mi" data-sort="'+sd[0]+'" data-dir="'+(j?-1:1)+'">'+l+'</button>').join("")+'</div></div>').join("")
 +   '<label class="pc-sc"><input type="checkbox" data-q="scope"> Also apply to the Summary, other tabs and Excel download</label><button type="button" id="pcFclr">Clear filters</button><span id="pcCnt" role="status" aria-live="polite"></span>'
 +   '</div>'
 +  '</div>'
@@ -2839,9 +2854,9 @@ const sec=p=>root.querySelector('section[data-p="'+p+'"]');
 /* ---------- member table ---------- */
 const rowHTML=i=>'<tr data-i="'+i+'"><td class="sel"><input type="checkbox" data-sel aria-label="Select row '+(i+1)+' to delete"></td><td class="n">'+(i+1)+'</td>'+F.map(f=>f[0]==="st"?stCell(i,f):'<td><input data-f="'+f[0]+'" style="width:'+f[2]+'px" value="'+esc(rows[i][f[0]])+'" aria-label="'+f[1]+', row '+(i+1)+'" autocomplete="off"'+(f[0]==="si"||f[0]==="pd"?' inputmode="decimal"':'')+'></td>').join("")
  +'<td class="r" data-c="age"></td><td class="r" data-c="term"></td><td class="r" data-c="rate"></td><td class="r"><input data-f="md" data-c="due" class="pc-md" inputmode="decimal" style="width:100px;text-align:right" aria-label="Premium due, type to replace the computed amount, row '+(i+1)+'" autocomplete="off"></td><td class="r" data-c="diff"></td><td class="c" data-c="uo"></td><td class="note" data-c="msg"></td><td><button type="button" class="pc-x" data-del title="Remove this row" aria-label="Remove row '+(i+1)+'">&times;</button></td></tr>';
-function buildTable(){SEL.clear();tb().innerHTML=rows.map((_,i)=>rowHTML(i)).join("");recalc();paintAll();applyView()}
+function buildTable(){SEL.clear();SORTED=false;tb().innerHTML=rows.map((_,i)=>rowHTML(i)).join("");TRS=Array.from(tb().rows);recalc();paintAll();applyView()}
 function paintRow(i){
- const tr=tb().rows[i];if(!tr)return;const o=R.res[i]||{},c=k=>tr.querySelector('[data-c="'+k+'"]');
+ const tr=TRS[i];if(!tr)return;const o=R.res[i]||{},c=k=>tr.querySelector('[data-c="'+k+'"]');
  c("age").textContent=o.ok?o.age:"";c("term").textContent=o.ok?o.term:"";c("rate").textContent=o.ok?fr(o.rate):o.rate==="Error"?"Error":"";
  {const d=c("due");d.placeholder=o.ok?f2(o.dueAuto):"";d.classList.toggle("pc-man",!!o.manual)}{const gi=tr.querySelector('[data-f="gn"]');if(gi){const e=gnEff(i);gi.placeholder=o.active&&!e.unk&&e.guess?e.g:"";gi.title=gi.placeholder?"Guessed from the first name. Type M or F to change it.":"M or F"}}c("diff").textContent=o.ok?fp(o.diff):"";
  const u=c("uo");u.textContent=o.ok?o.uo:"";u.className="c"+(o.uo==="U"?" pc-u":o.uo==="O"?" pc-o":"");
@@ -2953,6 +2968,7 @@ function refresh(){recalc();R.res.forEach((_,i)=>paintRow(i));paintSum();paintMs
 
 /* ---------- events ---------- */
 root.addEventListener("click",e=>{
+ const so=e.target.closest("[data-sort]");if(so){const k=so.dataset.sort,d=+so.dataset.dir;if(SORT.k===k&&SORT.d===d)SORT.k="";else{SORT.k=k;SORT.d=d}closeDD();applyView();return}
  const dd=e.target.closest("[data-dd]");if(dd){const p=root.querySelector('[data-ddp="'+dd.dataset.dd+'"]'),open=p.hidden;closeDD();if(open){p.hidden=false;dd.setAttribute("aria-expanded","true")}return}
  if(e.target.id==="pcSbtn"){onFilter();return}
  if(e.target.id==="pcSelAll"){const v=[];rows.forEach((_,i)=>{if(VIS[i]!==false&&RF.res[i]&&RF.res[i].active)v.push(i)});const all=v.length>0&&v.every(i=>SEL.has(i));v.forEach(i=>{if(all)SEL.delete(i);else SEL.add(i)});applyView();return}
@@ -2991,8 +3007,8 @@ root.addEventListener("change",e=>{
 root.addEventListener("keydown",e=>{
  const el=e.target;if(e.key!=="Enter"||!el.dataset||!el.dataset.f)return;
  e.preventDefault();const tr=el.closest("tr"),i=+tr.dataset.i;
- if(i+1>=rows.length&&rows.length<MAXR){rows.push(mk());tb().insertAdjacentHTML("beforeend",rowHTML(rows.length-1));recalc();paintRow(rows.length-1)}
- let nx=tb().rows[i+1];while(nx&&nx.hidden)nx=nx.nextElementSibling;if(nx){const n=nx.querySelector('[data-f="'+el.dataset.f+'"]');if(n){n.focus();n.select()}}});
+ if(!SORT.k&&i+1>=rows.length&&rows.length<MAXR){rows.push(mk());tb().insertAdjacentHTML("beforeend",rowHTML(rows.length-1));TRS.push(tb().lastElementChild);recalc();paintRow(rows.length-1)}
+ let nx=tr.nextElementSibling;while(nx&&nx.hidden)nx=nx.nextElementSibling;if(nx){const n=nx.querySelector('[data-f="'+el.dataset.f+'"]');if(n){n.focus();n.select()}}});
 root.addEventListener("paste",e=>{
  const inp=e.target.closest&&e.target.closest("input[data-f]");if(!inp)return;
  const raw=(e.clipboardData||window.clipboardData).getData("text").replace(/\r/g,"").replace(/\n+$/,"");
