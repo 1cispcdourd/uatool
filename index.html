@@ -2200,7 +2200,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
  const ao=$("mgOv"),aPw=$("mgPw"),aE1=$("mgErr1"),aS1=$("mgStep1"),aS2=$("mgStep2"),aU=$("mgUser"),aT=$("mgTmp"),aM=$("mgMsg");
  let aH=null,aP=null,abz=false;
  aU.append(Object.assign(document.createElement("option"),{value:"",textContent:"Select a UA"}),...UA.map(n=>Object.assign(document.createElement("option"),{value:n,textContent:n})));
- const aSay=(t,ok)=>{aM.textContent=t;aM.style.color=ok?"#15803d":""};
+ const aSay=(t,ok)=>{if(window.GSP&&/^(Loading|Saving)/.test(t||"")){GSP.mount(aM,String(t).replace(/[.\u2026]+$/,"")+"\u2026");aM.style.color="";return}if(window.GSP)GSP.unmount(aM);aM.textContent=t;aM.style.color=ok?"#15803d":""};
  const mgClose=()=>{aH=aP=null;ao.classList.remove("wide");$("mgRst").hidden=true;aPw.value=aT.value=$("mgN1").value=$("mgN2").value="";ao.classList.remove("on")};
  $("mgOpen").addEventListener("click",()=>{aH=aP=null;aPw.value="";aE1.textContent="";aS1.hidden=false;aS2.hidden=true;ao.classList.add("on");aPw.focus()});
  $("mgClose1").addEventListener("click",mgClose);$("mgClose2").addEventListener("click",mgClose);
@@ -2331,7 +2331,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.208";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.209";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No.")S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3048,6 +3048,7 @@ try{const z=JSON.parse(localStorage.getItem("uwn_mx")||sessionStorage.getItem("u
 const mxCall=async(a,o)=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),60000);try{const r=await fetch(DIR_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action:a,key:DIR_KEY,token:AUTH.tok},o)),signal:ac.signal});return await r.json()}catch(e){return null}finally{clearTimeout(t)}};
 const $q=s=>root.querySelector(s);
 function mxStatus(extra,err){const el=$q("#pcMxSt");if(!el)return;
+ if(window.GSP&&/^(Loading|Saving)/.test(extra||"")){GSP.mount(el,String(extra).replace(/[.\u2026]+$/,"")+"\u2026");return}if(window.GSP)GSP.unmount(el);
  const n=MX.list.filter(x=>x.m).length;
  el.textContent=extra||(MX.live&&MX.src?("Matrix: "+MX.src.label+" \u00b7 "+n+" cooperatives"+(MX.at?" \u00b7 loaded "+MX.at.toLocaleTimeString():"")):"Using the built-in list ("+n+" cooperatives from the matrix saved with the page, "+MXB.d+"). Open the list once to read the saved Google Sheet.");
  el.classList.toggle("err",!!err)}
@@ -3382,7 +3383,7 @@ root.innerHTML='<h1>Matrix of Commission</h1>'
 +'<div class="mc-card"><label for="mcQ" class="mc-mut" style="display:block;margin:0 0 6px">Cooperative (type the start of any word in the name, or press the arrow)</label>'
 +'<div class="mc-cb"><input id="mcQ" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="mcLs" aria-autocomplete="list" placeholder="Type the cooperative name">'
 +'<button type="button" id="mcBtn" aria-label="Show the list of cooperatives" title="Show the list">&#9662;</button><button type="button" id="mcX" aria-label="Clear" title="Clear" hidden>&times;</button><ul class="mc-ls" id="mcLs" role="listbox" hidden></ul></div>'
-+'<div class="mc-st" id="mcSt"></div><button type="button" class="mc-btn" id="mcRef">Refresh from Google Sheet</button></div><div id="mcOut"></div>';
++'<div class="mc-st" id="mcSt"></div><div id="mcLoad"></div><button type="button" class="mc-btn" id="mcRef">Refresh from Google Sheet</button></div><div id="mcOut"></div>';
 const $=s=>root.querySelector(s),q=$("#mcQ"),ls=$("#mcLs");
 function info(extra,err){const r=S.idx;if(!r){st(extra||"",err);return}
  st("Matrix: "+(r.label||r.title||"Google Sheet")+" \u00b7 "+S.list.length+" cooperatives \u00b7 plans: "+r.plans.map(p=>p.tab+" ("+p.count+")").join(", ")+" \u00b7 "+(S.fresh?"updated ":"saved copy from ")+when(S.at)+(S.busy&&!S.fresh?", updating\u2026":"")+(extra?" \u00b7 "+extra:""),err)}
@@ -3393,8 +3394,9 @@ function restore(){if(S.idx||!AUTH||!AUTH.user)return false;const z=rd(KI);if(!z
 function st(t,err){const e=$("#mcSt");e.textContent=t||"";e.classList.toggle("err",!!err)}
 function why(r){return !r?"no answer from Google Apps Script (slow or blocked). Press Refresh.":r.error==="action"?"update the Google Apps Script to v3.0.176 and deploy a new version.":r.error==="sheet"?"the script cannot read this Google Sheet. Share it with the Google account that runs the script, run authorizeSheets once, then deploy a new version.":r.error==="format"?"no plan tab with the header NAME OF COOPERATIVE was found in this Google Sheet.":r.error==="auth"?"please log in again.":"could not load ("+(r.error||"error")+")."}
 async function load(force){
- if(S.busy||!AUTH||!AUTH.tok)return;S.busy=true;if(S.idx)info();else st("Loading the plan tabs from Google Sheets\u2026 the first load can take several seconds.");
- const r=await call("mcindex",{force:!!force});S.busy=false;
+ if(S.busy||!AUTH||!AUTH.tok)return;S.busy=true;const ld=$("#mcLoad");if(S.idx)info();else st("");
+ GSP.mount(ld,S.idx?"Updating the commission matrix from Google Sheets\u2026":"Loading the plan tabs from Google Sheets (the first load can take several seconds)\u2026");
+ const r=await call("mcindex",{force:!!force});S.busy=false;GSP.unmount(ld);ld.innerHTML="";
  if(r&&r.ok&&Array.isArray(r.coops)){S.idx=r;S.fresh=true;S.at=Date.now();S.list=r.coops.map(c=>({n:c[0],k:norm(c[0]),p:c[2]||[]}));wr(KI,{at:S.at,idx:r});
   if(force){S.cache={};S.store.c={}}info();
   if(S.sel){if(force){const c=S.list.find(x=>x.k===S.sel.k);if(c)pick(c,true)}}else if(S.store.last&&!S.data){const c=S.list.find(x=>x.k===norm(S.store.last));if(c)pick(c)}return}
@@ -3410,8 +3412,9 @@ function close(){ls.hidden=true;q.setAttribute("aria-expanded","false")}
 function mv(d){if(ls.hidden||!S.shown.length)return;S.act=(S.act+d+S.shown.length)%S.shown.length;ls.querySelectorAll("li[data-i]").forEach(li=>li.classList.toggle("on",+li.dataset.i===S.act));const a=ls.querySelector("li.on");if(a)a.scrollIntoView({block:"nearest"})}
 async function pick(c,keep){S.sel=c;q.value=c.n;$("#mcX").hidden=false;close();q.blur();if(!keep){S.plan=0;S.ent=0;S.cat="all";S.find=""}
  S.store.last=c.n;const had=S.cache[c.k];S.upd=false;
- if(had){S.data=had;if(S.plan>=had.plans.length)S.plan=0;draw()}else $("#mcOut").innerHTML='<div class="mc-mut">Reading '+esc(c.n)+" from the matrix\u2026</div>";
- const r=await call("mccoop",{name:c.n});if(S.sel!==c)return;
+ const ld=$("#mcLoad");GSP.unmount(ld);ld.innerHTML="";
+ if(had){S.data=had;if(S.plan>=had.plans.length)S.plan=0;draw()}else{$("#mcOut").innerHTML="";GSP.mount(ld,"Reading "+c.n+" from the matrix\u2026")}
+ const r=await call("mccoop",{name:c.n});if(S.sel!==c)return;if(!had){GSP.unmount(ld);ld.innerHTML=""}
  if(!(r&&r.ok&&Array.isArray(r.plans))){if(!had){$("#mcOut").innerHTML="";st("Could not read this cooperative: "+why(r),true)}return}
  const same=had&&JSON.stringify(had.plans)===JSON.stringify(r.plans);S.cache[c.k]=r;S.store.c[c.k]={t:Date.now(),d:r};saveStore();S.upd=true;
  if(!same){S.data=r;if(S.plan>=r.plans.length)S.plan=0;draw()}else stamp()}
