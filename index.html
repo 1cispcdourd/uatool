@@ -440,6 +440,24 @@ body.lk #srDd{display:none}
 #pcApp .pc-st.late{background:var(--ns-warn);color:var(--ns-warnfg)}
 #pcApp .pc-st.ok{background:color-mix(in srgb,var(--ns-f) 18%,var(--card));color:var(--ns-f)}
 #pcApp .pc-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+#pcApp .pc-flt{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 16px;align-items:end;margin:0 0 10px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}
+#pcApp .pc-flt label{display:block;font-size:12px;color:var(--mu);margin:0 0 3px}
+#pcApp .pc-rng{display:flex;align-items:center;gap:6px}
+#pcApp .pc-rng input{flex:1;min-width:0}
+#pcApp .pc-rng span{font-size:12px;color:var(--mu)}
+#pcApp .pc-flt .pc-fw{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+#pcApp .pc-flt .pc-fw>b{font-size:12px;font-weight:600;color:var(--mu);margin-right:2px}
+#pcApp .pc-flt label.pc-chip{display:inline-flex;align-items:center;gap:6px;margin:0;padding:4px 11px;border:1px solid var(--bd);border-radius:999px;background:var(--card);color:var(--tx);font-size:13px;cursor:pointer}
+#pcApp .pc-flt label.pc-chip:has(input:checked){background:var(--ac);border-color:var(--ac);color:#fff}
+#pcApp .pc-flt label.pc-chip input,#pcApp .pc-flt label.pc-sc input{width:auto;min-height:0;margin:0}
+#pcApp .pc-flt label.pc-sc{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;color:var(--tx)}
+#pcApp #pcCnt{font-size:13px;color:var(--mu);margin-left:auto}
+#pcApp th.sel,#pcApp td.sel{width:30px;text-align:center}
+#pcApp th.sel input,#pcApp td.sel input{width:16px;height:16px;min-height:0;padding:0;margin:0;cursor:pointer}
+#pcApp #pcDelSel:not(:disabled){border-color:#d92d20;color:#d92d20}
+#pcApp #pcDelSel:disabled{opacity:.5;cursor:default}
+#pcApp #pcTbl tr[hidden]{display:none}
+#pcApp #pcTbl select{font:inherit;font-size:13px;padding:3px 4px}
 #pcApp .pc-wrap{overflow:auto;max-height:70vh;border:1px solid var(--bd);border-radius:10px;background:var(--card)}
 #pcApp table{border-collapse:collapse;font-size:13px;width:100%}
 #pcApp th,#pcApp td{padding:4px 6px;border-bottom:1px solid var(--bd);white-space:nowrap;text-align:left}
@@ -2331,7 +2349,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.209";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.210";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No.")S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -2687,10 +2705,10 @@ const fp=n=>n==null||typeof n!=="number"||!isFinite(n)?"":n<0?"("+f2(-n)+")":f2(
 const fr=n=>typeof n==="number"&&isFinite(n)?String(+n.toFixed(4)):n==null?"":String(n);
 const cfg={rate:"",sf:"",opt:"1",min:"350000",max:"2000000",ov0:"36",ov1:"48",ov2:"60",usf:"10",osf:"10",gpd:"",to:"",unused:"",coop:"",arno:""};
 const core=()=>({rate:num(cfg.rate,0),sf:cfg.sf,opt:+cfg.opt,min:num(cfg.min,350000),max:num(cfg.max,2000000),ov:[num(cfg.ov0,36),num(cfg.ov1,48),num(cfg.ov2,60)],usf:cfg.usf,osf:cfg.osf,gpd:cfg.gpd,to:cfg.to,unused:cfg.unused});
-const F=[["bn","Branch",110],["ln","Last name",120],["fn","First name",120],["mi","M.I.",44],["sx","Suffix",52],["bd","Birthdate",96],["si","Sum insured",100],["ef","Eff. date",96],["ex","Exp. date",96],["pd","Premium paid",100],["gn","Gender",64]];
+const F=[["bn","Branch",110],["ln","Last name",120],["fn","First name",120],["mi","M.I.",44],["sx","Suffix",52],["bd","Birthdate",96],["si","Sum insured",100],["ef","Eff. date",96],["ex","Exp. date",96],["pd","Premium paid",100],["gn","Gender",64],["st","Status",104]];
 const DATEF={bd:1,ef:1,ex:1},AMT={si:1,pd:1,md:1};
 const amt=v=>{const n=PCX.parseNum(v);return typeof n==="number"&&!isNaN(n)?f2(n):String(v==null?"":v).trim()};
-const mk=()=>({bn:"",ln:"",fn:"",mi:"",sx:"",bd:"",si:"",ef:"",ex:"",pd:"",gn:"",md:"",mult:""});
+const mk=()=>({bn:"",ln:"",fn:"",mi:"",sx:"",bd:"",si:"",ef:"",ex:"",pd:"",gn:"",st:"",md:"",mult:""});
 let rows=Array.from({length:15},mk),R={res:[],T:{}},tab="std";
 const pcMem=window.uwnMem("uwn_pc",()=>{let n=rows.length;while(n>0&&Object.values(rows[n-1]).every(v=>!String(v).trim()))n--;return{cfg,rows:rows.slice(0,n),tab,PR:typeof PR!=="undefined"?PR:null,sendTy:typeof sendTy!=="undefined"?sendTy:null}});
 const PCSV=window.uwnMemLoad("uwn_pc");
@@ -2698,7 +2716,41 @@ if(PCSV){if(PCSV.cfg&&typeof PCSV.cfg=="object")Object.keys(cfg).forEach(k=>{if(
  if(Array.isArray(PCSV.rows)){const L=PCSV.rows.slice(0,MAXR).map(r=>{const o=mk();if(r&&typeof r=="object")Object.keys(o).forEach(k=>{if(typeof r[k]=="string")o[k]=r[k]});return o});while(L.length<15)L.push(mk());rows=L}
  if(["std","under","over","late","sub","pro"].includes(PCSV.tab))tab=PCSV.tab}
 const nm=r=>{const a=[r.fn,r.mi,r.sx].map(x=>String(x||"").trim()).filter(Boolean).join(" "),l=String(r.ln||"").trim();return l&&a?l+", "+a:l||a};
-function recalc(){R=PCX.calcAll(rows,core())}
+/* ---------- Status, filters, name search, select to delete (v3.0.210) ---------- */
+const STS=["New","Renewal","Reinstated","Denied","Terminated"];
+function stNorm(v){const t=String(v==null?"":v).toLowerCase().replace(/[^a-z]/g,"");if(!t)return"";
+ if(/^new/.test(t))return"New";if(/^renew/.test(t))return"Renewal";if(/^reinstat/.test(t))return"Reinstated";
+ if(/^(deny|denie|declin|disapprov)/.test(t))return"Denied";if(/^terminat/.test(t))return"Terminated";return""}
+let RF={res:[],T:{}},VIS=[],scoped=false;
+const SEL=new Set(),FLT={q:"",amin:"",amax:"",cmin:"",cmax:"",st:{},scope:false};
+function filtOn(){return!!(FLT.q.trim()||FLT.amin.trim()||FLT.amax.trim()||FLT.cmin.trim()||FLT.cmax.trim()||STS.some(k=>FLT.st[k]))}
+function computeVis(){
+ const on=filtOn(),q=FLT.q.toLowerCase().split(/[\s,]+/).filter(Boolean),sts=STS.filter(k=>FLT.st[k]);
+ const lim=k=>FLT[k].trim()?num(FLT[k],null):null,a0=lim("amin"),a1=lim("amax"),c0=lim("cmin"),c1=lim("cmax");
+ VIS=RF.res.map((o,i)=>{
+  if(!on)return true;const r=rows[i]||{};
+  if(q.length){const h=[r.ln,r.fn,r.mi,r.sx].join(" ").toLowerCase().replace(/[.,]/g," ");if(!q.every(t=>h.includes(t)))return false}
+  if(sts.length&&sts.indexOf(r.st)<0)return false;
+  if(a0!=null||a1!=null){const a=typeof o.age==="number"&&!isNaN(o.age)?o.age:null;if(a==null||(a0!=null&&a<a0)||(a1!=null&&a>a1))return false}
+  if(c0!=null||c1!=null){const c=typeof o.si==="number"&&isFinite(o.si)?o.si:null;if(c==null||(c0!=null&&c<c0)||(c1!=null&&c>c1))return false}
+  return true})}
+function recalc(){RF=PCX.calcAll(rows,core());computeVis();
+ scoped=FLT.scope&&filtOn();
+ R=scoped?PCX.calcAll(rows.map((r,i)=>VIS[i]===false?mk():r),core()):RF}
+function applyView(){const t=tb();if(!t)return;Array.prototype.forEach.call(t.rows,tr=>{tr.hidden=VIS[+tr.dataset.i]===false;const c=tr.querySelector("[data-sel]");if(c)c.checked=SEL.has(+tr.dataset.i)});updateFlt()}
+function updateFlt(){const m=root.querySelector("#pcCnt");if(!m)return;
+ let tot=0,sh=0;RF.res.forEach((o,i)=>{if(o.active){tot++;if(VIS[i]!==false)sh++}});
+ m.textContent=filtOn()?"Showing "+sh+" of "+tot+" members":tot+" member"+(tot===1?"":"s");
+ const d=root.querySelector("#pcDelSel");if(d){d.textContent="Delete selected ("+SEL.size+")";d.disabled=!SEL.size}
+ const a=root.querySelector("#pcAll");if(a){const v=[];rows.forEach((_,i)=>{if(VIS[i]!==false)v.push(i)});a.checked=v.length>0&&v.every(i=>SEL.has(i))}}
+function onFilter(){if(!FLT.scope&&!scoped){computeVis();applyView();return}
+ recalc();R.res.forEach((_,i)=>paintRow(i));paintSum();paintMsg();paintTab();applyView()}
+function clearFlt(){FLT.q=FLT.amin=FLT.amax=FLT.cmin=FLT.cmax="";STS.forEach(k=>FLT.st[k]=false);
+ root.querySelectorAll("[data-q]").forEach(el=>{if(el.dataset.q!=="scope")el.value=""});root.querySelectorAll("[data-qs]").forEach(el=>el.checked=false);onFilter()}
+function delSel(){const n=SEL.size;if(!n)return;
+ if(!confirm("Delete the "+n+" selected member"+(n>1?"s":"")+"? This cannot be undone."))return;
+ rows=rows.filter((_,i)=>!SEL.has(i));while(rows.length<15)rows.push(mk());SEL.clear();buildTable();refresh()}
+const stCell=(i,f)=>'<td><select data-f="st" style="width:'+f[2]+'px" aria-label="Status, row '+(i+1)+'"><option value=""></option>'+STS.map(k=>'<option'+(rows[i].st===k?' selected':'')+'>'+k+'</option>').join("")+'</select></td>';
 
 
 /* ---------- Gender (v3.0.147): typed or uploaded value, else a guess from the first name ---------- */
@@ -2741,9 +2793,16 @@ root.innerHTML='<h1>Premium calculator</h1>'
 + '<details id="pcMx"><summary>Commission matrix (Google Sheet)</summary><p class="pc-mut" id="pcMxSt">Using the built-in list.</p><div class="pc-grid" style="margin-top:6px" hidden><div class="pc-f"><label for="pc_mxn">Name of the matrix</label><input id="pc_mxn" autocomplete="off" placeholder="e.g. Mindanao matrix 2027"></div><div class="pc-f pc-wide"><label for="pc_mxl">Google Sheet link (open the LPPI tab, then copy the link)</label><input id="pc_mxl" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/..."></div></div><div class="pc-bar"><button type="button" id="pcMxSave" hidden>Save matrix link</button><button type="button" id="pcMxRef">Refresh matrix</button></div><p class="pc-mut">The matrix link is saved by the Administrator.</p><p class="pc-mut">The list is read from the LPPI tab of the saved Google Sheet (coop service fee 18-65, coop service fee overage, gross annual rate, NEL and the overage rates). All UAs use the same saved link. Share the sheet with the Google account that runs the Apps Script.</p></details></div>'
 + '<div class="pc-box"><h2>Summary</h2><div id="pcSum"></div></div>'
 + '<div class="pc-box"><h2>Members</h2>'
-+  '<p class="pc-mut">Upload a CSV or Excel file with the button below, or paste rows from Excel into any cell, in this column order: Branch, Last name, First name, M.I., Suffix, Birthdate, Sum insured, Eff. date, Exp. date, Premium paid, Gender (optional). Slash dates are read as month/day/year.</p>'
-+  '<div class="pc-bar"><button type="button" id="pcAdd">Add 10 rows</button><button type="button" id="pcClr">Clear all rows</button><button type="button" id="pcUp" title="Fill the rows from a CSV or Excel file">Upload CSV / Excel</button><input type="file" id="pcFile" accept=".csv,.tsv,.txt,.xlsx,.xlsm,text/csv" hidden aria-label="Upload a CSV or Excel file of members"><button type="button" class="p" id="pcXl">Download results (.xlsx)</button></div>'
-+  '<div class="pc-wrap"><table id="pcTbl"><thead><tr><th>No.</th>'+F.map(f=>'<th>'+f[1]+'</th>').join("")+'<th>Age</th><th>Term (mo.)</th><th>Rate</th><th title="Type an amount to replace the computed premium due">Premium due (editable)</th><th>Over / (Under)</th><th>U/O</th><th>Note</th><th></th></tr></thead><tbody></tbody></table></div></div>'
++  '<p class="pc-mut">Upload a CSV or Excel file with the button below, or paste rows from Excel into any cell, in this column order: Branch, Last name, First name, M.I., Suffix, Birthdate, Sum insured, Eff. date, Exp. date, Premium paid, Gender (optional), Status (optional: New, Renewal, Reinstated, Denied or Terminated). Slash dates are read as month/day/year.</p>'
++  '<div class="pc-bar"><button type="button" id="pcAdd">Add 10 rows</button><button type="button" id="pcClr">Clear all rows</button><button type="button" id="pcUp" title="Fill the rows from a CSV or Excel file">Upload CSV / Excel</button><input type="file" id="pcFile" accept=".csv,.tsv,.txt,.xlsx,.xlsm,text/csv" hidden aria-label="Upload a CSV or Excel file of members"><button type="button" id="pcDelSel" disabled title="Tick the boxes in the first column, then delete those members">Delete selected (0)</button><button type="button" class="p" id="pcXl">Download results (.xlsx)</button></div>'
++  '<div class="pc-flt" role="search" aria-label="Filter the members">'
++   '<div><label for="pcQ">Search name</label><input id="pcQ" type="search" data-q="q" placeholder="Last or first name" autocomplete="off"></div>'
++   '<div><label>Age</label><div class="pc-rng"><input data-q="amin" inputmode="numeric" placeholder="Min" aria-label="Minimum age" autocomplete="off"><span>to</span><input data-q="amax" inputmode="numeric" placeholder="Max" aria-label="Maximum age" autocomplete="off"></div></div>'
++   '<div><label>Coverage (sum insured)</label><div class="pc-rng"><input data-q="cmin" inputmode="decimal" placeholder="Min" aria-label="Minimum coverage" autocomplete="off"><span>to</span><input data-q="cmax" inputmode="decimal" placeholder="Max" aria-label="Maximum coverage" autocomplete="off"></div></div>'
++   '<div class="pc-fw"><b>Status</b>'+STS.map(k=>'<label class="pc-chip"><input type="checkbox" data-qs="'+k+'"> '+k+'</label>').join("")+'</div>'
++   '<div class="pc-fw"><label class="pc-sc"><input type="checkbox" data-q="scope"> Also apply the filters to the Summary, the other tabs and the Excel download</label><button type="button" id="pcFclr">Clear filters</button><span id="pcCnt" role="status" aria-live="polite"></span></div>'
++  '</div>'
++  '<div class="pc-wrap"><table id="pcTbl"><thead><tr><th class="sel"><input type="checkbox" id="pcAll" title="Select all rows shown" aria-label="Select all rows shown"></th><th>No.</th>'+F.map(f=>'<th>'+f[1]+'</th>').join("")+'<th>Age</th><th>Term (mo.)</th><th>Rate</th><th title="Type an amount to replace the computed premium due">Premium due (editable)</th><th>Over / (Under)</th><th>U/O</th><th>Note</th><th></th></tr></thead><tbody></tbody></table></div></div>'
 +'</section>'
 +'<section data-p="under" hidden></section><section data-p="over" hidden></section><section data-p="late" hidden></section><section data-p="sub" hidden></section>'
 +'<section data-p="pro" hidden></section>';
@@ -2751,9 +2810,9 @@ const tb=()=>root.querySelector("#pcTbl tbody");
 const sec=p=>root.querySelector('section[data-p="'+p+'"]');
 
 /* ---------- member table ---------- */
-const rowHTML=i=>'<tr data-i="'+i+'"><td class="n">'+(i+1)+'</td>'+F.map(f=>'<td><input data-f="'+f[0]+'" style="width:'+f[2]+'px" value="'+esc(rows[i][f[0]])+'" aria-label="'+f[1]+', row '+(i+1)+'" autocomplete="off"'+(f[0]==="si"||f[0]==="pd"?' inputmode="decimal"':'')+'></td>').join("")
+const rowHTML=i=>'<tr data-i="'+i+'"><td class="sel"><input type="checkbox" data-sel aria-label="Select row '+(i+1)+' to delete"></td><td class="n">'+(i+1)+'</td>'+F.map(f=>f[0]==="st"?stCell(i,f):'<td><input data-f="'+f[0]+'" style="width:'+f[2]+'px" value="'+esc(rows[i][f[0]])+'" aria-label="'+f[1]+', row '+(i+1)+'" autocomplete="off"'+(f[0]==="si"||f[0]==="pd"?' inputmode="decimal"':'')+'></td>').join("")
  +'<td class="r" data-c="age"></td><td class="r" data-c="term"></td><td class="r" data-c="rate"></td><td class="r"><input data-f="md" data-c="due" class="pc-md" inputmode="decimal" style="width:100px;text-align:right" aria-label="Premium due, type to replace the computed amount, row '+(i+1)+'" autocomplete="off"></td><td class="r" data-c="diff"></td><td class="c" data-c="uo"></td><td class="note" data-c="msg"></td><td><button type="button" class="pc-x" data-del title="Remove this row" aria-label="Remove row '+(i+1)+'">&times;</button></td></tr>';
-function buildTable(){tb().innerHTML=rows.map((_,i)=>rowHTML(i)).join("");recalc();paintAll()}
+function buildTable(){SEL.clear();tb().innerHTML=rows.map((_,i)=>rowHTML(i)).join("");recalc();paintAll();applyView()}
 function paintRow(i){
  const tr=tb().rows[i];if(!tr)return;const o=R.res[i]||{},c=k=>tr.querySelector('[data-c="'+k+'"]');
  c("age").textContent=o.ok?o.age:"";c("term").textContent=o.ok?o.term:"";c("rate").textContent=o.ok?fr(o.rate):o.rate==="Error"?"Error":"";
@@ -2863,13 +2922,15 @@ function showTab(t){tab=t;
  root.querySelectorAll("section[data-p]").forEach(s=>{s.hidden=s.dataset.p!==t});
  root.querySelector("#pcMsg").hidden=t==="pro";
  if(t==="pro"){const s=sec("pro");if(!s.firstChild)s.innerHTML=proHTML();proCalc()}else paintTab()}
-function refresh(){recalc();R.res.forEach((_,i)=>paintRow(i));paintSum();paintMsg();paintTab()}
+function refresh(){recalc();R.res.forEach((_,i)=>paintRow(i));paintSum();paintMsg();paintTab();applyView()}
 
 /* ---------- events ---------- */
 root.addEventListener("click",e=>{
  const t=e.target.closest("[data-tab]");if(t){showTab(t.dataset.tab);return}
  const d=e.target.closest("[data-del]");if(d){const i=+d.closest("tr").dataset.i;rows.splice(i,1);if(!rows.length)rows.push(mk());buildTable();refresh();return}
- if(e.target.id==="pcAdd"){for(let k=0;k<10&&rows.length<MAXR;k++)rows.push(mk());buildTable();refresh();return}
+ if(e.target.id==="pcFclr"){clearFlt();return}
+ if(e.target.id==="pcDelSel"){delSel();return}
+ if(e.target.id==="pcAdd"){if(filtOn())clearFlt();for(let k=0;k<10&&rows.length<MAXR;k++)rows.push(mk());buildTable();refresh();return}
  if(e.target.id==="pcClr"){if(rows.some(r=>Object.values(r).some(v=>String(v).trim()))&&!confirm("Clear all rows?"))return;rows=Array.from({length:15},mk);buildTable();refresh();return}
  if(e.target.id==="pcXl"){exportXlsx();return}
  if(e.target.id==="pcUp"){const fi=root.querySelector("#pcFile");if(fi)fi.click();return}
@@ -2877,6 +2938,8 @@ root.addEventListener("click",e=>{
 });
 root.addEventListener("input",e=>{
  const el=e.target;
+ if(el.dataset.q){const k=el.dataset.q;if(k==="scope")FLT.scope=el.checked;else FLT[k]=el.value;onFilter();return}
+ if(el.dataset.qs){FLT.st[el.dataset.qs]=el.checked;onFilter();return}
  if(el.dataset.s){cfg[el.dataset.s]=el.value;
   refresh();return}
  if(el.dataset.f){const i=+el.closest("tr").dataset.i;rows[i][el.dataset.f]=el.value;recalc();paintRow(i);paintSum();paintMsg();return}
@@ -2885,6 +2948,9 @@ root.addEventListener("input",e=>{
 });
 root.addEventListener("change",e=>{
  const el=e.target;
+ if(el.dataset.sel!==undefined){const i=+el.closest("tr").dataset.i;if(el.checked)SEL.add(i);else SEL.delete(i);updateFlt();return}
+ if(el.id==="pcAll"){rows.forEach((_,i)=>{if(VIS[i]!==false){if(el.checked)SEL.add(i);else SEL.delete(i)}});applyView();return}
+ if(el.dataset.f==="st"){refresh();return}
  if(el.dataset.lt){sendTy[el.dataset.lt]=el.value;return}
  if(el.dataset.f&&DATEF[el.dataset.f]){const v=PCX.parseDate(el.value);if(typeof v==="number"&&!isNaN(v)){el.value=PCX.fmtDate(v);rows[+el.closest("tr").dataset.i][el.dataset.f]=el.value;refresh()}return}
  if(el.dataset.f&&(AMT[el.dataset.f]||el.dataset.f==="gn")){const k=el.dataset.f,i=+el.closest("tr").dataset.i;el.value=k==="gn"?gnNorm(el.value):amt(el.value);rows[i][k]=el.value;refresh();return}
@@ -2896,7 +2962,7 @@ root.addEventListener("keydown",e=>{
  const el=e.target;if(e.key!=="Enter"||!el.dataset||!el.dataset.f)return;
  e.preventDefault();const tr=el.closest("tr"),i=+tr.dataset.i;
  if(i+1>=rows.length&&rows.length<MAXR){rows.push(mk());tb().insertAdjacentHTML("beforeend",rowHTML(rows.length-1));recalc();paintRow(rows.length-1)}
- const nx=tb().rows[i+1];if(nx){const n=nx.querySelector('[data-f="'+el.dataset.f+'"]');if(n){n.focus();n.select()}}});
+ let nx=tb().rows[i+1];while(nx&&nx.hidden)nx=nx.nextElementSibling;if(nx){const n=nx.querySelector('[data-f="'+el.dataset.f+'"]');if(n){n.focus();n.select()}}});
 root.addEventListener("paste",e=>{
  const inp=e.target.closest&&e.target.closest("input[data-f]");if(!inp)return;
  const raw=(e.clipboardData||window.clipboardData).getData("text").replace(/\r/g,"").replace(/\n+$/,"");
@@ -2905,13 +2971,13 @@ root.addEventListener("paste",e=>{
  const lines=raw.split("\n").map(l=>l.split("\t")),r0=+inp.closest("tr").dataset.i,c0=F.findIndex(f=>f[0]===inp.dataset.f);
  const need=Math.min(MAXR,r0+lines.length);while(rows.length<need)rows.push(mk());
  let cut=0;
- lines.forEach((cells,ri)=>{if(r0+ri>=MAXR){cut++;return}cells.forEach((v,ci)=>{const f=F[c0+ci];if(!f)return;v=v.trim();if(DATEF[f[0]]){const d=PCX.parseDate(v);if(typeof d==="number"&&!isNaN(d))v=PCX.fmtDate(d)}if(AMT[f[0]])v=amt(v);else if(f[0]==="gn")v=gnNorm(v);rows[r0+ri][f[0]]=v})});
+ lines.forEach((cells,ri)=>{if(r0+ri>=MAXR){cut++;return}cells.forEach((v,ci)=>{const f=F[c0+ci];if(!f)return;v=v.trim();if(DATEF[f[0]]){const d=PCX.parseDate(v);if(typeof d==="number"&&!isNaN(d))v=PCX.fmtDate(d)}if(AMT[f[0]])v=amt(v);else if(f[0]==="gn")v=gnNorm(v);else if(f[0]==="st")v=stNorm(v);rows[r0+ri][f[0]]=v})});
  buildTable();refresh();
  root.querySelector("#pcMsg").textContent=(cut?cut+" row"+(cut>1?"s":"")+" beyond the "+MAXR+"-row limit were not added. ":"")+(root.querySelector("#pcMsg").textContent||"")});
 
 
 /* ---------- Upload CSV / Excel (v3.0.146) ---------- */
-const UPK={bn:["branch","branchname"],ln:["lastname","surname","lname","familyname"],fn:["firstname","givenname","fname"],mi:["mi","middleinitial","minitial"],sx:["suffix","extension","ext","namesuffix"],bd:["birthdate","birthday","dateofbirth","dob","bdate"],si:["suminsured","loanamount","coverage","coverageamount","amountinsured","loan","si"],ef:["effectivity","effdate","effectivedate","effectivitydate","effectivitydate","datefrom","effectivityfrom"],ex:["expiry","expdate","expirydate","expirationdate","expiration","expiredate","dateto","expiryto"],pd:["premiumpaid","grossprem","grosspremium","premium","prempaid","grosspremiumpaid"],gn:["gender","sex"]};
+const UPK={bn:["branch","branchname"],ln:["lastname","surname","lname","familyname"],fn:["firstname","givenname","fname"],mi:["mi","middleinitial","minitial"],sx:["suffix","extension","ext","namesuffix"],bd:["birthdate","birthday","dateofbirth","dob","bdate"],si:["suminsured","loanamount","coverage","coverageamount","amountinsured","loan","si"],ef:["effectivity","effdate","effectivedate","effectivitydate","effectivitydate","datefrom","effectivityfrom"],ex:["expiry","expdate","expirydate","expirationdate","expiration","expiredate","dateto","expiryto"],pd:["premiumpaid","grossprem","grosspremium","premium","prempaid","grosspremiumpaid"],gn:["gender","sex"],st:["status","memberstatus","membershipstatus"]};
 const upn=t=>String(t==null?"":t).toLowerCase().replace(/[^a-z0-9]/g,"");
 function upCSV(text){
  text=text.replace(/^\uFEFF/,"");
@@ -2957,7 +3023,7 @@ function upRead(grid){
   const o=mk();
   for(const f in map){let v=upCell(g[map[f]]);
    if(DATEF[f])o[f]=v===""?"":dateOf(v);
-   else{v=v instanceof Date?"":typeof v==="number"?String(v):String(v).trim();o[f]=v==="-"?"":f==="gn"?gnNorm(v):AMT[f]?amt(v):v}}
+   else{v=v instanceof Date?"":typeof v==="number"?String(v):String(v).trim();o[f]=v==="-"?"":f==="gn"?gnNorm(v):f==="st"?stNorm(v):AMT[f]?amt(v):v}}
   if(!o.ln&&!o.fn){skipped++;continue}  /* total lines and notes have no name */
   rowsOut.push(o)}
  return{rows:rowsOut,skipped,header:hr>=0,coop}}
@@ -3005,7 +3071,7 @@ async function exportXlsx(){
  const sm=wb.addWorksheet("Summary");sm.columns=[{width:46},{width:22}];
  const kv=[["Rate per 1,000 (standard)",num(cfg.rate,null)],["Service fee, standard (%)",num(cfg.sf,0)],["Service fee, underpayment (%)",num(cfg.usf,0)],["Overage option",+cfg.opt],["Total borrowers",T.count],["Male",gnCounts().M],["Female",gnCounts().F],["Others",gnCounts().O],["Total sum insured",T.si],["Earliest effective date",dt(T.earliest)],["Longest expiry date",dt(T.latest)],["To date",dt(T.to)],["Duration",T.dur||null],["Status",stt(T.status)||null],["Total premium paid",T.paid],["Invoice / A.R. gross premium paid",T.gpd],["Over / (under) versus invoice",T.gpdDiff],["Total premium due",T.due],["Total over / (under) payment",T.diff],["Service fee, overage (%)",num(cfg.osf,10)],["Service fee (age 66+)",T.sfOA],["Service fee (standard)",T.sfStd],["Net premium",T.net],["Unused premium",T.unused||null],["Net premium less unused premium",T.unused?T.npd:null],["Total underpayment",T.under],["Service fee on underpayment",T.underSF],["Net underpayment",T.underNet],["Total overpayment",T.over],["Service fee on overpayment",T.overSF],["Net overpayment",T.overNet],["Approver",T.approver||null]];
  kv.forEach(a=>{const r=sm.addRow(a);if(a[1] instanceof Date)r.getCell(2).numFmt=DATE;else if(typeof a[1]==="number"&&!/borrowers|option|^(Male|Female|Others)$/.test(a[0]))r.getCell(2).numFmt=MONEY;r.getCell(1).font={bold:true};r.getCell(2).alignment={horizontal:"right"}});
- sheet("Premium calculator",[["No.",6,i=>i+1],["Branch",18,i=>rows[i].bn],["Last name",18,i=>rows[i].ln],["First name",18,i=>rows[i].fn],["M.I.",6,i=>rows[i].mi],["Suffix",8,i=>rows[i].sx],["Birthdate",12,i=>dt(o(i).bd),DATE],["Sum insured",14,i=>o(i).si,MONEY],["Eff. date",12,i=>dt(o(i).ef),DATE],["Exp. date",12,i=>dt(o(i).ex),DATE],["Premium paid",14,i=>o(i).pd,MONEY],["Gender",8,i=>gnEff(i).g],["Age",6,i=>o(i).ok?o(i).age:null],["Term (months)",9,i=>o(i).ok?o(i).term:null],["Rate",8,i=>o(i).ok?o(i).rate:null],["Premium due",14,i=>o(i).ok?o(i).due:null,MONEY],["Over / (Under)",14,i=>o(i).ok?o(i).diff:null,MONEY],["U/O",6,i=>o(i).ok?o(i).uo:null],["Note",36,i=>o(i).msg||null]],act);
+ sheet("Premium calculator",[["No.",6,i=>i+1],["Branch",18,i=>rows[i].bn],["Last name",18,i=>rows[i].ln],["First name",18,i=>rows[i].fn],["M.I.",6,i=>rows[i].mi],["Suffix",8,i=>rows[i].sx],["Birthdate",12,i=>dt(o(i).bd),DATE],["Sum insured",14,i=>o(i).si,MONEY],["Eff. date",12,i=>dt(o(i).ef),DATE],["Exp. date",12,i=>dt(o(i).ex),DATE],["Premium paid",14,i=>o(i).pd,MONEY],["Gender",8,i=>gnEff(i).g],["Status",12,i=>rows[i].st||null],["Age",6,i=>o(i).ok?o(i).age:null],["Term (months)",9,i=>o(i).ok?o(i).term:null],["Rate",8,i=>o(i).ok?o(i).rate:null],["Premium due",14,i=>o(i).ok?o(i).due:null,MONEY],["Over / (Under)",14,i=>o(i).ok?o(i).diff:null,MONEY],["U/O",6,i=>o(i).ok?o(i).uo:null],["Note",36,i=>o(i).msg||null]],act);
  const ex=(kind,more)=>[["No.",6,i=>i+1],["Name",32,i=>nm(rows[i])],["Sub-std rate x",9,i=>o(i).mult],["Rate",8,i=>o(i).rate],["Total rate",10,i=>o(i).tot],["Term (months)",9,i=>o(i).term],["Original sum insured",16,i=>o(i).si,MONEY],["Correct premium due",16,i=>o(i).corr,MONEY]].concat(kind==="over"?[]:[["Adjusted sum insured",16,i=>o(i).adj,MONEY]]).concat([["Premium paid",14,i=>o(i).paid,MONEY],more]);
  sheet("Underpayment",ex("under",["Underpayment",14,i=>o(i).under,MONEY]),items("under"),[["Total underpayment",T.under],["Service fee",T.underSF],["Net underpayment",T.underNet]]);
  sheet("Overpayment",ex("over",["Overpayment",14,i=>o(i).over,MONEY]),items("over"),[["Total overpayment",T.over],["Service fee",T.overSF],["Net overpayment",T.overNet]]);
