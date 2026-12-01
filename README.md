@@ -1,18 +1,17 @@
 # Underwriting Processing Tool
 
-A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to prepare underwriting letters, preview them as a formal letter, and download them as Word files. It also holds a premium calculator, a masterlist generator, a name splitter, an underwriting FAQ and an age calculator.
+A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to prepare underwriting letters, preview them as a formal letter, and download them as Word files. It also holds a premium calculator, a name splitter, an underwriting FAQ and an age calculator.
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.207
+**Current version:** v3.0.208
 
 ## Tools
 
 The **Underwriting Tools** button at the top opens a list of tool buttons. Pick one to switch tools (the current tool is highlighted, and the list closes after you pick). Tools, in this order:
 
 1. **Letter Generator:** prepares underwriting letters (see below).
-2. **Masterlist Generator:** builds the list of insured members as an Excel file with the 1CISP letterhead, for SIP, SGYRT, GYRT, GBLISS, YES and Special GYRT (residency 0-119 and 120 and above).
-3. **Premium Calculator:** based on the CIS computation workbook. Calculators for premium due, underpayment, overpayment, substandard rating and pro-rated premium, with an Excel download.
+2. **Premium Calculator:** based on the CIS computation workbook. Calculators for premium due, underpayment, overpayment, substandard rating and pro-rated premium, with an Excel download.
    - Premium due can be typed in to replace the computed amount (shown highlighted); it feeds the over / (under) payment, tables and letters.
    - Members with a sub-standard multiplier are compared against the multiplied premium. The total rate (rate x sub-standard rate) is rounded to 2 decimals.
    - **Late remittance** tab: lists the members whose effectivity date is more than 60 days (61 or more) before the A.R. date, which is the **To date** in Rates and settings. The Summary status then reads Late remittance. **Send to letter generator** fills the Late Remittance – Other Plans letter table (name, A.R. no. and date, effectivity date, number of days). In the letter, the A.R. No. and Date column is filled from the letter's own A.R. No. and date (left blank on purpose); the optional A.R. no. box in Rates and settings overrides it. The Excel download gets a Late remittance sheet when there are late members.
@@ -26,18 +25,18 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
      - A rate in the matrix that is not a plain number (for example `old - 7.80 / new - 12.00`) is not filled; type the rate yourself.
      - 42 built-in cooperatives from the earlier list (not in the Mindanao matrix) stay in the list; a name found in the matrix uses the matrix.
      - **Commission matrix (Google Sheet)** box (under Overage settings) shows the saved matrix and has **Refresh matrix**, which reads it again. The link itself is saved by the Administrator (Administrator panel > Sheet links); all UAs use it, like the Summary Report sheets. The script finds the tab and columns by their header names (NAME OF COOPERATIVE, COOP SERVICE FEE, GROSS ANNUAL RATE / THOUSAND, NEL, SPECIAL RATE FOR OVERAGE in rows 1 to 10), so new rows and moved columns are picked up. The page also carries a copy of the matrix (2026-11-26) so the list works before the Google Sheet is read or when it cannot be read. The Google Sheet must be shared with the Google account that runs the Apps Script; run `authorizeSheets` once.
-4. **Matrix of Commission:** pick a cooperative and read everything written for it in the commission matrix (taken from its Memorandum of Agreement), plan by plan. It reads **every visible plan tab** of the saved Google Sheet (LPPI, GYRT, GBLISS, SIP, SII, GPAI or ICARD, KOOPAMILYA, YES) and **every filled column**, using the same saved link as the Premium calculator (Commission matrix box). Nothing is written to the sheet.
+3. **Matrix of Commission:** pick a cooperative and read everything written for it in the commission matrix (taken from its Memorandum of Agreement), plan by plan. It reads **every visible plan tab** of the saved Google Sheet (LPPI, GYRT, GBLISS, SIP, SII, GPAI or ICARD, KOOPAMILYA, YES) and **every filled column**, using the same saved link as the Premium calculator (Commission matrix box). Nothing is written to the sheet.
    - Search: type the start of any word in the name; the list also shows which plan tabs the cooperative is in. A cooperative in several plans gets one button per plan tab; a cooperative with more than one row in a tab gets a Row button for each.
    - The answer is set out as questions: commission and service fee, rates, premium and coverage, age limits and overage, underwriting requirements (NEL / NML, contestability), claims, special arrangements and remarks, transferred business, MOA / proposal / master policy, and the officers and marketing agent. The Ask buttons show one question only; the search box inside the cooperative finds a word in any field (for example NEL or waived); each question has a Copy button.
    - Values are shown exactly as the Google Sheet displays them (percent signs, dates). Empty cells are left out. Header labels come from the sheet, so new columns appear without changing the page. Columns are matched by the header row (NAME OF COOPERATIVE) of each tab, so a new plan tab is picked up too; hidden tabs are ignored.
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
-5. **Age Calculator:** results appear as soon as the dates are picked, and each result has a Copy button. Dates are counted as whole days, like in Excel.
+4. **Age Calculator:** results appear as soon as the dates are picked, and each result has a Copy button. Dates are counted as whole days, like in Excel.
    - **Age:** `ROUND((Effectivity date - Birth date) / 365, 0)`
    - **Number of days:** `Date to - Date from`
    - **Number of months:** `ROUND((Date to - Date from) / (365 / 12), 0)`
    - A warning shows when the birth date is later than the effectivity date, or Date to is earlier than Date from.
-6. **Name Splitter:** upload an Excel masterlist (`.xlsx`, `.xlsm`) and download a copy with Surname, Extension, First name and Middle name columns added beside the original names. It runs in the browser; the file never leaves the computer. Old `.xls` files must be saved as `.xlsx` first.
-7. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+5. **Name Splitter:** upload an Excel masterlist (`.xlsx`, `.xlsm`) and download a copy with Surname, Extension, First name and Middle name columns added beside the original names. It runs in the browser; the file never leaves the computer. Old `.xls` files must be saved as `.xlsx` first.
+6. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
 
 ## Small screens
 
@@ -67,7 +66,6 @@ The saved copy belongs to the UA who loaded it (another UA logging in on the sam
 Every tool keeps its last data when the page is refreshed (session storage of the browser tab). It is cleared on log out, when the session ends, or when the tab is closed.
 
 - **Letter Generator:** the open letter is restored (draft in local storage, cleared on log out). If a pasted picture is too big for the browser storage, the letter is still saved without the picture.
-- **Masterlist Generator:** plan, details and pasted members.
 - **Premium Calculator:** rates and settings, member rows, the open tab, pro-rated entries and the letter type picks.
 - **Age Calculator:** the four dates.
 - **Name Splitter:** the opened workbook (kept in the browser's IndexedDB), the ticked sheets, the chosen name columns and the options.
@@ -167,7 +165,7 @@ This is an internal tool. Keep the repository private, because the page contains
 
 Layout (v3.0.178): every tool page uses the full page width. Matrix of Commission and Underwriting FAQ show two columns on wide screens and one on narrow screens.
 Letter Generator (v3.0.179): on screens wider than 1280 px the form takes half the page and the preview the other half.
-Premium calculator and Masterlist Generator (v3.0.180): on screens wider than 1100 px the boxes sit side by side (Rates and settings next to Summary; masterlist details next to the paste box).
+Premium calculator (v3.0.180): on screens wider than 1100 px the boxes sit side by side (Rates and settings next to Summary).
 Letter form (v3.0.181): on screens wider than 1280 px the single-field boxes sit in two columns; checkboxes, text areas and sections stay full width, and an odd field out takes the full row.
 
 - **Loading block:** in the two Summary Reports (FICCO and Other Coops), while the saved sheets are loading, a blue block with a moving fill and a percentage ("Loading from Google Sheets… 45%") shows in the sheet card where the loading note was. Google gives no real progress, so the percentage is worked out from the requests that are finished and the time the running ones have taken; it never goes back and reaches 100% when the last one is done. Nothing shows at the top of the page.
