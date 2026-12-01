@@ -440,18 +440,33 @@ body.lk #srDd{display:none}
 #pcApp .pc-st.late{background:var(--ns-warn);color:var(--ns-warnfg)}
 #pcApp .pc-st.ok{background:color-mix(in srgb,var(--ns-f) 18%,var(--card));color:var(--ns-f)}
 #pcApp .pc-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
-#pcApp .pc-flt{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 16px;align-items:end;margin:0 0 10px;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}
-#pcApp .pc-flt label{display:block;font-size:12px;color:var(--mu);margin:0 0 3px}
-#pcApp .pc-rng{display:flex;align-items:center;gap:6px}
-#pcApp .pc-rng input{flex:1;min-width:0}
-#pcApp .pc-rng span{font-size:12px;color:var(--mu)}
-#pcApp .pc-flt .pc-fw{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
-#pcApp .pc-flt .pc-fw>b{font-size:12px;font-weight:600;color:var(--mu);margin-right:2px}
-#pcApp .pc-flt label.pc-chip{display:inline-flex;align-items:center;gap:6px;margin:0;padding:4px 11px;border:1px solid var(--bd);border-radius:999px;background:var(--card);color:var(--tx);font-size:13px;cursor:pointer}
-#pcApp .pc-flt label.pc-chip:has(input:checked){background:var(--ac);border-color:var(--ac);color:#fff}
-#pcApp .pc-flt label.pc-chip input,#pcApp .pc-flt label.pc-sc input{width:auto;min-height:0;margin:0}
-#pcApp .pc-flt label.pc-sc{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;color:var(--tx)}
-#pcApp #pcCnt{font-size:13px;color:var(--mu);margin-left:auto}
+#pcApp .pc-flt{margin:0 0 12px;padding:14px 16px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+#pcApp .pc-flt label.pc-sl{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ac)}
+#pcApp .pc-sr{display:flex;gap:10px;align-items:stretch}
+#pcApp .pc-si{flex:1;min-width:0;display:flex;align-items:center;border:1px solid var(--bd);border-radius:8px;background:var(--card);padding-left:10px}
+#pcApp .pc-si:focus-within{border-color:var(--ac)}
+#pcApp .pc-si svg{flex:0 0 auto}
+#pcApp .pc-si input{flex:1;min-width:0;margin:0 0 0 10px;border:0;border-left:1px solid var(--bd);border-radius:0;background:transparent;box-shadow:none;outline:0}
+#pcApp .pc-fb{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)}
+#pcApp .pc-dd{position:relative}
+#pcApp .pc-ddb{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:13px;font-weight:600}
+#pcApp .pc-ddb.on{border-color:var(--ac);color:var(--ac)}
+#pcApp .pc-ddb[aria-expanded="true"]{outline:2px solid var(--tx);outline-offset:1px}
+#pcApp .pc-ddb .cr{font-size:10px;opacity:.7}
+#pcApp .pc-ddb .cn{min-width:16px;height:16px;line-height:16px;padding:0 4px;border-radius:8px;background:var(--ac);color:#fff;font-size:11px;text-align:center}
+#pcApp .pc-ddb .cn:empty{display:none}
+#pcApp .pc-ddp{position:absolute;left:0;top:calc(100% + 6px);z-index:40;min-width:200px;padding:6px;border:1px solid var(--bd);border-radius:10px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#pcApp .pc-ddp[hidden]{display:none}
+#pcApp .pc-ddp label.pc-opt{display:flex;align-items:center;gap:8px;margin:0;padding:8px 10px;border-radius:6px;font-size:14px;color:var(--tx);cursor:pointer}
+#pcApp .pc-ddp label.pc-opt:hover{background:var(--bg)}
+#pcApp .pc-ddp label.pc-opt input{width:auto;min-height:0;margin:0}
+#pcApp .pc-ddp .pc-rg{display:grid;gap:8px;width:230px;padding:6px 8px}
+#pcApp .pc-ddp .pc-rg label{display:block;margin:0;font-size:12px;color:var(--mu)}
+#pcApp .pc-ddp .pc-rg input{width:100%;margin-top:3px}
+#pcApp .pc-flt label.pc-sc{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 6px;font-size:13px;color:var(--tx)}
+#pcApp .pc-flt label.pc-sc input{width:auto;min-height:0;margin:0}
+#pcApp #pcCnt{margin-left:auto;font-size:13px;color:var(--mu)}
+#pcApp #pcSelAll{border-color:var(--ac);color:var(--ac);background:var(--card);font-weight:600}
 #pcApp th.sel,#pcApp td.sel{width:30px;text-align:center}
 #pcApp th.sel input,#pcApp td.sel input{width:16px;height:16px;min-height:0;padding:0;margin:0;cursor:pointer}
 #pcApp #pcDelSel:not(:disabled){border-color:#d92d20;color:#d92d20}
@@ -2349,7 +2364,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.210";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.211";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No.")S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -2742,7 +2757,15 @@ function updateFlt(){const m=root.querySelector("#pcCnt");if(!m)return;
  let tot=0,sh=0;RF.res.forEach((o,i)=>{if(o.active){tot++;if(VIS[i]!==false)sh++}});
  m.textContent=filtOn()?"Showing "+sh+" of "+tot+" members":tot+" member"+(tot===1?"":"s");
  const d=root.querySelector("#pcDelSel");if(d){d.textContent="Delete selected ("+SEL.size+")";d.disabled=!SEL.size}
- const a=root.querySelector("#pcAll");if(a){const v=[];rows.forEach((_,i)=>{if(VIS[i]!==false)v.push(i)});a.checked=v.length>0&&v.every(i=>SEL.has(i))}}
+ const v=[];rows.forEach((_,i)=>{if(VIS[i]!==false&&RF.res[i]&&RF.res[i].active)v.push(i)});const all=v.length>0&&v.every(i=>SEL.has(i));
+ const a=root.querySelector("#pcAll");if(a)a.checked=all;
+ const sa=root.querySelector("#pcSelAll");if(sa)sa.textContent=all?"Deselect all":"Select all";
+ const on={cov:!!(FLT.cmin.trim()||FLT.cmax.trim()),age:!!(FLT.amin.trim()||FLT.amax.trim()),st:STS.some(k=>FLT.st[k])};
+ root.querySelectorAll("[data-dd]").forEach(b=>b.classList.toggle("on",!!on[b.dataset.dd]));
+ const cn=root.querySelector("#pcStN");if(cn){const n=STS.filter(k=>FLT.st[k]).length;cn.textContent=n?String(n):""}}
+function closeDD(){root.querySelectorAll("[data-ddp]").forEach(p=>p.hidden=true);root.querySelectorAll("[data-dd]").forEach(b=>b.setAttribute("aria-expanded","false"))}
+document.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest(".pc-dd"))closeDD()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDD()});
 function onFilter(){if(!FLT.scope&&!scoped){computeVis();applyView();return}
  recalc();R.res.forEach((_,i)=>paintRow(i));paintSum();paintMsg();paintTab();applyView()}
 function clearFlt(){FLT.q=FLT.amin=FLT.amax=FLT.cmin=FLT.cmax="";STS.forEach(k=>FLT.st[k]=false);
@@ -2794,14 +2817,18 @@ root.innerHTML='<h1>Premium calculator</h1>'
 + '<div class="pc-box"><h2>Summary</h2><div id="pcSum"></div></div>'
 + '<div class="pc-box"><h2>Members</h2>'
 +  '<p class="pc-mut">Upload a CSV or Excel file with the button below, or paste rows from Excel into any cell, in this column order: Branch, Last name, First name, M.I., Suffix, Birthdate, Sum insured, Eff. date, Exp. date, Premium paid, Gender (optional), Status (optional: New, Renewal, Reinstated, Denied or Terminated). Slash dates are read as month/day/year.</p>'
-+  '<div class="pc-bar"><button type="button" id="pcAdd">Add 10 rows</button><button type="button" id="pcClr">Clear all rows</button><button type="button" id="pcUp" title="Fill the rows from a CSV or Excel file">Upload CSV / Excel</button><input type="file" id="pcFile" accept=".csv,.tsv,.txt,.xlsx,.xlsm,text/csv" hidden aria-label="Upload a CSV or Excel file of members"><button type="button" id="pcDelSel" disabled title="Tick the boxes in the first column, then delete those members">Delete selected (0)</button><button type="button" class="p" id="pcXl">Download results (.xlsx)</button></div>'
++  '<div class="pc-bar"><button type="button" id="pcAdd">Add 10 rows</button><button type="button" id="pcClr">Clear all rows</button><button type="button" id="pcUp" title="Fill the rows from a CSV or Excel file">Upload CSV / Excel</button><input type="file" id="pcFile" accept=".csv,.tsv,.txt,.xlsx,.xlsm,text/csv" hidden aria-label="Upload a CSV or Excel file of members"><button type="button" class="p" id="pcXl">Download results (.xlsx)</button></div>'
 +  '<div class="pc-flt" role="search" aria-label="Filter the members">'
-+   '<div><label for="pcQ">Search name</label><input id="pcQ" type="search" data-q="q" placeholder="Last or first name" autocomplete="off"></div>'
-+   '<div><label>Age</label><div class="pc-rng"><input data-q="amin" inputmode="numeric" placeholder="Min" aria-label="Minimum age" autocomplete="off"><span>to</span><input data-q="amax" inputmode="numeric" placeholder="Max" aria-label="Maximum age" autocomplete="off"></div></div>'
-+   '<div><label>Coverage (sum insured)</label><div class="pc-rng"><input data-q="cmin" inputmode="decimal" placeholder="Min" aria-label="Minimum coverage" autocomplete="off"><span>to</span><input data-q="cmax" inputmode="decimal" placeholder="Max" aria-label="Maximum coverage" autocomplete="off"></div></div>'
-+   '<div class="pc-fw"><b>Status</b>'+STS.map(k=>'<label class="pc-chip"><input type="checkbox" data-qs="'+k+'"> '+k+'</label>').join("")+'</div>'
-+   '<div class="pc-fw"><label class="pc-sc"><input type="checkbox" data-q="scope"> Also apply the filters to the Summary, the other tabs and the Excel download</label><button type="button" id="pcFclr">Clear filters</button><span id="pcCnt" role="status" aria-live="polite"></span></div>'
++   '<label class="pc-sl" for="pcQ"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Member name</label>'
++   '<div class="pc-sr"><div class="pc-si"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="pcQ" type="search" data-q="q" placeholder="First, middle, or last name..." autocomplete="off"></div><button type="button" class="p" id="pcSbtn">Search</button></div>'
++   '<div class="pc-fb">'
++   '<div class="pc-dd"><button type="button" class="pc-ddb" data-dd="cov" aria-haspopup="true" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>Coverage<span class="cr" aria-hidden="true">&#9662;</span></button><div class="pc-ddp" data-ddp="cov" hidden><div class="pc-rg"><label>Minimum<input data-q="cmin" inputmode="decimal" placeholder="Min" aria-label="Minimum coverage" autocomplete="off"></label><label>Maximum<input data-q="cmax" inputmode="decimal" placeholder="Max" aria-label="Maximum coverage" autocomplete="off"></label></div></div></div>'
++   '<div class="pc-dd"><button type="button" class="pc-ddb" data-dd="st" aria-haspopup="true" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 21V4M5 4h13l-3 4 3 4H5"/></svg>Status<span class="cn" id="pcStN"></span><span class="cr" aria-hidden="true">&#9662;</span></button><div class="pc-ddp" data-ddp="st" hidden>'+STS.map(k=>'<label class="pc-opt"><input type="checkbox" data-qs="'+k+'"> '+k+'</label>').join("")+'</div></div>'
++   '<div class="pc-dd"><button type="button" class="pc-ddb" data-dd="age" aria-haspopup="true" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Age<span class="cr" aria-hidden="true">&#9662;</span></button><div class="pc-ddp" data-ddp="age" hidden><div class="pc-rg"><label>Minimum<input data-q="amin" inputmode="numeric" placeholder="Min" aria-label="Minimum age" autocomplete="off"></label><label>Maximum<input data-q="amax" inputmode="numeric" placeholder="Max" aria-label="Maximum age" autocomplete="off"></label></div></div></div>'
++   '<label class="pc-sc"><input type="checkbox" data-q="scope"> Also apply to the Summary, other tabs and Excel download</label><button type="button" id="pcFclr">Clear filters</button><span id="pcCnt" role="status" aria-live="polite"></span>'
++   '</div>'
 +  '</div>'
++  '<div class="pc-bar" style="align-items:center;margin:0 0 8px"><button type="button" id="pcSelAll">Select all</button><button type="button" id="pcDelSel" disabled title="Tick the boxes in the first column, then delete those members">Delete selected (0)</button></div>'
 +  '<div class="pc-wrap"><table id="pcTbl"><thead><tr><th class="sel"><input type="checkbox" id="pcAll" title="Select all rows shown" aria-label="Select all rows shown"></th><th>No.</th>'+F.map(f=>'<th>'+f[1]+'</th>').join("")+'<th>Age</th><th>Term (mo.)</th><th>Rate</th><th title="Type an amount to replace the computed premium due">Premium due (editable)</th><th>Over / (Under)</th><th>U/O</th><th>Note</th><th></th></tr></thead><tbody></tbody></table></div></div>'
 +'</section>'
 +'<section data-p="under" hidden></section><section data-p="over" hidden></section><section data-p="late" hidden></section><section data-p="sub" hidden></section>'
@@ -2926,6 +2953,9 @@ function refresh(){recalc();R.res.forEach((_,i)=>paintRow(i));paintSum();paintMs
 
 /* ---------- events ---------- */
 root.addEventListener("click",e=>{
+ const dd=e.target.closest("[data-dd]");if(dd){const p=root.querySelector('[data-ddp="'+dd.dataset.dd+'"]'),open=p.hidden;closeDD();if(open){p.hidden=false;dd.setAttribute("aria-expanded","true")}return}
+ if(e.target.id==="pcSbtn"){onFilter();return}
+ if(e.target.id==="pcSelAll"){const v=[];rows.forEach((_,i)=>{if(VIS[i]!==false&&RF.res[i]&&RF.res[i].active)v.push(i)});const all=v.length>0&&v.every(i=>SEL.has(i));v.forEach(i=>{if(all)SEL.delete(i);else SEL.add(i)});applyView();return}
  const t=e.target.closest("[data-tab]");if(t){showTab(t.dataset.tab);return}
  const d=e.target.closest("[data-del]");if(d){const i=+d.closest("tr").dataset.i;rows.splice(i,1);if(!rows.length)rows.push(mk());buildTable();refresh();return}
  if(e.target.id==="pcFclr"){clearFlt();return}
@@ -2949,7 +2979,7 @@ root.addEventListener("input",e=>{
 root.addEventListener("change",e=>{
  const el=e.target;
  if(el.dataset.sel!==undefined){const i=+el.closest("tr").dataset.i;if(el.checked)SEL.add(i);else SEL.delete(i);updateFlt();return}
- if(el.id==="pcAll"){rows.forEach((_,i)=>{if(VIS[i]!==false){if(el.checked)SEL.add(i);else SEL.delete(i)}});applyView();return}
+ if(el.id==="pcAll"){rows.forEach((_,i)=>{if(VIS[i]!==false&&RF.res[i]&&RF.res[i].active){if(el.checked)SEL.add(i);else SEL.delete(i)}});applyView();return}
  if(el.dataset.f==="st"){refresh();return}
  if(el.dataset.lt){sendTy[el.dataset.lt]=el.value;return}
  if(el.dataset.f&&DATEF[el.dataset.f]){const v=PCX.parseDate(el.value);if(typeof v==="number"&&!isNaN(v)){el.value=PCX.fmtDate(v);rows[+el.closest("tr").dataset.i][el.dataset.f]=el.value;refresh()}return}
