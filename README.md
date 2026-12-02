@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.227
+**Current version:** v3.0.228
 
 ## Tools
 
@@ -44,6 +44,7 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
 6. **Name Splitter:** upload an Excel masterlist (`.xlsx`, `.xlsm`) and download a copy with Surname, Extension, First name and Middle name columns added beside the original names. It runs in the browser; the file never leaves the computer. Old `.xls` files must be saved as `.xlsx` first.
 7. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
 
+**v3.0.228:** Name Checker report has a GENDER column (read from the Sex/Gender column of the new list, or of the matched previous list). A Gender column can be chosen for each file.
 **v3.0.227:** Name Checker compares names like a person: middle initial or missing middle name, missing Jr./Sr., interchanged surname and first name, married surname change, spelling slips, Ma./Maria, Dela Cruz written together, and birthdate typing slips. Matches are listed for review and can be unticked.
 **v3.0.226:** Name Checker now also matches a member whose previous record has no middle name when the birthdate is the same (CATCHAVAN TIRSO = CATCHAVAN TIRSO CABALLERO); shown as "Same birthdate, middle name missing".
 **v3.0.225:** Name Checker reads a name split in columns (Last Name, First Name, Middle Name, Suffix) as one name (before it read only the Last Name, so nobody matched), and matches a middle name written as an initial (for example Fundar Mary Jean E = FUNDAR MARY JEAN ESPARTERO). The Birthdate column is also found when its heading is one row above the Last Name heading. A match by middle initial shows as "Name with middle initial" in the check report; when two different previous members fit, or the birthdates differ, it stays in the possible matches to tick.
