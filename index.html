@@ -704,7 +704,9 @@ body.lk #pcApp{display:none!important}
     <li><b>Renewal:</b> the name is in a previous list. The Status is set to Renewal and the Effectivity date becomes the previous effectivity date with the year changed to the year of coverage. If the name is in more than one previous list, the latest previous effectivity date is used.</li>
     <li><b>New:</b> the name is in no previous list. The Status is set to New and its Effectivity date is not changed (unless you tick the option above).</li>
     <li>Rows whose Status is something else (Denied, Reinstated and so on) are left alone, and Denied members in a previous list do not count as previous coverage.</li>
-    <li><b>Possible matches:</b> names that were not found exactly but look like a previous member (same birthdate and similar name, same words in a different order, or the same surname and first name with a different middle name) are listed. Tick the ones that are the same person to make them Renewal.</li>
+    <li><b>Checked like a person would:</b> names that are not written exactly the same are still compared with the birthdate. The same person is recognized when the middle name is an initial or missing, the extension (Jr., Sr., III) is missing in one list, the surname and first name are interchanged, a word has a spelling slip (for example Rhyl and Ryl), &ldquo;Ma.&rdquo; is written for Maria, &ldquo;Dela Cruz&rdquo; is written together or apart, or a married member&rsquo;s surname changed (her old surname is now her middle name, or the same first name has the same birthdate). A birthdate with a typing slip (one digit off, two digits swapped, day and month swapped) still counts as the same birthdate.</li>
+    <li>These matches are listed under &ldquo;Renewals found by comparing names like a person would&rdquo; so you can review them and untick any that is a different person. Jr. and Sr. are never treated as the same person.</li>
+    <li><b>Possible matches:</b> when there is not enough proof (no birthdate, a different birthdate, a spelling slip without a matching birthdate, or two previous members fit equally well) the member stays New and the best matches are listed. Tick the ones that are the same person to make them Renewal.</li>
     <li>The Age, Expiry and Term columns follow the new effectivity date when they are formulas.</li>
     <li>The name must be in one column (for example &ldquo;Surname First name MI&rdquo;). Use the Name Splitter after checking if you need the name split.</li>
   </ul>
@@ -2521,7 +2523,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.225";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.227";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -2745,10 +2747,10 @@ dz.addEventListener('drop',e=>{if(e.dataTransfer.files[0])load(e.dataTransfer.fi
 })();
 </script>
 <script>
-/* ===== Name Checker (v3.0.223, v3.0.225 split names + middle initial): previous list vs new list -> Renewal / New + effectivity year ===== */
+/* ===== Name Checker (v3.0.223, v3.0.225 split names + middle initial, v3.0.226 middle name missing, v3.0.227 human-like matching): previous list vs new list -> Renewal / New + effectivity year ===== */
 (function(){
 const $=s=>document.querySelector("#ncApp "+s),esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let NEW=null,PREV=[],year=0,yearAuto=true,fixNew=false,acc=new Set(),R=null,tok="";
+let NEW=null,PREV=[],year=0,yearAuto=true,fixNew=false,acc=new Set(),rej=new Set(),R=null,tok="";
 const CAP=300;
 const strOf=c=>{if(!c)return null;const v=c.value;if(v==null)return null;if(typeof v==="string")return v;if(typeof v!=="object"||v instanceof Date)return null;if(Array.isArray(v.richText))return v.richText.map(x=>x.text).join("");if(typeof v.result==="string")return v.result;if(typeof v.text==="string")return v.text;return null};
 const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
@@ -2844,7 +2846,7 @@ const idbOpen=()=>new Promise((ok,no)=>{const r=indexedDB.open("uwn_nc",1);r.onu
 const idbPut=async v=>{const d=await idbOpen();return new Promise((ok,no)=>{const t=d.transaction("f","readwrite");t.objectStore("f").put(v,"cur");t.oncomplete=()=>{d.close();ok()};t.onerror=()=>{d.close();no(t.error)};t.onabort=()=>{d.close();no(t.error)}})};
 const idbGet=async()=>{const d=await idbOpen();return new Promise((ok,no)=>{const q=d.transaction("f").objectStore("f").get("cur");q.onsuccess=()=>{d.close();ok(q.result)};q.onerror=()=>{d.close();no(q.error)}})};
 const all=()=>[NEW].concat(PREV).filter(Boolean);
-const mem=window.uwnMem("uwn_nc",()=>tok&&all().length?{tok,year,auto:yearAuto,fix:fixNew,acc:[...acc],sel:all().map(s=>({sh:s.sheet,n:s.cfg.name,e:s.cfg.eff,t:s.cfg.st,b:s.cfg.bd}))}:null);
+const mem=window.uwnMem("uwn_nc",()=>tok&&all().length?{tok,year,auto:yearAuto,fix:fixNew,acc:[...acc],rej:[...rej],sel:all().map(s=>({sh:s.sheet,n:s.cfg.name,e:s.cfg.eff,t:s.cfg.st,b:s.cfg.bd}))}:null);
 function persist(){
   if(!window.indexedDB||!all().length){tok="";mem.now();return}
   tok=Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -2852,47 +2854,101 @@ function persist(){
   mem.later();
 }
 
+/* ===== v3.0.227 ENGINE START: human-like name comparison ===== */
+const SFXS=new Set(["JR","SR","II","III","IV"]),PART=new Set(["DE","DELA","DEL","DELOS","DELAS","LA","LAS","LOS","DI","DA"]),ALI={MA:"MARIA"};
+const vowless=x=>x[0]+x.slice(1).replace(/[AEIOU]/g,"");
+const pk=x=>x.replace(/PH/g,"F").replace(/H/g,"").replace(/[CQ]/g,"K").replace(/Z/g,"S").replace(/Y/g,"I").replace(/(.)\1+/g,"$1");
+function lev(a,b,mx){if(Math.abs(a.length-b.length)>mx)return mx+1;let p=[];for(let j=0;j<=b.length;j++)p[j]=j;for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){const v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));c[j]=v;if(v<lo)lo=v}if(lo>mx)return mx+1;p=c}return p[b.length]}
+const trans=(a,b)=>{if(a.length!==b.length)return false;const d=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i]){d.push(i);if(d.length>2)return false}return d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]]};
+/* word quality: 3 same, 2 same with a spelling slip or similar sound, 1 initial vs the word it starts, 0 different */
+const tq=(a,b)=>{if(a===b)return 3;if(a.length===1||b.length===1)return a[0]===b[0]?1:0;const m=Math.min(a.length,b.length);if(m<3)return 0;if(pk(a)===pk(b))return 2;if(m<5)return 0;if(trans(a,b))return 2;const mx=m>=9?2:1;return lev(a,b,mx)<=mx?2:0};
+const sfxOf=r=>r.arr.filter(x=>SFXS.has(x)).join(" ");
+const prof=r=>r.pf||(r.pf=(()=>{let t=r.arr.filter(x=>!SFXS.has(x));if(t.length<2)t=r.arr.slice();const u=t.filter(x=>!PART.has(x));if(u.length>=2)t=u;return t.map(x=>ALI[x]||x)})());
+const nsk=r=>r.nk||(r.nk=r.arr.filter(x=>!SFXS.has(x)).join(""));
+const ikeys=r=>{const s=new Set();for(const t of prof(r)){if(t.length<2)continue;s.add("t"+t);if(t.length>=4){s.add("p"+pk(t));s.add("v"+vowless(t))}}return s};
+/* birthdate: same / near (a typing slip: one digit, two digits swapped, day and month swapped, two of year-month-day equal) / diff / na */
+function bdRel(a,b){if(!a||!b)return"na";if(a===b)return"same";const x=String(a),y=String(b),d=[];for(let i=0;i<8;i++)if(x[i]!==y[i])d.push(i);
+  if(d.length===1)return"near";if(d.length===2&&d[1]===d[0]+1&&x[d[0]]===y[d[1]]&&x[d[1]]===y[d[0]])return"near";
+  const yy=x.slice(0,4)===y.slice(0,4),mm=x.slice(4,6)===y.slice(4,6),dd=x.slice(6)===y.slice(6);
+  if(yy&&x.slice(4,6)===y.slice(6)&&x.slice(6)===y.slice(4,6))return"near";
+  return(yy?1:0)+(mm?1:0)+(dd?1:0)>=2?"near":"diff"}
+/* every word of the shorter name is found (in any order) among the words of the longer one */
+function bagSub(S,L){const used=new Set();let fz=false,ini=false;
+  for(let i=0;i<S.length;i++){let best=-1,bq=0;
+    for(let j=0;j<L.length;j++){if(used.has(j))continue;const q=tq(S[i],L[j]);
+      if(q===1&&Math.min(S[i].length===1?i:99,L[j].length===1?j:99)<2)continue;
+      if(q>bq){bq=q;best=j;if(q===3)break}}
+    if(best<0)return null;used.add(best);if(bq===2)fz=true;if(bq===1)ini=true}
+  return{fz,ini}}
+/* how two names relate: {sc: strength, why, kind, fz: spelling slip, sm: extension missing, full: all words present} or null */
+function cmpNames(n,p,br){
+  const A=prof(n),B=prof(p),sn=sfxOf(n),sp=sfxOf(p);
+  if(sn&&sp&&sn!==sp)return null;                 /* Jr. and Sr. are different people */
+  const sm=sn!==sp;
+  const mk=(sc,kind,base,fz,ini,full)=>{const f=[];if(sm)f.push("extension (Jr./Sr.) missing in one list");if(fz)f.push("spelling differs");if(ini)f.push("middle initial");return{sc,kind,fz,sm,full,why:base+(f.length?" ("+f.join(", ")+")":"")}};
+  if(nsk(n)===nsk(p))return mk(90,"same",sm?"Same name":"Same name, written differently",false,false,true);
+  if(A.length===B.length&&A.length>=2){let fz=false,ini=false,ok=true;
+    for(let i=0;i<A.length;i++){const q=tq(A[i],B[i]);if(q===3)continue;if(q===2){fz=true;continue}if(q===1&&i>=2){ini=true;continue}ok=false;break}
+    if(ok)return mk(fz?70:90,"same",(fz||ini||sm)?"Same name":"Same name, written differently",fz,ini,true)}
+  const sh=A.length<=B.length?A:B,lo=sh===A?B:A;
+  if(sh.length>=2&&sh.length<lo.length){let fz=false,ini=false,ok=true;
+    for(let i=0;i<sh.length;i++){const q=tq(sh[i],lo[i]);if(q===3)continue;if(q===2){fz=true;continue}if(q===1&&i>=2){ini=true;continue}ok=false;break}
+    if(ok)return mk(fz?65:85,"mid","Middle name missing in one list",fz,ini,false)}
+  if(sh.length>=2){const g=bagSub(sh,lo);
+    if(g)return mk(g.fz?62:80,"swap",sh.length===lo.length?"Same words in a different order (surname and first name interchanged)":"Words in a different order, middle name missing in one list",g.fz,g.ini,sh.length===lo.length)}
+  if(A.length>=2&&B.length>=2){
+    const s0=tq(A[0],B[0])>=2,f0=tq(A[1],B[1])>=2;
+    if(!s0&&f0){const hit=(X,Y)=>Y.slice(2).some(t=>tq(X[0],t)>=1);
+      if(hit(A,B)||hit(B,A))return mk(65,"mar","Surname changed (married): the other surname is the middle name",false,false,false)}
+    if(s0&&f0)return mk(60,"mid2","Same surname and first name, different middle name",false,false,false);
+    if(!s0&&f0&&br==="same")return mk(55,"fn","Same first name and birthdate, different surname (possibly married)",false,false,false);
+    if(br==="same"){const g=bagSub(A.length<=B.length?A:B,A.length<=B.length?B:A);let k=0;const used=new Set();for(const x of A){const j=B.findIndex((y,i)=>!used.has(i)&&tq(x,y)>=2);if(j>=0){used.add(j);k++}}
+      if(k>=2)return mk(45,"loose","Same birthdate and similar name",false,false,false)}}
+  return null}
+function evalPair(n,p){
+  const br=bdRel(n.bdk,p.bdk),c=cmpNames(n,p,br);if(!c)return null;
+  const hi=br==="same",ok=hi||br==="near";let auto=false;
+  if(c.kind==="same")auto=c.fz?hi:(ok||(br==="na"&&!c.sm));
+  else if(c.kind==="mid")auto=c.fz?hi:ok;
+  else if(c.kind==="swap")auto=c.fz?hi:(ok||(br==="na"&&c.full));
+  else if(c.kind!=="loose")auto=hi;
+  const bn={same:"same birthdate",near:"birthdate differs slightly",na:"birthdate not compared",diff:"birthdate differs"}[br];
+  return{p,sc:c.sc+{same:30,near:18,na:8,diff:0}[br],why:c.why,auto,br,bn,rk:n.r+"|"+p.key}}
+const latestOf=a=>a.reduce((x,y)=>y.eff>x.eff?y:x);
+/* the check: exact names first, then a careful human-like comparison of the rest */
+function matchRows(newRows,pool,acc,rej,fmtD){
+  const pm=new Map();pool.forEach(p=>{let a=pm.get(p.key);if(!a){a=[];pm.set(p.key,a)}a.push(p)});
+  const rows=[],skipped=[],usedK=new Set();
+  for(const n of newRows){
+    if(n.st&&!/^(new|renewal)$/i.test(n.st)){skipped.push(n);if(pm.has(n.key))usedK.add(n.key);continue}
+    n.m=null;n.how="";n.cands=[];n.sim=null;
+    const c=pm.get(n.key);
+    if(c){const sb=n.bdk?c.filter(p=>p.bdk===n.bdk):[],m=latestOf(sb.length?sb:c),dif=!!(n.bdk&&m.bdk&&n.bdk!==m.bdk);
+      if(!(dif&&rej.has(n.r+"|"+m.key))){n.m=m;n.how="Exact name"+(dif?" (birthdate differs: "+fmtD(m.bd)+" in the previous list)":"");usedK.add(n.key);if(dif)n.sim={rk:n.r+"|"+m.key,why:"Exact name",bn:"birthdate differs"}}}
+    rows.push(n)}
+  const avail=pool.filter(p=>!usedK.has(p.key)),idx=new Map(),ib=new Map(),put=(m,k,v)=>{let a=m.get(k);if(!a){a=[];m.set(k,a)}a.push(v)};
+  avail.forEach(p=>{ikeys(p).forEach(k=>put(idx,k,p));if(p.bdk)put(ib,p.bdk,p)});
+  for(const n of rows){
+    if(n.m)continue;
+    const cs=new Set();ikeys(n).forEach(k=>(idx.get(k)||[]).forEach(p=>cs.add(p)));if(n.bdk)(ib.get(n.bdk)||[]).forEach(p=>cs.add(p));
+    const ev=[];cs.forEach(p=>{const e=evalPair(n,p);if(e){e.ck=n.r+"|"+p.src+"|"+p.r;ev.push(e)}});
+    ev.sort((a,b)=>b.sc-a.sc);
+    const au=ev.filter(e=>e.auto&&!rej.has(e.rk));let pick=null;
+    if(au.length){const top=au[0];if(!au.some(e=>e.p.key!==top.p.key&&e.sc>=top.sc-10))pick=top}
+    if(pick){const g=au.filter(e=>e.p.key===pick.p.key);n.m=latestOf(g.map(e=>e.p));n.how=pick.why+" ("+pick.bn+")";n.sim={rk:pick.rk,why:pick.why,bn:pick.bn};g.forEach(e=>usedK.add(e.p.key));continue}
+    const seen=new Set();n.cands=[];
+    for(const e of ev){if(seen.has(e.p.key))continue;seen.add(e.p.key);n.cands.push({p:e.p,why:e.why,bdn:e.bn,ck:e.ck});if(n.cands.length>=3)break}
+    for(const c of n.cands)if(acc.has(c.ck)){n.m=c.p;n.how="Accepted possible match";usedK.add(c.p.key);break}}
+  return{rows,skipped,usedK}}
+/* ===== ENGINE END ===== */
+
 /* ---- the check ---- */
 function compute(){
   R=null;
   if(!NEW||!PREV.length)return;
   if(!year)year=new Date().getFullYear();
-  const pm=new Map();
-  PREV.forEach((s,i)=>s.rows.forEach(p=>{p.src=i;if(/denied/i.test(p.st))return;addTo(pm,p.key,p)}));
-  const rows=[],skipped=[],usedK=new Set();
-  /* v3.0.225: names are compared word by word; a single letter (middle initial) matches the full word that starts with it */
-  const sx=new Set(["JR","SR","II","III","IV","V"]);
-  const toks=a=>{const t=a.filter(x=>!sx.has(x));return t.length>=2?t:a};
-  const same=(a,b)=>{a=toks(a);b=toks(b);if(a.length!==b.length||a.length<2)return false;let ini=false;for(let i=0;i<a.length;i++){if(a[i]===b[i])continue;if(i>=2&&(a[i].length===1||b[i].length===1)&&a[i][0]===b[i][0]){ini=true;continue}return false}return true};
-  const bySn=new Map();PREV.forEach((s,i)=>s.rows.forEach(p=>{p.src=i;if(/denied/i.test(p.st))return;addTo(bySn,p.arr[0],p)}));
-  for(const n of NEW.rows){
-    if(n.st&&!/^(new|renewal)$/i.test(n.st)){skipped.push(n);if(pm.has(n.key))usedK.add(n.key);continue}
-    n.m=null;n.how="";n.cands=[];
-    const c=pm.get(n.key);
-    if(c){n.m=c.reduce((a,b)=>b.eff>a.eff?b:a);n.how="Exact name";usedK.add(n.key)}
-    else{
-      const cs=(bySn.get(n.arr[0])||[]).filter(p=>same(n.arr,p.arr)&&!(n.bdk&&p.bdk&&n.bdk!==p.bdk));
-      const ks=[...new Set(cs.map(p=>p.key))];
-      let pick=null;
-      if(ks.length===1)pick=cs;
-      else if(ks.length>1&&n.bdk){const w=cs.filter(p=>p.bdk===n.bdk),wk=[...new Set(w.map(p=>p.key))];if(wk.length===1)pick=w}
-      if(pick){n.m=pick.reduce((a,b)=>b.eff>a.eff?b:a);n.how="Name with middle initial";pick.forEach(p=>usedK.add(p.key))}
-    }
-    rows.push(n);
-  }
-  /* possible matches: previous members not matched exactly */
-  const byTk=new Map(),byBd=new Map(),byFk=new Map();
-  PREV.forEach(s=>s.rows.forEach(p=>{if(/denied/i.test(p.st)||usedK.has(p.key))return;addTo(byTk,p.tk,p);if(p.bdk)addTo(byBd,p.bdk,p);addTo(byFk,p.fk,p)}));
-  const shared=(a,b)=>{let k=0;a.toks.forEach(t=>{if(b.toks.has(t))k++});return k};
-  for(const n of rows){
-    if(n.m)continue;
-    const seen=new Map(),put=(p,rank,why)=>{const o=seen.get(p);if(!o||rank<o.rank)seen.set(p,{p,rank,why})};
-    if(n.bdk)(byBd.get(n.bdk)||[]).forEach(p=>{if(shared(n,p)>=2)put(p,1,"Same birthdate, similar name")});
-    (byTk.get(n.tk)||[]).forEach(p=>put(p,2,"Same words, different order"));
-    (byFk.get(n.fk)||[]).forEach(p=>{if(!(n.bdk&&p.bdk&&n.bdk!==p.bdk))put(p,3,"Same surname and first name, different middle name")});
-    n.cands=[...seen.values()].sort((a,b)=>a.rank-b.rank).slice(0,3).map(o=>({p:o.p,why:o.why,bdn:n.bdk&&o.p.bdk?(n.bdk===o.p.bdk?"same birthdate":"birthdate differs"):"birthdate not compared",ck:n.r+"|"+o.p.src+"|"+o.p.r}));
-    for(const c of n.cands)if(acc.has(c.ck)){n.m=c.p;n.how="Accepted possible match";usedK.add(c.p.key);break}
-  }
+  const pool=[];PREV.forEach((s,i)=>s.rows.forEach(p=>{p.src=i;if(/denied/i.test(p.st))return;pool.push(p)}));
+  const mr=matchRows(NEW.rows,pool,acc,rej,fmt),rows=mr.rows,skipped=mr.skipped,usedK=mr.usedK;
   let ren=0,nw=0,chg=0;const yf=[];
   for(const n of rows){
     if(n.m){n.status="Renewal";n.newEff=withYear(n.m.eff,year);ren++}
@@ -2902,7 +2958,7 @@ function compute(){
   const g=new Map();rows.forEach(n=>addTo(g,n.key,n));
   const dups=[...g.values()].filter(a=>a.length>1);
   const nin=[];PREV.forEach(s=>s.rows.forEach(p=>{if(!/denied/i.test(p.st)&&!usedK.has(p.key))nin.push(p)}));
-  R={rows,skipped,ren,nw,chg,dups,nin,yf,poss:rows.filter(n=>n.how!=="Exact name"&&n.cands.length)};
+  R={rows,skipped,ren,nw,chg,dups,nin,yf,poss:rows.filter(n=>n.how!=="Exact name"&&n.cands.length),auto:rows.filter(n=>n.m&&n.sim)};
 }
 function autoYear(){
   if(!yearAuto||!NEW)return;
@@ -2941,6 +2997,10 @@ function render(){
       for(const n of ps){for(const c of n.cands){if(k++>=CAP)break;body+='<tr><td><input type="checkbox" data-pa="'+esc(c.ck)+'" data-n="'+n.r+'"'+(acc.has(c.ck)?" checked":"")+' aria-label="Treat '+esc(n.raw)+' as Renewal"></td><td>'+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.bd)+"</td><td>"+esc(c.p.raw)+"</td><td>"+fmt(c.p.bd)+"</td><td>"+esc(arOf(PREV[c.p.src].name))+"</td><td>"+fmt(c.p.eff)+"</td><td>"+esc(c.why)+" ("+c.bdn+")</td></tr>"}}
       h+='<details open><summary>Possible matches to check ('+ps.length.toLocaleString()+' new name'+(ps.length===1?"":"s")+')</summary><p class="nc-mut" style="margin-top:8px">These names were not found exactly but look like a previous member. Tick the ones that are the same person; they become Renewal.</p>'+tbl(["Renewal?","Row","Name in new list","Birthdate","Name in previous list","Birthdate","Previous list","Prev. effectivity","Why"],body)+more(ps.reduce((a,n)=>a+n.cands.length,0))+"</details>";
     }
+    if(R.auto.length){
+      const rb=R.auto.slice(0,CAP).map(n=>'<tr><td><input type="checkbox" data-ra="'+esc(n.sim.rk)+'" checked aria-label="Keep '+esc(n.raw)+' as Renewal"></td><td>'+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.bd)+"</td><td>"+esc(n.m.raw)+"</td><td>"+fmt(n.m.bd)+"</td><td>"+esc(arOf(PREV[n.m.src].name))+"</td><td>"+fmt(n.m.eff)+"</td><td>"+esc(n.sim.why)+" ("+esc(n.sim.bn)+")</td></tr>").join("");
+      h+='<details open><summary>Renewals found by comparing names like a person would ('+R.auto.length.toLocaleString()+")</summary><p class=\"nc-mut\" style=\"margin-top:8px\">These are Renewal because the name and birthdate point to the same person even though the name is not written exactly the same (middle initial, missing middle name or extension, interchanged names, changed surname, spelling slip, birthdate typing slip). Untick any that is a different person; it goes back to the possible matches.</p>"+tbl(["Renewal?","Row","Name in new list","Birthdate","Name in previous list","Birthdate","Previous list","Prev. effectivity","Why"],rb)+more(R.auto.length)+"</details>"
+    }
     if(R.dups.length)h+='<details><summary>Names listed more than once in the new list ('+R.dups.length.toLocaleString()+')</summary>'+tbl(["Name","Rows","Status","Effectivity"],R.dups.slice(0,CAP).map(a=>"<tr><td>"+esc(a[0].raw)+"</td><td>"+a.map(n=>n.r).join(", ")+"</td><td>"+a.map(n=>n.status).join(", ")+"</td><td>"+a.map(n=>fmt(n.newEff||n.eff)).join(", ")+"</td></tr>").join(""))+more(R.dups.length)+"</details>";
     if(R.yf.length)h+='<details><summary>New members whose effectivity year is not '+year+' ('+R.yf.length.toLocaleString()+')</summary><p class="nc-mut" style="margin-top:8px">'+(fixNew?"The year is changed to "+year+" in the downloaded list.":"They are not changed. Tick the option under Settings to change their year to "+year+".")+"</p>"+tbl(["Row","Name","Effectivity",fixNew?"Becomes":""],R.yf.slice(0,CAP).map(n=>"<tr><td>"+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.eff)+"</td><td>"+(fixNew?fmt(n.newEff):"")+"</td></tr>").join(""))+more(R.yf.length)+"</details>";
     if(R.nin.length)h+='<details><summary>Members of the previous list(s) not in the new list ('+R.nin.length.toLocaleString()+')</summary>'+tbl(["Name","Previous list","Effectivity"],R.nin.slice(0,CAP).map(p=>"<tr><td>"+esc(p.raw)+"</td><td>"+esc(arOf(PREV[p.src].name))+"</td><td>"+fmt(p.eff)+"</td></tr>").join(""))+more(R.nin.length)+"</details>";
@@ -2966,7 +3026,7 @@ async function addFiles(files,role){
     try{
       const buf=await f.arrayBuffer(),keep=buf.slice(0),s=await mkSource(f.name,buf,role);
       s.buf=keep;
-      if(role==="n"){NEW=s;yearAuto=true;acc.clear()}else{PREV.push(s);acc.clear()}
+      if(role==="n"){NEW=s;yearAuto=true;acc.clear();rej.clear()}else{PREV.push(s);acc.clear();rej.clear()}
     }catch(err){status("Couldn’t open "+f.name+". Check that it is a valid Excel workbook (.xlsx).",1);return}
   }
   refresh(true);
@@ -2989,8 +3049,9 @@ document.getElementById("ncApp").addEventListener("change",e=>{
   if(t.dataset.k){
     const s=t.dataset.s==="n"?NEW:PREV[+t.dataset.s];if(!s)return;
     if(t.dataset.k==="sheet")setSheet(s,+t.value);else{s.cfg[t.dataset.k]=+t.value;readRows(s)}
-    acc.clear();refresh(false);return;
+    acc.clear();rej.clear();refresh(false);return;
   }
+  if(t.dataset.ra){if(t.checked)rej.delete(t.dataset.ra);else rej.add(t.dataset.ra);compute();render();return}
   if(t.dataset.pa){
     if(t.checked){document.querySelectorAll('#ncApp [data-n="'+t.dataset.n+'"]').forEach(x=>{if(x!==t&&x.checked){x.checked=false;acc.delete(x.dataset.pa)}});acc.add(t.dataset.pa)}else acc.delete(t.dataset.pa);
     compute();render();return;
@@ -3001,7 +3062,7 @@ document.getElementById("ncApp").addEventListener("change",e=>{
 document.getElementById("ncApp").addEventListener("click",e=>{
   const b=e.target.closest("[data-rm]");if(!b)return;
   if(b.dataset.rm==="n")NEW=null;else PREV.splice(+b.dataset.rm,1);
-  acc.clear();refresh(true);status(NEW||PREV.length?"File removed.":"");
+  acc.clear();rej.clear();refresh(true);status(NEW||PREV.length?"File removed.":"");
 });
 
 /* ---- downloads ---- */
@@ -3053,6 +3114,7 @@ async function dlReport(){
     R.poss.forEach(n=>n.cands.forEach(c=>rv.addRow(["Possible match"+(acc.has(c.ck)?" (accepted: Renewal)":""),n.raw,"Row "+n.r,c.p.raw+" in "+arOf(PREV[c.p.src].name)+", effectivity "+fmt(c.p.eff)+" - "+c.why+" ("+c.bdn+")"])));
     R.dups.forEach(a=>rv.addRow(["Listed more than once",a[0].raw,"Rows "+a.map(n=>n.r).join(", "),a.map(n=>n.status+" "+fmt(n.newEff||n.eff)).join("; ")]));
     R.yf.forEach(n=>rv.addRow(["New member, effectivity year is not "+year,n.raw,"Row "+n.r,fmt(n.eff)+(n.newEff?" becomes "+fmt(n.newEff):"")]));
+    R.auto.forEach(n=>rv.addRow(["Renewal by similar name - please review",n.raw,"Row "+n.r,n.m.raw+" in "+arOf(PREV[n.m.src].name)+", effectivity "+fmt(n.m.eff)+" - "+n.sim.why+" ("+n.sim.bn+")"]));
     R.nin.forEach(p=>rv.addRow(["In the previous list only",p.raw,arOf(PREV[p.src].name),"Effectivity "+fmt(p.eff)]));
     rv.getRow(1).font={bold:true};
     const buf=await wb.xlsx.writeBuffer();
@@ -3070,7 +3132,7 @@ render();
   const r=await idbGet();if(!r||r.tok!==m.tok||!Array.isArray(r.files)||!r.files.length)return;
   for(const f of r.files){const s=await mkSource(f.name,f.buf.slice(0),f.role);s.buf=f.buf;if(f.role==="n")NEW=s;else PREV.push(s)}
   tok=m.tok;year=+m.year||0;yearAuto=m.auto!==false;fixNew=!!m.fix;
-  acc=new Set(Array.isArray(m.acc)?m.acc.filter(x=>typeof x==="string"):[]);
+  acc=new Set(Array.isArray(m.acc)?m.acc.filter(x=>typeof x==="string"):[]);rej=new Set(Array.isArray(m.rej)?m.rej.filter(x=>typeof x==="string"):[]);
   all().forEach((s,i)=>{const v=Array.isArray(m.sel)?m.sel[i]:null;if(!v)return;
     if(Number.isInteger(v.sh)&&v.sh>=0&&v.sh<s.wb.worksheets.length&&v.sh!==s.sheet)setSheet(s,v.sh);
     const ok=n=>Number.isInteger(n)&&n>=0&&n<=s.cfg.labels.length;
