@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.224
+**Current version:** v3.0.225
 
 ## Tools
 
@@ -37,13 +37,14 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - **Number of days:** `Date to - Date from`
    - **Number of months:** `ROUND((Date to - Date from) / (365 / 12), 0)`
    - A warning shows when the birth date is later than the effectivity date, or Date to is earlier than Date from.
-5. **Name Checker (v3.0.223):** compares the new coverage list with the previous coverage list(s) of the same cooperative. Upload the new list (`.xlsx`, `.xlsm`) and one or more previous lists. A name found in a previous list becomes **Renewal** and its Effectivity date is the previous effectivity date with the year changed to the **year of coverage** (the newest effectivity year in the new list; it can be changed). A name not found becomes **New** and keeps its Effectivity date. Download the checked list (`_CHECKED.xlsx`, a copy of the new list with the Status and Effectivity columns filled; Age, Expiry and Term follow when they are formulas) and a check report (every member with the match found, plus the review lists). It runs in the browser; the files never leave the computer. Old `.xls` files must be saved as `.xlsx` first.
+5. **Name Checker (v3.0.223, split names and middle initials v3.0.225):** compares the new coverage list with the previous coverage list(s) of the same cooperative. Upload the new list (`.xlsx`, `.xlsm`) and one or more previous lists. A name found in a previous list becomes **Renewal** and its Effectivity date is the previous effectivity date with the year changed to the **year of coverage** (the newest effectivity year in the new list; it can be changed). A name not found becomes **New** and keeps its Effectivity date. Download the checked list (`_CHECKED.xlsx`, a copy of the new list with the Status and Effectivity columns filled; Age, Expiry and Term follow when they are formulas) and a check report (every member with the match found, plus the review lists). It runs in the browser; the files never leave the computer. Old `.xls` files must be saved as `.xlsx` first.
    - Names match ignoring capitals, commas, dots and extra spaces. If a name is in more than one previous list, the latest previous effectivity date is used. Rows whose Status is something else (Denied, Reinstated) are left alone; Denied members of a previous list do not count.
    - The header row, Name, Effectivity, Birthdate and Status columns are found by their header names and can be changed in the file boxes.
    - **Review lists:** possible matches (same birthdate and similar name, same words in another order, or same surname and first name with another middle name; tick the ones that are the same person to make them Renewal), names listed more than once in the new list, New members whose effectivity year is not the year of coverage (optional tick to change the year), and previous members not in the new list.
 6. **Name Splitter:** upload an Excel masterlist (`.xlsx`, `.xlsm`) and download a copy with Surname, Extension, First name and Middle name columns added beside the original names. It runs in the browser; the file never leaves the computer. Old `.xls` files must be saved as `.xlsx` first.
 7. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
 
+**v3.0.225:** Name Checker reads a name split in columns (Last Name, First Name, Middle Name, Suffix) as one name (before it read only the Last Name, so nobody matched), and matches a middle name written as an initial (for example Fundar Mary Jean E = FUNDAR MARY JEAN ESPARTERO). The Birthdate column is also found when its heading is one row above the Last Name heading. A match by middle initial shows as "Name with middle initial" in the check report; when two different previous members fit, or the birthdates differ, it stays in the possible matches to tick.
 **v3.0.224:** the Late remittance tab sends to the Late Remittance – LPPI Plan letter (it sent Other Plans before). A letter filled from the calculator is now paged again when the Letter Generator opens, so a long table (for example 600 members) shows all its pages and the closing part (before it showed one page with the table cut off).
 
 ## Small screens

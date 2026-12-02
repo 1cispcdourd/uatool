@@ -2521,7 +2521,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.224";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.225";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -2745,7 +2745,7 @@ dz.addEventListener('drop',e=>{if(e.dataTransfer.files[0])load(e.dataTransfer.fi
 })();
 </script>
 <script>
-/* ===== Name Checker (v3.0.223): previous list vs new list -> Renewal / New + effectivity year ===== */
+/* ===== Name Checker (v3.0.223, v3.0.225 split names + middle initial): previous list vs new list -> Renewal / New + effectivity year ===== */
 (function(){
 const $=s=>document.querySelector("#ncApp "+s),esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let NEW=null,PREV=[],year=0,yearAuto=true,fixNew=false,acc=new Set(),R=null,tok="";
@@ -2796,9 +2796,17 @@ function detect(ws){
   }
   if(!best)return fb();
   const sub=!rowHasDate(ws,best.hr+1,C),labels=[];
-  for(let c=1;c<=C;c++){const a=txtAt(ws,best.hr,c),b=sub?txtAt(ws,best.hr+1,c):"";labels.push({c,t:(b&&b!==a?a+" "+b:a).trim()})}
+  for(let c=1;c<=C;c++){let a=txtAt(ws,best.hr,c);const b=sub?txtAt(ws,best.hr+1,c):"";if(!a&&!sub&&best.hr>1)a=txtAt(ws,best.hr-1,c);labels.push({c,t:(b&&b!==a?a+" "+b:a).trim(),own:txtAt(ws,best.hr,c)})}
   const find=re=>{const l=labels.find(x=>re.test(x.t));return l?l.c:0};
-  return{hr:best.hr,name:best.name,eff:best.eff,st:find(/^status\b/i),bd:find(/birth/i),age:find(/^age\b/i),exp:find(/expir/i),term:find(/^term\b/i),labels,found:true};
+  /* v3.0.225: a name split in columns (Last Name, First Name, Middle Name, Suffix) is read as one name */
+  let parts=null;
+  const ow=c=>(labels[c-1]&&labels[c-1].own)||"";
+  if(/^(last\s*name|surname|family\s*name)\b/i.test(ow(best.name))){
+    const fnd=re=>{for(let c=best.name+1;c<=Math.min(C,best.name+6);c++)if(re.test(ow(c)))return c;return 0};
+    const fc=fnd(/^(first\s*name|given\s*name)/i);
+    if(fc){const mc=fnd(/^(middle\s*(name|initial)|m\.?\s?i\.?$)/i),sc=fnd(/^(suffix|extension|ext\b)/i);parts=[best.name,fc,mc,sc].filter(Boolean)}
+  }
+  return{hr:best.hr,name:best.name,eff:best.eff,parts,st:find(/^status\b/i),bd:find(/birth\s*-?\s*date|date\s*of\s*birth|birthday|^b-?day/i)||find(/birth/i),age:find(/^age\b/i),exp:find(/expir/i),term:find(/^term\b/i),labels,found:true};
 }
 /* ---- read the members of the chosen sheet ---- */
 function readRows(s){
@@ -2806,11 +2814,13 @@ function readRows(s){
   if(!cfg||!cfg.name||!cfg.eff)return;
   const end=ws.rowCount;
   for(let r=cfg.hr+1;r<=end;r++){
-    const raw=strOf(ws.findCell(r,cfg.name));if(!raw||!raw.trim()||SKIP.test(raw.trim()))continue;
+    let raw=strOf(ws.findCell(r,cfg.name));
+    if(cfg.parts&&cfg.parts[0]===cfg.name&&raw&&raw.trim())raw=cfg.parts.map(c=>strOf(ws.findCell(r,c))||"").map(x=>x.trim()).filter(Boolean).join(" ");
+    if(!raw||!raw.trim()||SKIP.test(raw.trim()))continue;
     const eff=dateOf(ws.findCell(r,cfg.eff));if(!eff)continue;
     const key=norm(raw);if(!key)continue;
     const bd=cfg.bd?dateOf(ws.findCell(r,cfg.bd)):null,st=cfg.st?(strOf(ws.findCell(r,cfg.st))||"").trim():"",tt=key.split(" ");
-    s.rows.push({r,raw:raw.trim(),key,tk:tt.slice().sort().join(" "),fk:tt.slice(0,2).join(" "),toks:new Set(tt),eff,bd,bdk:dk(bd),st});
+    s.rows.push({r,raw:raw.trim(),key,tk:tt.slice().sort().join(" "),fk:tt.slice(0,2).join(" "),toks:new Set(tt),arr:tt,eff,bd,bdk:dk(bd),st});
   }
 }
 function setSheet(s,i){
@@ -2850,11 +2860,24 @@ function compute(){
   const pm=new Map();
   PREV.forEach((s,i)=>s.rows.forEach(p=>{p.src=i;if(/denied/i.test(p.st))return;addTo(pm,p.key,p)}));
   const rows=[],skipped=[],usedK=new Set();
+  /* v3.0.225: names are compared word by word; a single letter (middle initial) matches the full word that starts with it */
+  const sx=new Set(["JR","SR","II","III","IV","V"]);
+  const toks=a=>{const t=a.filter(x=>!sx.has(x));return t.length>=2?t:a};
+  const same=(a,b)=>{a=toks(a);b=toks(b);if(a.length!==b.length||a.length<2)return false;let ini=false;for(let i=0;i<a.length;i++){if(a[i]===b[i])continue;if(i>=2&&(a[i].length===1||b[i].length===1)&&a[i][0]===b[i][0]){ini=true;continue}return false}return true};
+  const bySn=new Map();PREV.forEach((s,i)=>s.rows.forEach(p=>{p.src=i;if(/denied/i.test(p.st))return;addTo(bySn,p.arr[0],p)}));
   for(const n of NEW.rows){
     if(n.st&&!/^(new|renewal)$/i.test(n.st)){skipped.push(n);if(pm.has(n.key))usedK.add(n.key);continue}
     n.m=null;n.how="";n.cands=[];
     const c=pm.get(n.key);
     if(c){n.m=c.reduce((a,b)=>b.eff>a.eff?b:a);n.how="Exact name";usedK.add(n.key)}
+    else{
+      const cs=(bySn.get(n.arr[0])||[]).filter(p=>same(n.arr,p.arr)&&!(n.bdk&&p.bdk&&n.bdk!==p.bdk));
+      const ks=[...new Set(cs.map(p=>p.key))];
+      let pick=null;
+      if(ks.length===1)pick=cs;
+      else if(ks.length>1&&n.bdk){const w=cs.filter(p=>p.bdk===n.bdk),wk=[...new Set(w.map(p=>p.key))];if(wk.length===1)pick=w}
+      if(pick){n.m=pick.reduce((a,b)=>b.eff>a.eff?b:a);n.how="Name with middle initial";pick.forEach(p=>usedK.add(p.key))}
+    }
     rows.push(n);
   }
   /* possible matches: previous members not matched exactly */
@@ -2895,7 +2918,7 @@ function card(s,id){
   const sh=wsl.length>1?'<label class="nc-f"><span>Sheet</span><select data-s="'+id+'" data-k="sheet">'+wsl.map((w,i)=>'<option value="'+i+'"'+(i===s.sheet?" selected":"")+">"+esc(w.name)+"</option>").join("")+"</select></label>":"";
   const bad=!s.cfg.name||!s.cfg.eff;
   return '<div class="nc-file"><div class="nc-fh"><span><b>'+esc(s.name)+'</b> <span class="nc-mut">&middot; '+s.rows.length.toLocaleString()+' member'+(s.rows.length===1?"":"s")+' found</span></span><button type="button" data-rm="'+id+'">Remove</button></div>'
-   +'<div class="nc-cols">'+sh+f("name","Name column",s.cfg.name,"Choose…")+f("eff","Effectivity column",s.cfg.eff,"Choose…")+f("bd","Birthdate column (optional)",s.cfg.bd,"(none)")+(s.role==="n"?f("st","Status column",s.cfg.st,"(add a new column)"):"")+"</div>"
+   +(s.cfg.parts&&s.cfg.parts[0]===s.cfg.name&&s.cfg.parts.length>1?'<div class="nc-mut" style="margin-top:6px">Name read from columns '+s.cfg.parts.map(colLetter).join(", ")+" (last name, first name, middle name"+(s.cfg.parts.length>3?", suffix":"")+"). Matching ignores a middle name written as an initial.</div>":"")+'<div class="nc-cols">'+sh+f("name","Name column",s.cfg.name,"Choose…")+f("eff","Effectivity column",s.cfg.eff,"Choose…")+f("bd","Birthdate column (optional)",s.cfg.bd,"(none)")+(s.role==="n"?f("st","Status column",s.cfg.st,"(add a new column)"):"")+"</div>"
    +(bad?'<div class="nc-warn">Choose the Name column and the Effectivity column to find the members.</div>':(!s.rows.length?'<div class="nc-warn">No member with a name and an effectivity date was found on this sheet.</div>':""))+"</div>";
 }
 const tbl=(head,body)=>'<div class="nc-wrap"><table><tr>'+head.map(h=>"<th>"+h+"</th>").join("")+"</tr>"+body+"</table></div>";
