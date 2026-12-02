@@ -1,10 +1,10 @@
 # Underwriting Processing Tool
 
-A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to prepare underwriting letters, preview them as a formal letter, and download them as Word files. It also holds a premium calculator, a name splitter, an underwriting FAQ and an age calculator.
+A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to prepare underwriting letters, preview them as a formal letter, and download them as Word files. It also holds a premium calculator, a name checker, a name splitter, an underwriting FAQ and an age calculator.
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.222
+**Current version:** v3.0.224
 
 ## Tools
 
@@ -14,7 +14,7 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
 2. **Premium Calculator:** based on the CIS computation workbook. Calculators for premium due, underpayment, overpayment, substandard rating and pro-rated premium, with an Excel download.
    - Premium due can be typed in to replace the computed amount (shown highlighted); it feeds the over / (under) payment, tables and letters.
    - Members with a sub-standard multiplier are compared against the multiplied premium. The total rate (rate x sub-standard rate) is rounded to 2 decimals.
-   - **Late remittance** tab: lists the members whose effectivity date is more than 60 days (61 or more) before the A.R. date, which is the **To date** in Rates and settings. The Summary status then reads Late remittance. **Send to letter generator** fills the Late Remittance – Other Plans letter table (name, A.R. no. and date, effectivity date, number of days). In the letter, the A.R. No. and Date column is filled from the letter's own A.R. No. and date (left blank on purpose); the optional A.R. no. box in Rates and settings overrides it. The Excel download gets a Late remittance sheet when there are late members.
+   - **Late remittance** tab: lists the members whose effectivity date is more than 60 days (61 or more) before the A.R. date, which is the **To date** in Rates and settings. The Summary status then reads Late remittance. **Send to letter generator** fills the Late Remittance – LPPI Plan letter table (name, A.R. no. and date, effectivity date, number of days; the Premium Calculator is LPPI only, so the Other Plans letter is not used. Fill the report, month and 1 CISP invoice fields in the letter). In the letter, the A.R. No. and Date column is filled from the letter's own A.R. No. and date (left blank on purpose); the optional A.R. no. box in Rates and settings overrides it. The Excel download gets a Late remittance sheet when there are late members.
    - **Amounts** (sum insured, premium paid, premium due, invoice and unused premium) are shown with 2 decimals, including when uploaded or pasted.
    - **Upload CSV / Excel** fills the member rows from a `.csv`, `.xlsx` or `.xlsm` file (for example the LPPI summary). Columns are matched by their header names (Last Name, First Name, MI, Suffix, Birthdate, Loan Amount or Sum Insured, Effectivity, Expiry, Gross Prem or Premium Paid). Lines without a name, such as the TOTAL line, are skipped. A file without a header row is read in the table's column order. If the table already has members, you are asked before they are replaced. Old `.xls` files must be saved as `.xlsx` or `.csv` first. The file is read in the browser and never leaves the computer.
    - **Gender:** the Members table has an optional Gender column. Only M, F, Male and Female are accepted; any other entry is cleared and the tool guesses from the first name instead (shown in grey in the cell). The upload fills it from a Gender or Sex column. The guess uses a list of common Filipino and English first names plus name endings, so it is not always right; type M or F to correct it. The Summary shows Male, Female and Others counts (Others means the name could not be identified), and the Excel download has the same counts and a Gender column.
@@ -37,8 +37,14 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - **Number of days:** `Date to - Date from`
    - **Number of months:** `ROUND((Date to - Date from) / (365 / 12), 0)`
    - A warning shows when the birth date is later than the effectivity date, or Date to is earlier than Date from.
-5. **Name Splitter:** upload an Excel masterlist (`.xlsx`, `.xlsm`) and download a copy with Surname, Extension, First name and Middle name columns added beside the original names. It runs in the browser; the file never leaves the computer. Old `.xls` files must be saved as `.xlsx` first.
-6. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+5. **Name Checker (v3.0.223):** compares the new coverage list with the previous coverage list(s) of the same cooperative. Upload the new list (`.xlsx`, `.xlsm`) and one or more previous lists. A name found in a previous list becomes **Renewal** and its Effectivity date is the previous effectivity date with the year changed to the **year of coverage** (the newest effectivity year in the new list; it can be changed). A name not found becomes **New** and keeps its Effectivity date. Download the checked list (`_CHECKED.xlsx`, a copy of the new list with the Status and Effectivity columns filled; Age, Expiry and Term follow when they are formulas) and a check report (every member with the match found, plus the review lists). It runs in the browser; the files never leave the computer. Old `.xls` files must be saved as `.xlsx` first.
+   - Names match ignoring capitals, commas, dots and extra spaces. If a name is in more than one previous list, the latest previous effectivity date is used. Rows whose Status is something else (Denied, Reinstated) are left alone; Denied members of a previous list do not count.
+   - The header row, Name, Effectivity, Birthdate and Status columns are found by their header names and can be changed in the file boxes.
+   - **Review lists:** possible matches (same birthdate and similar name, same words in another order, or same surname and first name with another middle name; tick the ones that are the same person to make them Renewal), names listed more than once in the new list, New members whose effectivity year is not the year of coverage (optional tick to change the year), and previous members not in the new list.
+6. **Name Splitter:** upload an Excel masterlist (`.xlsx`, `.xlsm`) and download a copy with Surname, Extension, First name and Middle name columns added beside the original names. It runs in the browser; the file never leaves the computer. Old `.xls` files must be saved as `.xlsx` first.
+7. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+
+**v3.0.224:** the Late remittance tab sends to the Late Remittance – LPPI Plan letter (it sent Other Plans before). A letter filled from the calculator is now paged again when the Letter Generator opens, so a long table (for example 600 members) shows all its pages and the closing part (before it showed one page with the table cut off).
 
 ## Small screens
 
@@ -70,6 +76,7 @@ Every tool keeps its last data when the page is refreshed (session storage of th
 - **Letter Generator:** the open letter is restored (draft in local storage, cleared on log out). If a pasted picture is too big for the browser storage, the letter is still saved without the picture.
 - **Premium Calculator:** rates and settings, member rows, the open tab, pro-rated entries and the letter type picks.
 - **Age Calculator:** the four dates.
+- **Name Checker:** the opened files (kept in the browser's IndexedDB), the chosen columns, the year of coverage, the option and the ticked possible matches.
 - **Name Splitter:** the opened workbook (kept in the browser's IndexedDB), the ticked sheets, the chosen name columns and the options.
 - **Underwriting FAQ:** the search words, section filter and expand state.
 - **Summary Report:** see below.
