@@ -2523,7 +2523,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.228";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.229";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -2533,10 +2533,10 @@ try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d
 const TOOLS=[
  {id:"letters",label:"Letter Generator",el:()=>document.querySelector(".app")},
  {id:"calc",label:"Premium Calculator",el:()=>document.getElementById("pcApp")},
- {id:"mc",label:"Matrix of Commission",el:()=>document.getElementById("mcApp")},
  {id:"age",label:"Age Calculator",el:()=>document.getElementById("agApp")},
  {id:"check",label:"Name Checker",el:()=>document.getElementById("ncApp")},
  {id:"split",label:"Name Splitter",el:()=>document.getElementById("nsApp")},
+ {id:"mc",label:"Matrix of Commission",el:()=>document.getElementById("mcApp")},
  {id:"faq",label:"Underwriting FAQ",el:()=>document.getElementById("faqApp")},
  {id:"sr",label:"Summary Report",hide:1,el:()=>document.getElementById("srApp")}
 ];
