@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.218
+**Current version:** v3.0.220
 
 ## Tools
 
@@ -93,6 +93,12 @@ The **Summary Report** button at the top (next to Underwriting Tools) opens a li
   - Comparison: month by month and year against year, for net premium, gross premium, service fee, members, female, male, A.R. received, processed or pending.
 - The Google Apps Script (v3.0.167) reads the sheet, so the sheet needs no public sharing. Share it with the Google account that owns the script, paste the new `directory-apps-script.gs`, run **authorizeSheets** once, then deploy a new version.
 
+## Administrator panel: saving marketing and approvers (v3.0.220)
+
+- Marketing, approvers and bank accounts typed in the Administrator window are no longer replaced when the window finishes loading from the Google Sheet, or after force log out, remove or add UA. Entries stay until **Save changes** is pressed.
+- After **Save changes** the tool reads the Google Sheet back. It says **Saved and confirmed** only if the sheet really kept the names; otherwise it says **NOT SAVED** and asks for the latest `directory-apps-script.gs` to be pasted and deployed as a new version.
+- Save messages and errors scroll into view (before, they appeared at the bottom of the window and were easy to miss).
+
 ## Letter Generator
 
 - **Letter types by category:** Confirmation of Coverage (CL), I-CARD, Underpayment, Premium Refund, Deficiency, Request for FME, Payment for Underpayment (Approval), Late Remittance, Certificate of No Previous Coverage, Renewal Notice, Authority to Deduct (ATD), Transmittal, Cancellation, Multiple Discrepancies (combined sections), and Customized Letter (a blank letter with your own title, text, optional reference and tables with any number of rows and columns).
@@ -104,6 +110,7 @@ The **Summary Report** button at the top (next to Underwriting Tools) opens a li
 - **Drafts:** the last letter is restored automatically after a page refresh, and named drafts can be saved, duplicated and deleted. When logged in, drafts are saved to your own folder in the shared Google Drive folder (one folder per UA; the script keeps each UA out of the others' folders).
 - **Cooperative directory:** remembers cooperatives, branches and managers and fills in name, position and address. A shared list is kept in a Google Sheet so every UA sees the same entries. Backup and import are available.
 - **Reference types:** A.R. No., S.I. No. and C.R. No. (reference and date shown in bold in the letter).
+- **Underpayment – Substandard rate (CIS) (v3.0.219):** a letter type under Underpayment for substandard-rate underpayments encoded in the CIS system. Its **Reference type** list also has **Batch No.** (the default for this letter), with a **Reference CIS PS no.** box and an **Effectivity date** (shown as month and year). The first paragraph then reads *...encoded in the CIS system under Batch (batch no.) (Reference CIS PS: ... with Effectivity Date: ...)*. The table has Substandard Rate, Term, Original Sum Insured, Correct Premium Due (With Sub-standard Rate), Adjusted Sum Insured, Original Premium Due and Additional Payment, with a 15% service fee by default. Each member has an optional **Medical condition** box, shown in quotes under the name. The letter ends with the CIS steps (locate, click the eye icon, Accept or Adjusted Sum Insured) and the 15-day remittance reminder. If another reference type is chosen, the usual A.R. / S.I. / C.R. wording is used. The Premium calculator's Underpayment tab can send rows to this letter type too. The Word file name uses the batch number, without a date.
 
 ## Header
 
