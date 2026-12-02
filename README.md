@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.220
+**Current version:** v3.0.221
 
 ## Tools
 
@@ -93,7 +93,10 @@ The **Summary Report** button at the top (next to Underwriting Tools) opens a li
   - Comparison: month by month and year against year, for net premium, gross premium, service fee, members, female, male, A.R. received, processed or pending.
 - The Google Apps Script (v3.0.167) reads the sheet, so the sheet needs no public sharing. Share it with the Google account that owns the script, paste the new `directory-apps-script.gs`, run **authorizeSheets** once, then deploy a new version.
 
-## Administrator panel: saving marketing and approvers (v3.0.220)
+## Administrator panel: saving marketing and approvers (v3.0.221)
+
+- **Fixed in v3.0.221:** the Administrator window always opened empty (the list loader filled a different variable from the one the window shows), so saved marketing, approvers, bank accounts and UA links looked lost after closing the window, and the next Save could replace the saved list with only what was typed that time. The window now shows what is saved in the Google Sheet, and **Save changes** is blocked until that saved list has been read, so it can never overwrite it with an empty list. The check after saving also covers bank accounts.
+- **Needs the new `directory-apps-script.gs` (v3.0.221) pasted and deployed as a new version:** the Administrator pass now lasts 1 hour (restarts with each use) and the previous roster is kept in row 3 of the **Roster** sheet as a backup.
 
 - Marketing, approvers and bank accounts typed in the Administrator window are no longer replaced when the window finishes loading from the Google Sheet, or after force log out, remove or add UA. Entries stay until **Save changes** is pressed.
 - After **Save changes** the tool reads the Google Sheet back. It says **Saved and confirmed** only if the sheet really kept the names; otherwise it says **NOT SAVED** and asks for the latest `directory-apps-script.gs` to be pasted and deployed as a new version.

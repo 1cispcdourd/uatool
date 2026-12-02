@@ -1032,7 +1032,6 @@ function ulDef(name,mk){const code=UKEY(name),first=String(name||"").trim().spli
 function uaLink(name,src){const k=String(name||"").trim(),R=src||ROSTER,L=R.links&&R.links[k];
  if(L)return{br:String(L.br||""),mkt:(Array.isArray(L.mkt)?L.mkt:[]).map(String)};
  return ulDef(k,R.mkt||[])}
-function wkLoad(){WK=JSON.parse(JSON.stringify(ROSTER));WK.banks=WK.banks||[];WK.app=WK.app.map(a=>{const b=brSplit(a&&a.position);return{name:String(a&&a.name||""),position:b.position,branch:b.branch}})}
 function rosterApply(){Object.keys(RAM).forEach(k=>delete RAM[k]);Object.keys(MKN).forEach(k=>delete MKN[k]);MK.length=0;APP.length=0;
  ROSTER.mkt.forEach(m=>{const nm=String(m&&m.name||"").trim();if(!nm)return;const no=String(m.no||"").trim(),role=String(m.role||"Regional Area Manager").trim(),id=String(m.id);RAM[id]={c1:String(m.cname||nm)+(no?", at "+no:""),c1r:role,c2:String(m.c2||""),c2r:String(m.c2r||""),cc:String(m.cc||(nm.toUpperCase()+"|"+role))};MK.push(nm);MKN[id]=nm});
  ROSTER.app.forEach(a=>{if(a&&String(a.name||"").trim()){const b=brSplit(a.position);APP.push({name:String(a.name).trim(),position:b.position,branch:b.branch})}});
@@ -2321,7 +2320,8 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
 
  /* ===== v3.0.96: administrator panel (UAs, marketing, approvers, activity log) ===== */
  const fD=x=>{if(!x)return"";const d=new Date(x);if(isNaN(d))return String(x);const o={year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"};try{return d.toLocaleString("en-PH",o)}catch(e){try{return d.toLocaleString(undefined,o)}catch(e2){return d.toISOString().slice(0,16).replace("T"," ")}}};
- let ADU=[],WK={mkt:[],app:[]},LOG=[],WKD=false;
+ let ADU=[],WK={mkt:[],app:[],banks:[]},LOG=[],WKD=false,RLD=false;
+ function wkLoad(){WK=JSON.parse(JSON.stringify(ROSTER));WK.banks=WK.banks||[];WK.mkt=WK.mkt||[];WK.app=(WK.app||[]).map(a=>{const b=brSplit(a&&a.position);return{name:String(a&&a.name||""),position:b.position,branch:b.branch}})}
  const svSay=(t,ok)=>{aSay(t,ok);try{aM.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(e){}};
  const pill=(t,k)=>`<span class="mg-p ${k}">${esc(t)}</span>`;
  const pwSt=u=>u.locked?pill("Locked","bad"):u.reset?pill("Reset required","warn"):u.pwSet===false?pill("No password","bad"):u.temp?pill("Temporary \u2013 must change","warn"):pill("Active","ok")+(u.pwChanged?`<div style="color:var(--mu);margin-top:2px">changed ${esc(fD(u.pwChanged))}</div>`:"");
@@ -2331,8 +2331,8 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   t.innerHTML="<thead><tr><th>UA</th><th>Last login</th><th>Password</th><th>Session</th><th></th></tr></thead><tbody>"+ADU.map((u,i)=>`<tr><td><b>${esc(u.name)}</b></td><td data-l="Last login">${u.lastLogin?esc(fD(u.lastLogin)):'<span style="color:var(--mu)">Never</span>'}</td><td data-l="Password">${pwSt(u)}</td><td data-l="Session">${u.online?'<span class="mg-on"></span>Logged in':'<span class="mg-off"></span>Not logged in'}</td><td><button type="button" class="b" data-adu="rst:${i}">Reset password</button><button type="button" class="b" data-adu="kick:${i}"${u.online?"":" disabled"}>Force log out</button><button type="button" class="b" data-adu="del:${i}">Remove</button></td></tr>`).join("")+"</tbody>"}
  async function mgLoad(){aSay("");const bx=ao.querySelector(".lg-box");if(bx)bx.scrollTop=0;if(!WKD){wkLoad();mgRoster()}const r=await pwRemote("adminusers",{adminToken:aH});
   if(r&&r.ok&&Array.isArray(r.users)){ADU=r.users;mgUsers();uaSync(ADU.map(u=>u.name))}else{mgMsgT("mgUT","mgUC",mgErr(r)+(r?"":" Close and open the Administrator window to try again."))}
-  const q=await pwRemote("rosterget",{adminToken:aH});if(q&&q.ok&&q.roster){rosterSet(q.roster)}
-  if(!WKD)wkLoad();mgRoster()}
+  const q=await pwRemote("rosterget",{adminToken:aH});if(q&&q.ok){RLD=true;if(q.roster)rosterSet(q.roster)}
+  if(!WKD)wkLoad();mgRoster();if(!(q&&q.ok)&&!RLD)aSay("Could not read the saved marketing, approvers and bank accounts from the Google Sheet. Do not press Save changes. Close and open this window to try again.")}
  const mgIn=(arr,i,f,l,ph)=>`<label>${l}<input data-adr="${arr}:${i}:${f}" value="${esc(WK[arr][i][f]||"")}" placeholder="${ph||""}"></label>`;
  let ADN=[];
  function mgLinks(){const el=$("mgLk");if(!el)return;ADN=ADU.length?ADU.map(u=>u.name):UA.slice();
@@ -2393,7 +2393,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
  $("mgBkAdd").addEventListener("click",()=>{WK.banks=WK.banks||[];const mx=Math.max(0,...WK.banks.map(b=>parseInt(b.id)||0));WK.banks.push({id:String(mx+1),name:"",acct:"",branch:""});WKD=true;mgRoster()});
  $("mgApAdd").addEventListener("click",()=>{WK.app.push({name:"",position:""});WKD=true;mgRoster()});
  $("mgLgR").addEventListener("click",mgLog);$("mgLgU").addEventListener("change",mgLogShow);$("mgLgA").addEventListener("change",mgLogShow);
- async function mgSaveRoster(){if(abz)return;const m=WK.mkt.filter(x=>String(x.name||"").trim()||String(x.no||"").trim()),p=WK.app.filter(x=>String(x.name||"").trim()||String(x.position||"").trim());
+ async function mgSaveRoster(){if(abz)return;if(!RLD){svSay("The saved list has not been read from the Google Sheet yet, so nothing was saved (this protects the saved data). Close and open this window, then try again.");return}const m=WK.mkt.filter(x=>String(x.name||"").trim()||String(x.no||"").trim()),p=WK.app.filter(x=>String(x.name||"").trim()||String(x.position||"").trim());
   if(m.some(x=>!String(x.name||"").trim()||!String(x.no||"").trim())){svSay("Every marketing entry needs a name and a contact number.");return}
   if(p.some(x=>!String(x.name||"").trim()||!String(x.position||"").trim())){svSay("Every approver needs a name and a position.");return}
   if(!m.length){svSay("Keep at least one marketing name.");return}
@@ -2403,7 +2403,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   abz=true;svSay("Saving\u2026");const r=await pwRemote("rostersave",{adminToken:aH,roster:clean});abz=false;
   if(r&&r.ok){rosterSet(clean);WKD=false;wkLoad();mgRoster();svSay("Saved. Checking\u2026",1);let q=null;try{q=await pwRemote("rosterget",{adminToken:aH})}catch(x){}
   const kn=(a,k)=>JSON.stringify((a||[]).map(x=>String(x&&x[k]||"").trim()));
-  if(q&&q.ok&&q.roster){if(kn(q.roster.mkt,"name")!==kn(clean.mkt,"name")||kn(q.roster.app,"name")!==kn(clean.app,"name"))svSay("NOT SAVED on the Google Sheet. The script there looks older. Paste the latest directory-apps-script.gs, deploy a NEW version, then press Save changes again.");else if(!q.roster.links&&Object.keys(clean.links).length)svSay("Saved marketing and approvers, but the Google Sheet script is an older version and did not keep the UA links. Paste the new directory-apps-script.gs and deploy a new version.");else svSay("Saved and confirmed on the Google Sheet. UAs will see the changes within a minute.",1)}
+  if(q&&q.ok){q.roster=q.roster||{};if(kn(q.roster.mkt,"name")!==kn(clean.mkt,"name")||kn(q.roster.app,"name")!==kn(clean.app,"name")||kn(q.roster.banks,"acct")!==kn(clean.banks,"acct"))svSay("NOT SAVED on the Google Sheet. The script there looks older. Paste the latest directory-apps-script.gs, deploy a NEW version, then press Save changes again.");else if(!q.roster.links&&Object.keys(clean.links).length)svSay("Saved marketing and approvers, but the Google Sheet script is an older version and did not keep the UA links. Paste the new directory-apps-script.gs and deploy a new version.");else svSay("Saved and confirmed on the Google Sheet. UAs will see the changes within a minute.",1)}
   else svSay("Saved, but the Google Sheet could not be re-read to confirm. Close and open this window to check.",1)}else svSay(mgErr(r))}
  const mgNameOk=n=>/^[A-Z\u00D1][A-Z\u00D1.' \-]{4,60}$/.test(n);
  $("mgNewG").addEventListener("click",()=>{$("mgGen").click();$("mgNewP").value=aT.value;aT.value=""});
@@ -2426,7 +2426,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.220";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.221";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
