@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.240
+**Current version:** v3.0.241
 
 ## Tools
 
@@ -45,6 +45,7 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
 
+**v3.0.241:** Converter: pictures no longer include table lines or shapes, table frames in scans are no longer copied as pictures, light or coloured table lines are found, text outside a table cell is kept. Fixed duplicate id "pl".
 **v3.0.240:** Converter, Excel: columns are found from the full table rows only (summary lines such as "Total Gross Premium Paid ..." no longer join two columns, which had put the Birthdate and Age in one cell on page 2), numbers in a total line go to their own column, and with one sheet per page the pages of the same table share the same columns. Dates stay as text.
 **v3.0.239:** Converter, Word \"Editable text + pictures\": tables are rebuilt from the ruled lines on the page (merged cells, two-line cells, per-side borders; a table that was split into separate rows in v3.0.238 now keeps its structure); the page footer (\"Page 1 of 1\") goes into a real Word footer; centered titles keep their line breaks; paragraphs get a little extra width so a line that fit in the original does not wrap in Word. Excel output still uses text positions only.
 **v3.0.238:** Converter: new Word mode "Editable text + pictures" (default): real editable text and tables, with logo / header / footer pictures copied in place; new **Convert to Excel (.xlsx)** button (rows and columns rebuilt from the PDF or image, numbers as numbers, optional borders, one sheet per page or one sheet). "Exact copy" and "Plain text only" are kept as options.

@@ -1153,7 +1153,7 @@ function prHtml(m){
 const PDT=v=>{v=String(v==null?"":v).trim();if(!v)return"";const z=n=>String(n).padStart(2,"0");let m;if(m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))return m[1]+"-"+z(m[2])+"-"+z(m[3]);if(m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/)){let a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=2000;if(a>12&&b<=12){const t=a;a=b;b=t}return y+"-"+z(a)+"-"+z(b)}if(/^\d{5}$/.test(v)){const d=new Date(Date.UTC(1899,11,30)+(+v)*864e5);return d.getUTCFullYear()+"-"+z(d.getUTCMonth()+1)+"-"+z(d.getUTCDate())}const d=new Date(v);return isNaN(d)?"":d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())};
 const PC=s=>{const kd=KD[s.k],b=kd.cols.filter(c=>c[0][0]!="_").map(c=>[c[0],c[1],0,0]);if(kd.rf&&S.p_on&&s.k!="gov"&&s.k!="gos"){if(!kd.cols.some(c=>c[0]=="age"))b.push(["age","Age",1,0]);b.push(["cfrom","Coverage from",1,1],["cto","Coverage to",1,1]);if(!kd.cols.some(c=>c[0]=="si"||c[0]=="red"))b.push(["si","Amount (sum insured)",1,0])}return b};
 const PX=(i,j,s,r,kd)=>{if(!kd.rf||!S.p_on)return"";const a=`data-s="${i}" data-r="${j}"`,g=s.k=="gov"||s.k=="gos",F=(c,l,t)=>`<label>${l}<input ${a} data-c="${c}" ${t?`type="${t}" `:""}value="${esc(r[c]||"")}"></label>`;
- return `<div class="g2" style="margin-top:6px">${g?"":(kd.cols.some(c=>c[0]=="age")?"":F("age","Age"))+F("cfrom","Coverage from","date")+F("cto","Coverage to (blank = auto)","date")+(kd.cols.some(c=>c[0]=="si")?"":F("si","Amount (sum insured)"))}<label>Reason<input list="rl" ${a} data-c="rsn" value="${esc(/^\d+$/.test(String(r.rsn))?(RSN[+r.rsn]||""):(r.rsn||""))}" placeholder="auto"></label><label>Particulars<input list="pl" ${a} data-c="part" value="${esc(r.part||"")}" placeholder="auto"></label></div>`};
+ return `<div class="g2" style="margin-top:6px">${g?"":(kd.cols.some(c=>c[0]=="age")?"":F("age","Age"))+F("cfrom","Coverage from","date")+F("cto","Coverage to (blank = auto)","date")+(kd.cols.some(c=>c[0]=="si")?"":F("si","Amount (sum insured)"))}<label>Reason<input list="rl" ${a} data-c="rsn" value="${esc(/^\d+$/.test(String(r.rsn))?(RSN[+r.rsn]||""):(r.rsn||""))}" placeholder="auto"></label><label>Particulars<input list="plL" ${a} data-c="part" value="${esc(r.part||"")}" placeholder="auto"></label></div>`};
 const MK=["Ms. Rosalina D. Martinez","Ms. Cecile B. Waga","Mr. Leonido M. Moran","Mr. Erwin M. Martinez"];
 /* ===== v3.0.96: roster (marketing + approvers) kept in the shared Google Sheet ===== */
 const MKN={},APP=[];
@@ -1189,7 +1189,7 @@ const apiPost=async(action,o)=>{if(typeof DIR_API==="undefined"||!DIR_API)return
 async function rosterLoad(){if(!AUTH.tok)return;const r=await apiPost("rosterget",{token:AUTH.tok});if(r&&r.error==="auth"){if(AUTH.expire)AUTH.expire();return}if(r&&r.ok&&r.roster){rosterSet(r.roster);if(!LKDONE&&AUTH.user&&S.pick!==undefined){LKDONE=true;uaLinkApply();if(typeof form=="function"){form();render()}}}}
 rosterApply();
 const prForm=()=>{if(!hasRf()&&!isUP())return"";const I2=(k,l)=>`<label>${l}<input data-k="${k}" value="${esc(S[k])}"></label>`,SEL=(k,l,o)=>`<label>${l}<select data-k="${k}">${OP(o,S[k])}</select></label>`;
- return `<h2>Request for payment (refund form)</h2><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-k="p_on" ${S.p_on?"checked":""} style="width:auto"> Print this form together with the letter</label>`+(S.p_on?`<datalist id="rl">${RSN.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="pl">${PART.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>${I2("p_payee","Name of payee (blank = organization)")}<div class="g2">${(()=>{const cu=S.mkM||!MK.includes(S.p_mkt);return `<div><label>Assigned marketing<select id="mk">${MK.map(n=>`<option${!cu&&S.p_mkt==n?" selected":""}>${n}</option>`).join("")}<option value="__o"${cu?" selected":""}>Other (type manually)…</option></select></label>${cu?`<label>Marketing name<input data-k="p_mkt" value="${esc(S.p_mkt)}" placeholder="MS. FULL NAME"></label>`:""}</div>`})()}${I2("p_region","Region")}</div><div class="g2">${I2("p_plan","Plan")}${SEL("p_coop","Coop / Non-coop",[["COOP","COOP"],["NON-COOP","NON-COOP"]])}</div><div class="g2">${SEL("p_rem","Remittance",[["GROSS","GROSS"],["NET","NET"]])}${I2("p_sf","Service fee % (blank = from letter)")}</div>${SEL("p_msf","Multiple service fee",[["","Auto"],["NO","NO"],["YES","YES"]])}<details><summary>Reconciliation block (GP, deposited/paid)</summary><div class="g2">${I2("p_gpsi","GP per S.I")}${I2("p_gpua","GP per UA")}</div><div class="g2">${I2("p_sfsi","SF per S.I")}${I2("p_sfua","SF per UA")}</div>${I2("p_dep","Deposited / paid")}</details>`:"")};
+ return `<h2>Request for payment (refund form)</h2><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-k="p_on" ${S.p_on?"checked":""} style="width:auto"> Print this form together with the letter</label>`+(S.p_on?`<datalist id="rl">${RSN.map(x=>`<option value="${esc(x)}">`).join("")}</datalist><datalist id="plL">${PART.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>${I2("p_payee","Name of payee (blank = organization)")}<div class="g2">${(()=>{const cu=S.mkM||!MK.includes(S.p_mkt);return `<div><label>Assigned marketing<select id="mk">${MK.map(n=>`<option${!cu&&S.p_mkt==n?" selected":""}>${n}</option>`).join("")}<option value="__o"${cu?" selected":""}>Other (type manually)…</option></select></label>${cu?`<label>Marketing name<input data-k="p_mkt" value="${esc(S.p_mkt)}" placeholder="MS. FULL NAME"></label>`:""}</div>`})()}${I2("p_region","Region")}</div><div class="g2">${I2("p_plan","Plan")}${SEL("p_coop","Coop / Non-coop",[["COOP","COOP"],["NON-COOP","NON-COOP"]])}</div><div class="g2">${SEL("p_rem","Remittance",[["GROSS","GROSS"],["NET","NET"]])}${I2("p_sf","Service fee % (blank = from letter)")}</div>${SEL("p_msf","Multiple service fee",[["","Auto"],["NO","NO"],["YES","YES"]])}<details><summary>Reconciliation block (GP, deposited/paid)</summary><div class="g2">${I2("p_gpsi","GP per S.I")}${I2("p_gpua","GP per UA")}</div><div class="g2">${I2("p_sfsi","SF per S.I")}${I2("p_sfua","SF per UA")}</div>${I2("p_dep","Deposited / paid")}</details>`:"")};
 const fc=()=>{const n=(S.sig.split("|")[0]||"").split(/\s+/).filter(Boolean).map(w=>w[0]).join("").toLowerCase(),[y,m,d]=(S.date||"").split("-");return "/"+n+(y?m+d+y.slice(2):"")};const SK="uwn_sig";let SIGS={};try{SIGS=safeParse(localStorage.getItem(SK)||"{}");if(SIGS["HAZEL CRISTY O. ORINA"]&&!SIGS["HAZEL CRISTY U. ORINA"]){SIGS["HAZEL CRISTY U. ORINA"]=SIGS["HAZEL CRISTY O. ORINA"];delete SIGS["HAZEL CRISTY O. ORINA"];localStorage.setItem(SK,JSON.stringify(SIGS))}}catch(e){}
 const NMFIX=t=>t==null?t:String(t).split("HAZEL CRISTY O. ORINA").join("HAZEL CRISTY U. ORINA");
 const saveSigs=()=>{try{localStorage.setItem(SK,JSON.stringify(SIGS))}catch(e){document.getElementById("msg").textContent="Could not store the signature (browser storage is full or blocked)."}};
@@ -2569,7 +2569,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.240";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.241";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3978,8 +3978,8 @@ function layoutPage(rows,ex){ex=ex||[];if(!rows.length&&!ex.length)return{blocks
 
 /* ===== table borders: find ruled lines on the page picture, then rebuild the grid (merged cells included) ===== */
 function findLines(cv,k){const w=cv.width,h=cv.height,d=cv.getContext("2d").getImageData(0,0,w,h).data,dk=new Uint8Array(w*h);
- for(let i=0;i<w*h;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);dk[i]=(mx<175&&mx-mn<70)?1:0}
- const minL=Math.max(8,Math.round(14*k)),maxT=Math.round(5*k)+1;
+ for(let i=0;i<w*h;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);dk[i]=(.299*r+.587*g+.114*b<200&&mx-mn<150)?1:0}
+ const minL=Math.max(8,Math.round(10*k)),maxT=Math.round(5*k)+1;
  function scan(n,m,at){const runs=[];for(let a=0;a<n;a++){let b=0;while(b<m){if(!at(a,b)){b++;continue}let s0=b,e=b,gap=0;while(b<m){if(at(a,b)){e=b;gap=0}else{gap++;if(gap>2)break}b++}if(e-s0+1>=minL)runs.push({a,s:s0,e})}}
   const act=[],out=[];runs.forEach(r=>{let g=null;for(const q of act){if(r.a-q.last<=1&&Math.min(q.e,r.e)-Math.max(q.s,r.s)>=.5*Math.min(q.e-q.s,r.e-r.s)){g=q;break}}
    if(g){g.as.push(r.a);g.last=r.a;g.s=Math.min(g.s,r.s);g.e=Math.max(g.e,r.e)}else{g={as:[r.a],last:r.a,s:r.s,e:r.e};act.push(g);out.push(g)}
@@ -4004,8 +4004,8 @@ function buildGrid(g,atoms){let xs=g.xs,ys=g.ys;if(xs[0]>g.x0+2.5)xs=[g.x0,...xs
   while(r+rs<nR){let ok=true;for(let q=c;q<c+cs;q++)if(cov[r+rs][q]||eH(r+rs,q,q+1)){ok=false;break}if(!ok)break;rs++}
   for(let a=r;a<r+rs;a++)for(let b=c;b<c+cs;b++)cov[a][b]=true;
   cells.push({r,c,rs,cs,x0:xs[c],x1:xs[c+cs],y0:ys[r],y1:ys[r+rs],bt:eH(r,c,c+cs),bb:eH(r+rs,c,c+cs),bl:eV(c,r,r+rs),br:eV(c+cs,r,r+rs),atoms:[]})}
- atoms.forEach(a=>{const cx=(a.x0+a.x1)/2,cy=a.yc;const cl=cells.find(q=>cx>=q.x0-1&&cx<=q.x1+1&&cy>=q.y0-1&&cy<=q.y1+1);if(cl)cl.atoms.push(a)});
- cells.forEach(q=>{q.rows=buildRows(q.atoms,99)});return{xs,ys,nR,nC,cells,x0:xs[0],x1:xs[nC],y0:ys[0],y1:ys[nR]}}
+ const placed=new Set();atoms.forEach(a=>{const cx=(a.x0+a.x1)/2,cy=a.yc;const cl=cells.find(q=>cx>=q.x0-1&&cx<=q.x1+1&&cy>=q.y0-1&&cy<=q.y1+1);if(cl){cl.atoms.push(a);placed.add(a)}});
+ cells.forEach(q=>{q.rows=buildRows(q.atoms,99)});return{xs,ys,nR,nC,cells,placed,x0:xs[0],x1:xs[nC],y0:ys[0],y1:ys[nR]}}
 /* one page -> docx section */
 function pageSection(D,page,opt){const {W,H}=page;layoutPage.W=W;const grids=page.grids||[],AL0=D.AlignmentType,foot=page.rows.filter(r=>r.top>H-50&&!grids.some(g=>r.yc>=g.y0&&r.yc<=g.y1)),body=page.rows.filter(r=>!foot.includes(r)),lay=layoutPage(body,[...grids,...foot.map(r=>({x0:r.x0,x1:r.x1}))]),kids=[],FN=opt.font||"Calibri",slack=Math.min(30,(lay.R-lay.L)*.06);let prev=null;
  const run=r=>new D.TextRun({text:r.t,font:fontNm(r.f)||FN,size:Math.max(8,Math.round((r.size||10)*2)),bold:r.b,italics:r.i});
@@ -4096,14 +4096,16 @@ async function cropBoxes(c,boxes,k){const out=[];for(const b of boxes){const sx=
 /* pictures on a scanned page: what is left after the OCR words are painted over (logo, header, stamp) */
 function findPictures(c,words,k){const g=Math.max(4,Math.round(c.width/220)),gw=Math.ceil(c.width/g),gh=Math.ceil(c.height/g),m=document.createElement("canvas");m.width=c.width;m.height=c.height;
  const x=m.getContext("2d");x.drawImage(c,0,0);x.fillStyle="#fff";words.forEach(w=>{const p=3;x.fillRect(w.bbox.x0-p,w.bbox.y0-p,w.bbox.x1-w.bbox.x0+2*p,w.bbox.y1-w.bbox.y0+2*p)});
- const s=document.createElement("canvas");s.width=gw;s.height=gh;const sx=s.getContext("2d");sx.imageSmoothingEnabled=true;sx.drawImage(m,0,0,gw,gh);const d=sx.getImageData(0,0,gw,gh).data,lnz=findLines(m,k);m.width=m.height=0;
+ const lnz=findLines(m,k),hl=Math.max(2,Math.round(1.4*k)),gds=findGrids(lnz);x.fillStyle="#fff";
+ lnz.h.forEach(l=>x.fillRect(Math.floor(l.x0*k)-1,Math.round(l.y*k)-hl,Math.ceil((l.x1-l.x0)*k)+2,2*hl+1));lnz.v.forEach(l=>x.fillRect(Math.round(l.x*k)-hl,Math.floor(l.y0*k)-1,2*hl+1,Math.ceil((l.y1-l.y0)*k)+2));
+ const s=document.createElement("canvas");s.width=gw;s.height=gh;const sx=s.getContext("2d");sx.imageSmoothingEnabled=true;sx.drawImage(m,0,0,gw,gh);const d=sx.getImageData(0,0,gw,gh).data;m.width=m.height=0;
  const ink=new Uint8Array(gw*gh);for(let i=0;i<gw*gh;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2],mn=Math.min(r,gg,b),mx=Math.max(r,gg,b);ink[i]=(mn<205||mx-mn>40)?1:0}
  const seen=new Uint8Array(gw*gh),out=[],W=c.width/k,H=c.height/k;
  for(let i=0;i<gw*gh;i++){if(!ink[i]||seen[i])continue;const q=[i];seen[i]=1;let x0=gw,y0=gh,x1=0,y1=0,n=0;
   while(q.length){const p=q.pop(),px=p%gw,py=(p/gw)|0;n++;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py;
    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=px+dx,ny=py+dy;if(nx<0||ny<0||nx>=gw||ny>=gh)continue;const j=ny*gw+nx;if(ink[j]&&!seen[j]){seen[j]=1;q.push(j)}}}
-  const bw=(x1-x0+1)*g/k,bh=(y1-y0+1)*g/k,dens=n/((x1-x0+1)*(y1-y0+1));
-  if(bw>=W*.04&&bh>=H*.022&&Math.min(bw,bh)>=W*.02&&dens>=.3&&!(bw>=W*.9&&bh>=H*.9))out.push({x:Math.max(0,x0*g/k-2),y:Math.max(0,y0*g/k-2),w:Math.min(W,bw+4),h:Math.min(H,bh+4)})}
+  const bw=(x1-x0+1)*g/k,bh=(y1-y0+1)*g/k,dens=n/((x1-x0+1)*(y1-y0+1)),cxp=(x0+x1+1)/2*g/k,cyp=(y0+y1+1)/2*g/k,inG=gds.some(q=>cxp>=q.x0-3&&cxp<=q.x1+3&&cyp>=q.y0-3&&cyp<=q.y1+3&&(bw*bh>=.35*(q.x1-q.x0)*(q.y1-q.y0)||bw>=.9*(q.x1-q.x0)));
+  if(!inG&&bw>=W*.04&&bh>=H*.022&&Math.min(bw,bh)>=W*.02&&dens>=.3&&!(bw>=W*.9&&bh>=H*.9))out.push({x:Math.max(0,x0*g/k-2),y:Math.max(0,y0*g/k-2),w:Math.min(W,bw+4),h:Math.min(H,bh+4)})}
  return{pics:out,lines:lnz}}
 async function pageModel(p,o){let W,H,atoms=[],images=[],how="";
  if(p.doc){const pg=await p.doc.getPage(p.i),vp=pg.getViewport({scale:1});W=vp.width;H=vp.height;p.pt=vp;let items=[];
@@ -4114,7 +4116,12 @@ async function pageModel(p,o){let W,H,atoms=[],images=[],how="";
     atoms.push({x0:m[4],x1:m[4]+it.width*vp.scale*(Math.hypot(m[0],m[1])/Math.max(1e-6,Math.hypot(it.transform[0],it.transform[1]))||1),yc:m[5]-size*.3,size,t:it.str,b:/bold|black|heavy|semibold|demi/i.test(nm)||!!(fo&&fo.bold),i:/italic|oblique/i.test(nm)||!!(fo&&fo.italic),f:nm})});
    if(o.needImg){const c=document.createElement("canvas"),k=Math.min(o.scale,3);c.width=Math.round(W*k);c.height=Math.round(H*k);const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
     ctx.fillText=ctx.strokeText=()=>{};/* leave the real text out of the pictures */
-    try{await pg.render({canvasContext:ctx,viewport:pg.getViewport({scale:k})}).promise;if(ol.length)images=await cropBoxes(c,ol,k);ln=findLines(c,k)}catch(e){console.error(e)}c.width=c.height=0}
+    try{await pg.render({canvasContext:ctx,viewport:pg.getViewport({scale:k})}).promise;ln=findLines(c,k)}catch(e){console.error(e)}
+    /* v3.0.241: pictures are cut from a second render with lines, fills and text switched off, so table borders and shapes are not baked into them */
+    if(ol.length){try{const c2=document.createElement("canvas");c2.width=c.width;c2.height=c.height;const x2=c2.getContext("2d");x2.fillStyle="#fff";x2.fillRect(0,0,c2.width,c2.height);
+     x2.fillText=x2.strokeText=x2.fill=x2.stroke=x2.fillRect=x2.strokeRect=()=>{};
+     await pg.render({canvasContext:x2,viewport:pg.getViewport({scale:k})}).promise;images=await cropBoxes(c2,ol,k);c2.width=c2.height=0}catch(e){console.error(e);try{images=await cropBoxes(c,ol,k)}catch(e2){}}}
+    c.width=c.height=0}
    how="PDF text"+(images.length?", "+images.length+" picture(s) copied":"")+(ln&&ln.h.length+ln.v.length?", "+(ln.h.length+ln.v.length)+" table line(s)":"");return{W,H,atoms,images,how,lines:ln}}
   if(o.mode==="off")return{W,H,atoms,images,how:"skipped (OCR is off)"}}
  const c0=await render(p,p.doc?o.scale:1,false);let k;
@@ -4136,7 +4143,7 @@ async function runModel(kind){
  const o={mode:$("#cvOcr").value,lang:$("#cvLang").value,scale:+$("#cvQ").value,enh:$("#cvEnh").checked,ps:$("#cvPs").value,needImg:kind==="word"},borders=$("#cvBrd").checked,toXl=kind==="excel",
   name=(files[0].name.replace(/\.[^.]+$/,"")||"converted")+(files.length>1?"-merged":"");
  try{say("Loading…");await needLibs();say("Reading files…");const pages=await listPages();total=pages.length;const models=[];
-  for(cur=0;cur<total;cur++){const p=pages[cur];prog(cur/total);say(`Page ${cur+1} of ${total}: ${p.label}`);const m=await pageModel(p,o);if(!toXl&&m.lines){const gs=findGrids(m.lines),used=new Set();m.grids=gs.map(g=>{const at=m.atoms.filter(a=>{const cx=(a.x0+a.x1)/2;return cx>=g.x0-2&&cx<=g.x1+2&&a.yc>=g.y0-2&&a.yc<=g.y1+2});at.forEach(a=>used.add(a));return buildGrid(g,at)}).filter(Boolean);m.atoms=m.atoms.filter(a=>!used.has(a)||!m.grids.length)}
+  for(cur=0;cur<total;cur++){const p=pages[cur];prog(cur/total);say(`Page ${cur+1} of ${total}: ${p.label}`);const m=await pageModel(p,o);if(!toXl&&m.lines){const gs=findGrids(m.lines),used=new Set();m.grids=gs.map(g=>{const at=m.atoms.filter(a=>{const cx=(a.x0+a.x1)/2;return cx>=g.x0-2&&cx<=g.x1+2&&a.yc>=g.y0-2&&a.yc<=g.y1+2});return buildGrid(g,at)}).filter(Boolean);m.grids.forEach(g=>g.placed.forEach(a=>used.add(a)));m.atoms=m.atoms.filter(a=>!used.has(a))}
    m.rows=buildRows(m.atoms,toXl?.7:.9);models.push(m);log(`${p.label}: ${m.how}, ${m.rows.length} line(s)`)}
   prog(1);
   if(toXl){if(!window.ExcelJS)throw new Error("The Excel library did not load");const wb=new ExcelJS.Workbook();wb.creator="Underwriting Processing Tool";const num=$("#cvNum").checked,one=$("#cvXs").value==="one";
