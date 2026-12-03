@@ -277,7 +277,7 @@ input[type=password]::-ms-reveal,input[type=password]::-ms-clear{display:none}
 #nsApp details{margin-top:16px}
 #nsApp details ul{margin:10px 0 0;padding-left:20px;max-width:70ch}
 body.lk #nsApp{display:none!important}
-/* v3.0.236: PDF / Image Converter (same look as Name Splitter) */
+/* v3.0.237: PDF / Image Converter (same look as Name Splitter) */
 body.lk #cvApp{display:none!important}
 #cvApp h1{font-size:clamp(22px,4vw,30px);line-height:1.15;margin:0 0 8px;font-weight:700}
 #cvApp p{margin:0 0 10px;max-width:68ch}
@@ -781,12 +781,12 @@ body.lk #pcApp{display:none!important}
 <input id="cvf" type="file" accept=".pdf,application/pdf,image/*" multiple hidden>
 <ul id="cvList"></ul>
 <h2>Options</h2>
-<div class="cv-g"><div><label for="cvOcr">OCR</label><select id="cvOcr"><option value="auto">Auto (only pages without text)</option><option value="always">Always (every page)</option><option value="off">Off</option></select></div><div><label for="cvLang">Language</label><select id="cvLang"><option value="eng">English</option><option value="fil">Filipino</option><option value="eng+fil">English + Filipino</option></select></div><div><label for="cvQ">Quality</label><select id="cvQ"><option value="2">Standard (faster)</option><option value="3" selected>High (more accurate)</option><option value="4">Maximum (slow)</option></select></div><div><label for="cvPs">PDF page size</label><select id="cvPs"><option value="img">Match image</option><option value="a4">A4</option><option value="letter">Letter</option></select></div></div>
+<div class="cv-g"><div><label for="cvOcr">OCR</label><select id="cvOcr"><option value="auto">Auto (only pages without text)</option><option value="always">Always (every page)</option><option value="off">Off</option></select></div><div><label for="cvLang">Language</label><select id="cvLang"><option value="eng">English</option><option value="fil">Filipino</option><option value="eng+fil">English + Filipino</option></select></div><div><label for="cvQ">Quality</label><select id="cvQ"><option value="2">Standard (faster)</option><option value="3" selected>High (more accurate)</option><option value="4">Maximum (slow)</option></select></div><div><label for="cvPs">PDF page size</label><select id="cvPs"><option value="img">Match image</option><option value="a4">A4</option><option value="letter">Letter</option></select></div><div><label for="cvWm">Word output</label><select id="cvWm"><option value="img" selected>Exact copy (same look as the page)</option><option value="txt">Editable text (OCR)</option></select></div></div>
 <label class="cv-chk"><input type="checkbox" id="cvEnh" checked> Clean up scans (grayscale, contrast)</label>
 <h2>Convert</h2>
 <div class="cv-act"><button type="button" class="p" id="cvToW" disabled>Convert to Word (.docx)</button><button type="button" class="p" id="cvToP" disabled>Convert to searchable PDF</button><button type="button" id="cvClr" disabled>Clear</button></div>
 <div id="cvBar"><i></i></div><div id="cvSt"></div><div id="cvLog"></div>
-<p class="cv-mut" style="margin-top:14px">Word output is plain text, one paragraph per block, with a page break between pages (no tables or images). The searchable PDF keeps the original look and adds a hidden text layer. OCR on blurry or low-resolution scans can still make mistakes, so check names and numbers. Files are cleared when you log out.</p>
+<p class="cv-mut" style="margin-top:14px">Word output: "Exact copy" puts each page in the Word file as a full-page picture, so it looks the same as the original (the text is not editable); "Editable text" reads the page with OCR into plain paragraphs (no tables or images). The searchable PDF keeps the original look and adds a hidden text layer. OCR on blurry or low-resolution scans can still make mistakes, so check names and numbers. Files are cleared when you log out.</p>
 </div></div>
 <div id="pcApp" class="tool-off" aria-label="Premium calculator"><div class="pc-in" id="pcRoot"></div></div>
 <div id="faqApp" class="tool-off" aria-label="Underwriting FAQ"><div class="fq-in" id="faqRoot"></div></div>
@@ -2566,7 +2566,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.236";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.237";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3863,7 +3863,7 @@ const agM=window.uwnMem("uwn_ag",()=>{const o={eff:eff.value,bd:bd.value,fr:fr.v
 age();rng();})();
 </script>
 <script>
-/* ===== PDF / Image Converter (v3.0.236) ===== */
+/* ===== PDF / Image Converter (v3.0.237) ===== */
 (function(){
 const app=document.getElementById("cvApp");if(!app)return;
 const $=s=>app.querySelector(s),CDN="https://cdn.jsdelivr.net/";
@@ -3929,13 +3929,14 @@ function save(blob,name){const a=document.createElement("a");a.href=URL.createOb
 
 async function run(kind){
  if(busy||!files.length)return;busy=true;draw();$("#cvLog").textContent="";prog(0);
- const mode=$("#cvOcr").value,lang=$("#cvLang").value,scale=+$("#cvQ").value,enh=$("#cvEnh").checked,ps=$("#cvPs").value,toWord=kind==="word";
+ const mode=$("#cvOcr").value,lang=$("#cvLang").value,scale=+$("#cvQ").value,enh=$("#cvEnh").checked,ps=$("#cvPs").value,toWord=kind==="word",exact=toWord&&$("#cvWm").value==="img";
  const name=(files[0].name.replace(/\.[^.]+$/,"")||"converted")+(files.length>1?"-merged":"");
  try{
   say("Loading…");await needLibs();say("Reading files…");const pages=await listPages();total=pages.length;const res=[];let pdf=null;
   for(cur=0;cur<total;cur++){
    const p=pages[cur];prog(cur/total);say(`Page ${cur+1} of ${total}: ${p.label}`);
    let paras=null,canvas=null,words=[];
+   if(exact){const c=await render(p,p.doc?scale:1,false),b=await new Promise(r=>c.toBlob(r,"image/jpeg",.9));res.push({img:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height});c.width=c.height=0;log(p.label+": page copied as image");continue}
    if(toWord&&p.doc&&mode!=="always"){const t=await pdfParas(p);if(t.chars>=20||mode==="off"){paras=t.text;log(p.label+": used existing text")}}
    if(!toWord||paras===null){
     if(mode==="off"&&toWord){paras=[];log(p.label+": skipped (OCR is off)")}
@@ -3949,7 +3950,12 @@ async function run(kind){
    if(toWord)res.push(paras);else pdf=addPdfPage(pdf,canvas,words,p,ps);
    if(canvas)canvas.width=canvas.height=0}
   prog(1);
-  if(toWord){const D=window.docx;if(!D)throw new Error("The Word library did not load");const kids=[];
+  if(exact){const D=window.docx;if(!D)throw new Error("The Word library did not load");const IN=1440,secs=res.map(g=>{let pw,ph;if(ps==="img"){pw=8.5;ph=8.5*g.h/g.w}else{[pw,ph]=ps==="a4"?[8.27,11.69]:[8.5,11];if(g.w>g.h)[pw,ph]=[ph,pw]}
+   let w=Math.floor(pw*96),h=Math.round(w*g.h/g.w);if(h>ph*96-8){h=Math.floor(ph*96-8);w=Math.round(h*g.w/g.h)}
+   const land=pw>ph,sz=land?{width:Math.round(ph*IN),height:Math.round(pw*IN),orientation:D.PageOrientation.LANDSCAPE}:{width:Math.round(pw*IN),height:Math.round(ph*IN)};
+   return{properties:{page:{size:sz,margin:{top:0,right:0,bottom:0,left:0,header:0,footer:0}}},children:[new D.Paragraph({alignment:D.AlignmentType.CENTER,spacing:{before:0,after:0,line:240,lineRule:"auto"},children:[new D.ImageRun({data:g.img,transformation:{width:w,height:h}})]})]}});
+   save(await D.Packer.toBlob(new D.Document({creator:"Underwriting Processing Tool",sections:secs})),name+".docx")}
+  else if(toWord){const D=window.docx;if(!D)throw new Error("The Word library did not load");const kids=[];
    res.forEach((pp,i)=>(pp.length?pp:[""]).forEach((t,j)=>kids.push(new D.Paragraph({pageBreakBefore:i>0&&j===0,spacing:{after:140},children:[new D.TextRun({text:t,font:"Calibri",size:22})]}))));
    save(await D.Packer.toBlob(new D.Document({creator:"Underwriting Processing Tool",sections:[{children:kids}]})),name+".docx")}
   else save(pdf.output("blob"),name+"-searchable.pdf");

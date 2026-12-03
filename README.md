@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.236
+**Current version:** v3.0.237
 
 ## Tools
 
@@ -37,7 +37,7 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - The header row, Name, Effectivity, Birthdate and Status columns are found by their header names and can be changed in the file boxes.
    - **Review lists:** possible matches (same birthdate and similar name, same words in another order, or same surname and first name with another middle name; tick the ones that are the same person to make them Renewal), names listed more than once in the new list, New members whose effectivity year is not the year of coverage (optional tick to change the year), and previous members not in the new list.
 5. **Name Splitter:** upload an Excel masterlist (`.xlsx`, `.xlsm`) and download a copy with Surname, Extension, First name and Middle name columns added beside the original names. It runs in the browser; the file never leaves the computer. Old `.xls` files must be saved as `.xlsx` first.
-6. **PDF / Image Converter (v3.0.236):** drop PDFs and images, then download one Word file (`.docx`) or one searchable PDF. Digital PDFs use their own text; scanned pages and images are read with OCR (English, Filipino or both; Auto, Always or Off; quality and scan clean-up options). It runs in the browser and files never leave the computer, but the first use needs internet to download the OCR engine and language data from jsDelivr. Word output is plain text (no tables or images). Files are cleared when you log out.
+6. **PDF / Image Converter (v3.0.237):** drop PDFs and images, then download one Word file (`.docx`) or one searchable PDF. Digital PDFs use their own text; scanned pages and images are read with OCR (English, Filipino or both; Auto, Always or Off; quality and scan clean-up options). It runs in the browser and files never leave the computer, but the first use needs internet to download the OCR engine and language data from jsDelivr. Word output has two modes: **Exact copy** (default; each page is placed in the Word file as a full-page picture so it looks the same as the original, text not editable) and **Editable text** (OCR text only, no tables or images). Files are cleared when you log out.
 7. **Matrix of Commission:** pick a cooperative and read everything written for it in the commission matrix (taken from its Memorandum of Agreement), plan by plan. It reads **every visible plan tab** of the saved Google Sheet (LPPI, GYRT, GBLISS, SIP, SII, GPAI or ICARD, KOOPAMILYA, YES) and **every filled column**, using the same saved link as the Premium calculator (Commission matrix box). Nothing is written to the sheet.
    - Search: type the start of any word in the name; the list also shows which plan tabs the cooperative is in. A cooperative in several plans gets one button per plan tab; a cooperative with more than one row in a tab gets a Row button for each.
    - The answer is set out as questions: commission and service fee, rates, premium and coverage, age limits and overage, underwriting requirements (NEL / NML, contestability), claims, special arrangements and remarks, transferred business, MOA / proposal / master policy, and the officers and marketing agent. The Ask buttons show one question only; the search box inside the cooperative finds a word in any field (for example NEL or waived); each question has a Copy button.
@@ -45,6 +45,7 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
 
+**v3.0.237:** Converter: Word output "Exact copy" (page picture, same look) added and made the default; "Editable text" kept.
 **v3.0.236:** new PDF / Image Converter, right after Name Splitter.
 **v3.0.231:** Save to directory: a real address that contains "Street, Barangay" (e.g. "Macabalan Street, Barangay 20") is no longer mistaken for the placeholder address and refused. Only an address that starts with the placeholder "Street, Barangay" is refused.
 **v3.0.230:** Name Checker: the downloaded check report shows gender as M/F instead of Male/Female, and the "Renewals found by comparing names" preview shows the gender of the new and the previous list member.
