@@ -2523,7 +2523,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.229";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.230";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -2999,8 +2999,8 @@ function render(){
       h+='<details open><summary>Possible matches to check ('+ps.length.toLocaleString()+' new name'+(ps.length===1?"":"s")+')</summary><p class="nc-mut" style="margin-top:8px">These names were not found exactly but look like a previous member. Tick the ones that are the same person; they become Renewal.</p>'+tbl(["Renewal?","Row","Name in new list","Birthdate","Name in previous list","Birthdate","Previous list","Prev. effectivity","Why"],body)+more(ps.reduce((a,n)=>a+n.cands.length,0))+"</details>";
     }
     if(R.auto.length){
-      const rb=R.auto.slice(0,CAP).map(n=>'<tr><td><input type="checkbox" data-ra="'+esc(n.sim.rk)+'" checked aria-label="Keep '+esc(n.raw)+' as Renewal"></td><td>'+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.bd)+"</td><td>"+esc(n.m.raw)+"</td><td>"+fmt(n.m.bd)+"</td><td>"+esc(arOf(PREV[n.m.src].name))+"</td><td>"+fmt(n.m.eff)+"</td><td>"+esc(n.sim.why)+" ("+esc(n.sim.bn)+")</td></tr>").join("");
-      h+='<details open><summary>Renewals found by comparing names like a person would ('+R.auto.length.toLocaleString()+")</summary><p class=\"nc-mut\" style=\"margin-top:8px\">These are Renewal because the name and birthdate point to the same person even though the name is not written exactly the same (middle initial, missing middle name or extension, interchanged names, changed surname, spelling slip, birthdate typing slip). Untick any that is a different person; it goes back to the possible matches.</p>"+tbl(["Renewal?","Row","Name in new list","Birthdate","Name in previous list","Birthdate","Previous list","Prev. effectivity","Why"],rb)+more(R.auto.length)+"</details>"
+      const rb=R.auto.slice(0,CAP).map(n=>'<tr><td><input type="checkbox" data-ra="'+esc(n.sim.rk)+'" checked aria-label="Keep '+esc(n.raw)+' as Renewal"></td><td>'+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.bd)+"</td><td>"+esc(mf(n.sex))+"</td><td>"+esc(n.m.raw)+"</td><td>"+fmt(n.m.bd)+"</td><td>"+esc(mf(n.m.sex))+"</td><td>"+esc(arOf(PREV[n.m.src].name))+"</td><td>"+fmt(n.m.eff)+"</td><td>"+esc(n.sim.why)+" ("+esc(n.sim.bn)+")</td></tr>").join("");
+      h+='<details open><summary>Renewals found by comparing names like a person would ('+R.auto.length.toLocaleString()+")</summary><p class=\"nc-mut\" style=\"margin-top:8px\">These are Renewal because the name and birthdate point to the same person even though the name is not written exactly the same (middle initial, missing middle name or extension, interchanged names, changed surname, spelling slip, birthdate typing slip). Untick any that is a different person; it goes back to the possible matches.</p>"+tbl(["Renewal?","Row","Name in new list","Birthdate","Gender","Name in previous list","Birthdate","Gender","Previous list","Prev. effectivity","Why"],rb)+more(R.auto.length)+"</details>"
     }
     if(R.dups.length)h+='<details><summary>Names listed more than once in the new list ('+R.dups.length.toLocaleString()+')</summary>'+tbl(["Name","Rows","Status","Effectivity"],R.dups.slice(0,CAP).map(a=>"<tr><td>"+esc(a[0].raw)+"</td><td>"+a.map(n=>n.r).join(", ")+"</td><td>"+a.map(n=>n.status).join(", ")+"</td><td>"+a.map(n=>fmt(n.newEff||n.eff)).join(", ")+"</td></tr>").join(""))+more(R.dups.length)+"</details>";
     if(R.yf.length)h+='<details><summary>New members whose effectivity year is not '+year+' ('+R.yf.length.toLocaleString()+')</summary><p class="nc-mut" style="margin-top:8px">'+(fixNew?"The year is changed to "+year+" in the downloaded list.":"They are not changed. Tick the option under Settings to change their year to "+year+".")+"</p>"+tbl(["Row","Name","Effectivity",fixNew?"Becomes":""],R.yf.slice(0,CAP).map(n=>"<tr><td>"+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.eff)+"</td><td>"+(fixNew?fmt(n.newEff):"")+"</td></tr>").join(""))+more(R.yf.length)+"</details>";
@@ -3102,12 +3102,13 @@ async function dlChecked(){
     await send(s.base+"_CHECKED.xlsx",new Blob([buf],{type:XT}),": "+R.ren.toLocaleString()+" Renewal, "+R.nw.toLocaleString()+" New, "+R.chg.toLocaleString()+" effectivity dates changed."+(typed?" Age, Expiry or Term are typed values (not formulas) on "+typed.toLocaleString()+" changed row"+(typed===1?"":"s")+", so they were not recalculated.":""));
   }catch(err){status("Couldn’t build the download. The workbook may be too large for this browser.",1)}
 }
+const mf=s=>/^male$/i.test(s||"")?"M":/^female$/i.test(s||"")?"F":(s||"");
 async function dlReport(){
   if(!R)return;
   try{
     const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Check report");
     ws.columns=[["NO",6],["MEMBER NAME",36],["BIRTHDATE",12],["GENDER",9],["ROW IN NEW LIST",10],["STATUS",11],["EFFECTIVITY IN NEW LIST",14],["PREVIOUS EFFECTIVITY",14],["EFFECTIVITY RESULT",14],["PREVIOUS LIST",22],["MATCH",26]].map(a=>({header:a[0],width:a[1]}));
-    R.rows.forEach((n,i)=>ws.addRow([i+1,n.raw,n.bd||null,n.sex||(n.m&&n.m.sex)||"",n.r,n.status,n.eff,n.m?n.m.eff:null,n.newEff||n.eff,n.m?arOf(PREV[n.m.src].name):"",n.how||"Not in a previous list"]));
+    R.rows.forEach((n,i)=>ws.addRow([i+1,n.raw,n.bd||null,mf(n.sex||(n.m&&n.m.sex)||""),n.r,n.status,n.eff,n.m?n.m.eff:null,n.newEff||n.eff,n.m?arOf(PREV[n.m.src].name):"",n.how||"Not in a previous list"]));
     [3,7,8,9].forEach(c=>{ws.getColumn(c).numFmt="mm/dd/yyyy"});
     ws.getRow(1).font={bold:true};ws.views=[{state:"frozen",ySplit:1}];
     const rv=wb.addWorksheet("Review");
