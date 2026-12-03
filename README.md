@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.231
+**Current version:** v3.0.235
 
 ## Tools
 
@@ -197,3 +197,11 @@ Premium calculator (v3.0.180): on screens wider than 1100 px the boxes sit side 
 Letter form (v3.0.181): on screens wider than 1280 px the single-field boxes sit in two columns; checkboxes, text areas and sections stay full width, and an odd field out takes the full row.
 
 - **Loading block:** while the page waits for Google Sheets, a blue block with a moving fill and a percentage ("Loading from Google Sheets… 45%") shows where the loading note used to be: in the two Summary Reports (FICCO and Other Coops), in the Matrix of Commission (loading the plan tabs, refreshing, and reading a cooperative), in the Premium calculator's commission matrix line, and in the Administrator panel while it loads or saves. Google gives no real progress, so the percentage is worked out from the requests that are finished and the time the running ones have taken; it never goes back and reaches 100% when the last one is done. Nothing shows at the top of the page.
+
+**v3.0.232:** Late remittance tables: last header is always "A.R." (S.I. only in the first column).
+
+**v3.0.233:** Late remittance "No. of days": filled automatically when the reference is A.R. (effectivity to A.R. date); S.I. / C.R. stay manual.
+
+**v3.0.234:** Late remittance tables: A.R. no./date auto-fills when the reference is A.R. (typed by hand for S.I. / C.R.); No. of days is always calculated from the row's A.R. date and effectivity date.
+
+**v3.0.235:** Late remittance "No. of days" is the gap between the A.R. date and effectivity date, never negative.
