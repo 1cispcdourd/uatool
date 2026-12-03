@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.230
+**Current version:** v3.0.231
 
 ## Tools
 
@@ -44,6 +44,7 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 7. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
 
+**v3.0.231:** Save to directory: a real address that contains "Street, Barangay" (e.g. "Macabalan Street, Barangay 20") is no longer mistaken for the placeholder address and refused. Only an address that starts with the placeholder "Street, Barangay" is refused.
 **v3.0.230:** Name Checker: the downloaded check report shows gender as M/F instead of Male/Female, and the "Renewals found by comparing names" preview shows the gender of the new and the previous list member.
 **v3.0.229:** tool order changed: Matrix of Commission now sits right after Name Splitter in the tool menu.
 **v3.0.228:** Name Checker report has a GENDER column (read from the Sex/Gender column of the new list, or of the matched previous list). A Gender column can be chosen for each file.
