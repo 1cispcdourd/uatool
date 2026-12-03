@@ -165,7 +165,7 @@ body.pgv #pv{display:block;position:relative}
 .sheet{width:816px;height:1056px;margin:0 auto 18px;position:relative;overflow:hidden;background-color:#fff;background-repeat:no-repeat;background-size:100% 1056px;background-position:0 0;color:#000;box-shadow:0 6px 22px rgba(20,40,80,.18);font:9pt "Century Gothic",Avenir,Verdana,sans-serif}
 .vp{position:absolute;left:96px;top:226.67px;width:624px;height:733.33px;overflow:hidden}
 .page.mc{position:absolute;left:0;top:0;width:624px;height:733.33px;min-height:0;margin:0;padding:0;background:none;box-shadow:none;column-width:624px;column-gap:48px;column-fill:auto}
-.mc .sg{break-inside:auto!important}.mc .sgk{break-inside:avoid}
+.mc [data-kh]{break-before:column}.mc .sg{break-inside:auto!important}.mc .sgk{break-inside:avoid}
 .sfoot{position:absolute;left:96px;right:96px;bottom:47px;font-size:8pt;line-height:1.226}
 .sfoot .sf1{font-style:italic;min-height:1em}.sfoot .sf2{text-align:center}
 #pv.pv-ld::before{content:"";position:absolute;left:50%;top:300px;width:46px;height:46px;margin-left:-23px;border-radius:50%;border:4px solid #dbe3f0;border-top-color:#1e4fa0;border-right-color:#f2c200;animation:pvSpin .8s linear infinite;z-index:3}
@@ -1082,6 +1082,14 @@ function pgPaginate(){
     if(!fh){fitApply(m,0);m.style.height=""}
     n=calcN()}
   }
+  /* v3.0.245: a table header never stays alone at the bottom of a page: it moves to the next page together with its headings and first row */
+  {const colOf=e=>Math.round((e.getBoundingClientRect().left-m.getBoundingClientRect().left)/(W+G));
+   for(let pass=0;pass<6;pass++){let moved=false;
+    for(const t of m.querySelectorAll("table")){const th=t.tHead,rows=[...t.rows].filter(r=>!th||r.parentNode!==th);if(!th||!rows.length||colOf(th)===colOf(rows[0]))continue;
+     let first=t;while(first.previousElementSibling&&first.previousElementSibling.tagName=="P"&&first.previousElementSibling.style.whiteSpace=="pre-wrap"&&first.previousElementSibling.querySelector("b"))first=first.previousElementSibling;
+     first.setAttribute("data-kh","1");moved=true;break}
+    if(!moved)break}
+   n=calcN()}
   /* Word fit (v3.0.88): Word sets text a little taller than the browser, so the Word file keeps about 4 lines of free space at the bottom of page 1 */
   DOCLV=0;
   try{if(!m.querySelector('[style*="break-before"]')){
@@ -1376,11 +1384,11 @@ async function dl(){
  const run=(t,o={})=>new D.TextRun({text:t,font:FN,size:o.s||18,bold:o.b,italics:o.i});
  const P=(rs,o={})=>new D.Paragraph({children:rs,spacing:{after:o.a??120,before:o.bf||0},keepNext:!!o.k,alignment:o.al||D.AlignmentType.JUSTIFIED});
  const segs=(a,i,z)=>(Array.isArray(a)?a:[a]).map(s=>typeof s=="string"?run(s,{i,s:z}):s.i!==undefined?run(s.i,{i:1,s:z}):run(s.b,{b:1,i,s:z}));
- const cell=(t,o={})=>new D.TableCell({width:{size:o.w,type:D.WidthType.DXA},columnSpan:o.sp,verticalAlign:D.VerticalAlign.CENTER,shading:o.sh?{type:D.ShadingType.CLEAR,fill:"D9D9D9",color:"auto"}:undefined,children:[P(Array.isArray(t)?t.flatMap(x=>typeof x=="string"?x.split("\n").map((l,i)=>new D.TextRun({text:l,font:FN,size:16,bold:o.b,break:i?1:0})):[new D.TextRun({text:x.b,font:FN,size:16,bold:true})]):[run(t,{s:16,b:o.b})],{a:0,al:o.al||C})]});
+ const cell=(t,o={})=>new D.TableCell({width:{size:o.w,type:D.WidthType.DXA},columnSpan:o.sp,verticalAlign:D.VerticalAlign.CENTER,shading:o.sh?{type:D.ShadingType.CLEAR,fill:"D9D9D9",color:"auto"}:undefined,children:[P(Array.isArray(t)?t.flatMap(x=>typeof x=="string"?x.split("\n").map((l,i)=>new D.TextRun({text:l,font:FN,size:16,bold:o.b,break:i?1:0})):[new D.TextRun({text:x.b,font:FN,size:16,bold:true})]):[run(t,{s:16,b:o.b})],{a:0,al:o.al||C,k:o.k})]});
  const tbl=(cw,rows)=>new D.Table({width:{size:tw,type:D.WidthType.DXA},columnWidths:cw,rows});
  const tb=b=>{const nc=b.hdr.length,s=b.w.reduce((a,x)=>a+x,0),cw=b.w.map(x=>Math.round(x/s*tw));
-  return tbl(cw,[new D.TableRow({tableHeader:true,children:b.hdr.map((h,i)=>cell(h,{w:cw[i],b:1,sh:!b.ns}))}),
-   ...b.body.map(r=>new D.TableRow({children:r.map((c,i)=>cell(c,{w:cw[i],b:b.bl&&i==nc-1||b.bc.includes(i),al:b.rc&&b.rc.includes(i)?R:Array.isArray(c)||(b.lc&&b.lc.includes(i))?D.AlignmentType.LEFT:undefined}))})),
+  return tbl(cw,[new D.TableRow({tableHeader:true,cantSplit:true,children:b.hdr.map((h,i)=>cell(h,{w:cw[i],b:1,sh:!b.ns,k:1}))}),
+   ...b.body.map((r,ri)=>new D.TableRow({cantSplit:true,children:r.map((c,i)=>cell(c,{k:ri==0,w:cw[i],b:b.bl&&i==nc-1||b.bc.includes(i),al:b.rc&&b.rc.includes(i)?R:Array.isArray(c)||(b.lc&&b.lc.includes(i))?D.AlignmentType.LEFT:undefined}))})),
    ...b.totals.map(([l,v,x],ti)=>new D.TableRow({children:[cell(l,{w:cw.slice(0,-1).reduce((a,x)=>a+x,0),sp:nc-1,b:1,al:R}),cell(ti==b.totals.length-1&&!b.np?PS(v):v,{w:cw[nc-1],b:x,al:R})]}))])};
  const sm=b=>{const sw=Math.round(tw*.5),a=Math.round(sw*.6),c2=sw-a;
   return new D.Table({width:{size:sw,type:D.WidthType.DXA},alignment:D.AlignmentType.CENTER,columnWidths:[a,c2],rows:[new D.TableRow({children:[cell(b.title,{w:sw,sp:2,b:1,sh:1})]}),...b.rows.map(([l,v])=>new D.TableRow({children:[cell(l,{w:a,al:R}),cell(v,{w:c2,al:R})]})),new D.TableRow({children:[cell(b.total[0],{w:a,b:1,al:R}),cell(PS(b.total[1]),{w:c2,b:1,al:R})]})]})};
@@ -1390,7 +1398,7 @@ async function dl(){
    const BU=t=>new D.Paragraph({numbering:{reference:"bl",level:0},spacing:{after:60},alignment:D.AlignmentType.LEFT,children:[run(t)]});
    const QP=b=>new D.Paragraph({numbering:{reference:"qb",level:0},spacing:{after:120},alignment:D.AlignmentType.JUSTIFIED,children:[run(b.x)]});
   const OLP=b=>b.items.flatMap((it,i)=>[new D.Paragraph({indent:{left:720,hanging:360},spacing:{after:60},alignment:D.AlignmentType.JUSTIFIED,children:[run((i+1)+"."),new D.TextRun({children:[new D.Tab()],font:FN,size:18}),...segs(it.x)]}),...(it.sub||[]).map((t,j)=>new D.Paragraph({indent:{left:1080,hanging:360},spacing:{after:40},alignment:D.AlignmentType.LEFT,children:[run(String.fromCharCode(97+j)+"."),new D.TextRun({children:[new D.Tab()],font:FN,size:18}),run(t)]}))]);
-  const bd=b=>b.t=="p"?[P(segs(b.x,b.i,b.z))]:b.t=="h"?[P(b.x.split("\t").flatMap((p,i)=>[...(i?[new D.TextRun({children:[new D.Tab()],font:FN,size:18})]:[]),run(p,{b:1})]),{a:80})]:b.t=="q"?[QP(b)]:b.t=="kv"?[...b.rows.map(KV),P([],{a:60})]:b.t=="bul"?[...b.x.map(BU),P([],{a:60})]:b.t=="ol"?[...OLP(b),P([],{a:60})]:[b.t=="table"?tb(b):b.t=="grid"?gd(b):sm(b),P([],{a:80})];
+  const bd=b=>b.t=="p"?[P(segs(b.x,b.i,b.z))]:b.t=="h"?[P(b.x.split("\t").flatMap((p,i)=>[...(i?[new D.TextRun({children:[new D.Tab()],font:FN,size:18})]:[]),run(p,{b:1})]),{a:80,k:1})]:b.t=="q"?[QP(b)]:b.t=="kv"?[...b.rows.map(KV),P([],{a:60})]:b.t=="bul"?[...b.x.map(BU),P([],{a:60})]:b.t=="ol"?[...OLP(b),P([],{a:60})]:[b.t=="table"?tb(b):b.t=="grid"?gd(b):sm(b),P([],{a:80})];
   const ch=m.cert?CERTCH(m,{D,P,run,tb,SGR,FN,C}):m.memo?[P([run(m.title,{b:1})],{a:520,al:C}),P([new D.TextRun({text:m.date,font:FN,size:18,underline:{}})],{a:360}),...m.B.flatMap(bd)]:[...(m.title?[P([run(m.title,{b:1})],{a:m.sub?0:200,al:C})]:[]),...(m.sub?[P([run(m.sub,{b:1})],{a:200,al:C})]:[]),P([run(m.date)],{a:300,bf:m.dtop?360:0}),
   ...m.to.map(([t,b],i)=>P([run(t,{b})],{a:i==3||i==m.to.length-1?300:0})),...(m.re?[P([run(m.re,{b:1})],{al:m.reL?D.AlignmentType.LEFT:C})]:[]),P([run(m.sal)]),
   ...m.B.flatMap(bd),
@@ -2576,7 +2584,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.244";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.245";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
