@@ -776,17 +776,20 @@ body.lk #pcApp{display:none!important}
 </div>
 <div id="cvApp" class="tool-off" aria-label="PDF / Image Converter"><div class="cv-in">
 <h1>PDF / Image Converter</h1>
-<p>Turn PDFs and images into a Word file or a searchable PDF. Scanned pages are read with OCR. Files are processed in your browser and never leave your computer. The first use downloads the OCR engine and language data, so it needs internet.</p>
+<p>Turn PDFs and images into an editable Word file, an editable Excel file (works for Excel files saved as PDF) or a searchable PDF. Scanned pages are read with OCR. Files are processed in your browser and never leave your computer. The first use downloads the OCR engine and language data, so it needs internet.</p>
 <div id="cvdrop">Drop PDF or image files here, or click to choose<div class="cv-mut">PDF, JPG, PNG, WebP, BMP, GIF. Pages are converted in the order shown.</div></div>
 <input id="cvf" type="file" accept=".pdf,application/pdf,image/*" multiple hidden>
 <ul id="cvList"></ul>
 <h2>Options</h2>
-<div class="cv-g"><div><label for="cvOcr">OCR</label><select id="cvOcr"><option value="auto">Auto (only pages without text)</option><option value="always">Always (every page)</option><option value="off">Off</option></select></div><div><label for="cvLang">Language</label><select id="cvLang"><option value="eng">English</option><option value="fil">Filipino</option><option value="eng+fil">English + Filipino</option></select></div><div><label for="cvQ">Quality</label><select id="cvQ"><option value="2">Standard (faster)</option><option value="3" selected>High (more accurate)</option><option value="4">Maximum (slow)</option></select></div><div><label for="cvPs">PDF page size</label><select id="cvPs"><option value="img">Match image</option><option value="a4">A4</option><option value="letter">Letter</option></select></div><div><label for="cvWm">Word output</label><select id="cvWm"><option value="img" selected>Exact copy (same look as the page)</option><option value="txt">Editable text (OCR)</option></select></div></div>
+<div class="cv-g"><div><label for="cvOcr">OCR</label><select id="cvOcr"><option value="auto">Auto (only pages without text)</option><option value="always">Always (every page)</option><option value="off">Off</option></select></div><div><label for="cvLang">Language</label><select id="cvLang"><option value="eng">English</option><option value="fil">Filipino</option><option value="eng+fil">English + Filipino</option></select></div><div><label for="cvQ">Quality</label><select id="cvQ"><option value="2">Standard (faster)</option><option value="3" selected>High (more accurate)</option><option value="4">Maximum (slow)</option></select></div><div><label for="cvPs">PDF page size</label><select id="cvPs"><option value="img">Match image</option><option value="a4">A4</option><option value="letter">Letter</option></select></div><div><label for="cvWm">Word output</label><select id="cvWm"><option value="edit" selected>Editable text + pictures (logo / header copied)</option><option value="img">Exact copy (page picture, not editable)</option><option value="txt">Plain text only (no layout)</option></select></div></div>
 <label class="cv-chk"><input type="checkbox" id="cvEnh" checked> Clean up scans (grayscale, contrast)</label>
+<label class="cv-chk"><input type="checkbox" id="cvBrd" checked> Draw table borders (Word) and cell borders (Excel)</label>
+<label class="cv-chk"><input type="checkbox" id="cvNum" checked> Excel: turn amounts and numbers into real numbers (codes with a leading zero stay text)</label>
+<div class="cv-g" style="margin-top:8px"><div><label for="cvXs">Excel sheets</label><select id="cvXs"><option value="page" selected>One sheet per page</option><option value="one">All pages in one sheet</option></select></div></div>
 <h2>Convert</h2>
-<div class="cv-act"><button type="button" class="p" id="cvToW" disabled>Convert to Word (.docx)</button><button type="button" class="p" id="cvToP" disabled>Convert to searchable PDF</button><button type="button" id="cvClr" disabled>Clear</button></div>
+<div class="cv-act"><button type="button" class="p" id="cvToW" disabled>Convert to Word (.docx)</button><button type="button" class="p" id="cvToP" disabled>Convert to searchable PDF</button><button type="button" class="p" id="cvToX" disabled>Convert to Excel (.xlsx)</button><button type="button" id="cvClr" disabled>Clear</button></div>
 <div id="cvBar"><i></i></div><div id="cvSt"></div><div id="cvLog"></div>
-<p class="cv-mut" style="margin-top:14px">Word output: "Exact copy" puts each page in the Word file as a full-page picture, so it looks the same as the original (the text is not editable); "Editable text" reads the page with OCR into plain paragraphs (no tables or images). The searchable PDF keeps the original look and adds a hidden text layer. OCR on blurry or low-resolution scans can still make mistakes, so check names and numbers. Files are cleared when you log out.</p>
+<p class="cv-mut" style="margin-top:14px">Word output: "Editable text + pictures" makes real Word text (paragraphs, bold, alignment, tables you can edit) and copies the logo, header and footer pictures into the Word file behind the text, in the same place. The layout is close to the original, not identical; if a font is not installed on the computer, Word swaps it and lines can wrap differently. "Exact copy" puts each page in as one picture (not editable). "Plain text only" gives OCR paragraphs with no layout. Excel output: lines become rows and text in the same column position becomes cells, one sheet per page or all pages in one sheet; merged cells, colours and fonts are not copied. Scanned pages and images use OCR, which can misread blurry text, so check names and numbers. The searchable PDF keeps the original look and adds a hidden text layer. Files are cleared when you log out.</p>
 </div></div>
 <div id="pcApp" class="tool-off" aria-label="Premium calculator"><div class="pc-in" id="pcRoot"></div></div>
 <div id="faqApp" class="tool-off" aria-label="Underwriting FAQ"><div class="fq-in" id="faqRoot"></div></div>
@@ -2566,7 +2569,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.237";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.238";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3863,7 +3866,7 @@ const agM=window.uwnMem("uwn_ag",()=>{const o={eff:eff.value,bd:bd.value,fr:fr.v
 age();rng();})();
 </script>
 <script>
-/* ===== PDF / Image Converter (v3.0.237) ===== */
+/* ===== PDF / Image Converter (v3.0.238) ===== */
 (function(){
 const app=document.getElementById("cvApp");if(!app)return;
 const $=s=>app.querySelector(s),CDN="https://cdn.jsdelivr.net/";
@@ -3876,7 +3879,7 @@ function draw(){const l=$("#cvList");l.innerHTML="";files.forEach((f,i)=>{const 
  li.innerHTML='<span class="n"></span><small></small>';li.firstChild.textContent=f.name;li.lastChild.textContent=(f.size/1048576).toFixed(2)+" MB";
  [["↑",-1],["↓",1],["✕",0]].forEach(([t,d])=>{const b=document.createElement("button");b.type="button";b.className="cv-x";b.textContent=t;b.title=d?"Move":"Remove";
   b.onclick=()=>{if(busy)return;if(!d)files.splice(i,1);else{const j=i+d;if(j<0||j>=files.length)return;[files[i],files[j]]=[files[j],files[i]]}draw()};li.appendChild(b)});l.appendChild(li)});
- $("#cvToW").disabled=$("#cvToP").disabled=!files.length||busy;$("#cvClr").disabled=!files.length||busy}
+ $("#cvToW").disabled=$("#cvToP").disabled=$("#cvToX").disabled=!files.length||busy;$("#cvClr").disabled=!files.length||busy}
 function add(fl){for(const f of fl)if(isPdf(f)||isImg(f))files.push(f);draw()}
 const drop=$("#cvdrop");drop.onclick=()=>$("#cvf").click();$("#cvf").onchange=e=>{add(e.target.files);e.target.value=""};
 /* the page's own drag handler marks non-picture areas as "no drop", so stop it here and allow a copy */
@@ -3927,7 +3930,177 @@ function addPdfPage(pdf,canvas,words,p,ps){
  return pdf}
 function save(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
 
+/* ===== v3.0.238: editable Word (text + pictures) and Excel ===== */
+const MED=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const SDV=a=>{if(a.length<2)return 0;const m=a.reduce((p,c)=>p+c,0)/a.length;return Math.sqrt(a.reduce((p,c)=>p+(c-m)*(c-m),0)/a.length)};
+const TW=pt=>Math.round(pt*20);
+function fontNm(f){if(!f)return"";f=String(f).replace(/^[A-Z]{6}\+/,"").replace(/[,-].*$/,"").replace(/(PSMT|MT|PS)$/,"");return f.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/\s+/g," ").trim()}
+/* atoms {x0,x1,yc,size,t,b,i,f} (points, top-left origin) -> rows made of segments (cells) */
+function buildRows(atoms,gapK){gapK=gapK||.9;const A=atoms.filter(a=>a.t&&a.t.trim()).sort((a,b)=>a.yc-b.yc||a.x0-b.x0),rows=[];
+ for(const a of A){let r=null;for(let k=rows.length-1;k>=0&&k>=rows.length-6;k--){const q=rows[k];if(Math.abs(q.yc-a.yc)<Math.max(q.size,a.size)*.45){r=q;break}}
+  if(!r){r={yc:a.yc,size:a.size,at:[]};rows.push(r)}r.at.push(a);r.yc=(r.yc*(r.at.length-1)+a.yc)/r.at.length;r.size=Math.max(r.size,a.size)}
+ rows.sort((a,b)=>a.yc-b.yc);
+ rows.forEach(r=>{r.at.sort((a,b)=>a.x0-b.x0);const segs=[];let cur=null;
+  r.at.forEach(a=>{const gap=cur?a.x0-cur.x1:0;
+   if(!cur||gap>r.size*gapK){cur={x0:a.x0,x1:a.x1,runs:[]};segs.push(cur)}
+   else if(gap>r.size*.12&&!/\s$/.test(cur.runs[cur.runs.length-1].t)&&!/^\s/.test(a.t)){cur.runs[cur.runs.length-1].t+=" "}
+   const L=cur.runs[cur.runs.length-1];
+   if(L&&L.b===!!a.b&&L.i===!!a.i&&L.f===(a.f||"")&&Math.abs(L.size-a.size)<.6)L.t+=a.t;else cur.runs.push({t:a.t,b:!!a.b,i:!!a.i,f:a.f||"",size:a.size});
+   cur.x1=Math.max(cur.x1,a.x1)});
+  segs.forEach(s=>{s.runs.forEach(x=>x.t=x.t.replace(/\s+/g," "));if(s.runs.length){s.runs[0].t=s.runs[0].t.replace(/^\s+/,"");const l=s.runs[s.runs.length-1];l.t=l.t.replace(/\s+$/,"")}s.runs=s.runs.filter(x=>x.t);s.text=s.runs.map(x=>x.t).join("")});
+  r.segs=segs.filter(s=>s.text);r.x0=r.segs.length?r.segs[0].x0:0;r.x1=r.segs.length?r.segs[r.segs.length-1].x1:0;
+  r.yb=r.yc+r.size*.3;r.top=r.yc-r.size*.6;r.bot=r.yc+r.size*.5});
+ return rows.filter(r=>r.segs.length)}
+/* column bands from a block of rows: x positions used by enough rows */
+function bandsOf(rows,W){const N=rows.length,t=N>=20?Math.ceil(N*.05):0,bins=Math.ceil(W)+2,cov=new Array(bins).fill(0);
+ rows.forEach(r=>r.segs.forEach(s=>{if(s.x1-s.x0>W*.6&&r.segs.length===1)return;for(let x=Math.max(0,Math.floor(s.x0));x<=Math.min(bins-1,Math.ceil(s.x1));x++)cov[x]++}));
+ const out=[];let st=-1;for(let x=0;x<bins;x++){const on=cov[x]>t;if(on&&st<0)st=x;if(!on&&st>=0){out.push([st,x-1]);st=-1}}if(st>=0)out.push([st,bins-1]);
+ const m=[];out.forEach(b=>{const l=m[m.length-1];if(l&&b[0]-l[1]<3)l[1]=b[1];else m.push(b.slice())});return m}
+function colOf(bands,s){let best=-1,bo=0;bands.forEach((b,i)=>{const o=Math.min(b[1],s.x1)-Math.max(b[0],s.x0);if(o>bo){bo=o;best=i}});
+ if(best<0){let d=1e9;bands.forEach((b,i)=>{const dd=Math.abs((b[0]+b[1])/2-(s.x0+s.x1)/2);if(dd<d){d=dd;best=i}})}return best}
+function layoutPage(rows){if(!rows.length)return{blocks:[],ml:54,mr:54};
+ const W=layoutPage.W,ml=Math.max(0,Math.min(...rows.map(r=>r.x0))),mr=Math.max(0,W-Math.max(...rows.map(r=>r.x1))),L=ml,R=W-mr,TWd=R-L,blocks=[],multi=r=>r.segs.length>=2;let i=0;
+ while(i<rows.length){
+  if(multi(rows[i])&&i+1<rows.length&&multi(rows[i+1])&&rows[i+1].yc-rows[i].yc<Math.max(rows[i].size,rows[i+1].size)*3.2){
+   let j=i+1;while(j+1<rows.length){const n=rows[j+1],p=rows[j];if(n.yc-p.yc>Math.max(n.size,p.size)*3.2)break;
+    if(multi(n))j++;else if(j+2<rows.length&&multi(rows[j+2])&&rows[j+2].yc-n.yc<Math.max(n.size,p.size)*3.2&&n.x0>=p.x0-3)j++;else break}
+   blocks.push({k:"table",rows:rows.slice(i,j+1)});i=j+1;continue}
+  let rs=[rows[i]],j=i;
+  if(!multi(rows[i])){
+   while(j+1<rows.length&&!multi(rows[j+1])){const p=rows[j],n=rows[j+1],pitch=n.yb-p.yb,mx=Math.max(p.size,n.size);
+    if(pitch>mx*1.75||pitch<mx*.8||Math.abs(n.size-p.size)>1.2)break;
+    const pFull=p.x1>=R-TWd*.14,sameLeft=Math.abs(n.x0-p.x0)<4,hang=Math.abs(n.x0-L)<4&&p.x0>L+4&&rs.length===1;
+    const cen=r=>Math.abs((r.x0+r.x1)/2-(L+R)/2)<8&&r.x0>L+10;
+    if(cen(n)&&cen(p)&&!pFull){}else if(!(pFull&&(sameLeft||hang)))break;
+    rs.push(n);j++}}
+  blocks.push({k:"para",rows:rs});i=j+1}
+ return{blocks,ml,mr,L,R}}
+/* one page -> docx section */
+function pageSection(D,page,opt){const {W,H}=page;layoutPage.W=W;const lay=layoutPage(page.rows),kids=[],FN=opt.font||"Calibri";let prev=null;
+ const run=r=>new D.TextRun({text:r.t,font:fontNm(r.f)||FN,size:Math.max(8,Math.round((r.size||10)*2)),bold:r.b,italics:r.i});
+ const lineH=s=>Math.max(s*1.2,s+1),gapB=(yb,size,lh)=>prev?Math.max(0,(yb-prev.yb)-prev.size*.2-(lh-size*.2)):0;
+ const anchor=(page.images||[]).map(im=>new D.ImageRun({type:im.type||"jpg",data:im.data,transformation:{width:Math.round(im.w*4/3),height:Math.round(im.h*4/3)},
+  floating:{horizontalPosition:{relative:D.HorizontalPositionRelativeFrom.PAGE,offset:Math.round(im.x*12700)},verticalPosition:{relative:D.VerticalPositionRelativeFrom.PAGE,offset:Math.round(im.y*12700)},behindDocument:true,allowOverlap:true,wrap:{type:D.TextWrappingType.NONE}}}));
+ const f0=lay.blocks[0],topPt=f0?f0.rows[0].yb-(lineH(f0.rows[0].size)-f0.rows[0].size*.2):36,mt=Math.max(0,Math.floor(topPt-1));
+ kids.push(new D.Paragraph({spacing:{before:0,after:0,line:20,lineRule:D.LineRuleType.EXACT},children:anchor}));prev={yb:mt+1,size:0};
+ lay.blocks.forEach(b=>{
+  if(b.k==="para"){const rs=b.rows,r0=rs[0],size=r0.size,pitch=rs.length>1?(rs[rs.length-1].yb-r0.yb)/(rs.length-1):lineH(size),lh=Math.max(pitch,size),L=lay.L,R=lay.R,AL=D.AlignmentType;
+   let al=AL.LEFT;const cen=r=>Math.abs((r.x0+r.x1)/2-(L+R)/2)<8&&r.x0>L+10;
+   if(rs.length===1&&r0.segs.length===1){if(cen(r0))al=AL.CENTER;else if(R-r0.x1<4&&r0.x0>L+(R-L)*.3)al=AL.RIGHT}
+   else if(rs.length>1){const mid=rs.slice(0,-1).map(r=>r.x1);if(rs.every(cen))al=AL.CENTER;else if(SDV(mid)<2.5&&R-MED(mid)<6)al=AL.JUSTIFIED}
+   const flat=al===AL.LEFT||al===AL.JUSTIFIED,left=flat?Math.max(0,(rs.length>1?MED(rs.slice(1).map(r=>r.x0)):r0.x0)-L):0,fi=flat?r0.x0-L-left:0,ch=[],sp={before:TW(gapB(r0.yb,size,lh)),after:0,line:TW(lh),lineRule:D.LineRuleType.EXACT};
+   if(r0.segs.length>1&&rs.length===1){r0.segs.forEach((s,i)=>{if(i)ch.push(new D.TextRun({text:"\t",size:Math.round(size*2)}));s.runs.forEach(r=>ch.push(run(r)))});
+    kids.push(new D.Paragraph({tabStops:r0.segs.slice(1).map(s=>({type:D.TabStopType.LEFT,position:TW(s.x0-L)})),spacing:sp,children:ch}))}
+   else{rs.forEach((r,ri)=>{r.segs.forEach((s,si)=>{s.runs.forEach(x=>ch.push(run(x)));if(si<r.segs.length-1)ch.push(new D.TextRun({text:" ",size:Math.round(size*2)}))});if(ri<rs.length-1)ch.push(new D.TextRun({text:" ",size:Math.round(size*2)}))});
+    kids.push(new D.Paragraph({alignment:al,indent:{left:TW(left),firstLine:fi>0?TW(fi):0,hanging:fi<0?TW(-fi):0},spacing:sp,children:ch}))}
+   const lr=rs[rs.length-1];prev={yb:lr.yb,size:lr.size}}
+  else{const rs=b.rows,bands=bandsOf(rs,W);if(!bands.length)return;const r0=rs[0],gap=gapB(r0.yb,r0.size,lineH(r0.size));
+   if(gap>.5)kids.push(new D.Paragraph({spacing:{before:0,after:0,line:Math.max(20,TW(gap)),lineRule:D.LineRuleType.EXACT},children:[]}));
+   const bo=bands.map((bn,i)=>[i?(bands[i-1][1]+bn[0])/2:bn[0]-3,i<bands.length-1?(bands[i+1][0]+bn[1])/2:bn[1]+3]),widths=bo.map(x=>Math.max(200,TW(x[1]-x[0]))),indent=Math.max(0,TW(bo[0][0]-lay.L));
+   const colCells=bands.map(()=>[]),bs=opt.borders?{style:D.BorderStyle.SINGLE,size:4,color:"000000"}:{style:D.BorderStyle.NONE,size:0,color:"FFFFFF"},B={top:bs,bottom:bs,left:bs,right:bs};
+   const trs=rs.map(r=>{const place=r.segs.map(s=>{const a=colOf(bands,s);let z=a;bands.forEach((bn,i)=>{const o=Math.min(bn[1],s.x1)-Math.max(bn[0],s.x0);if(i>z&&o>(bn[1]-bn[0])*.5)z=i});return{s,a,z}}),cells=[];
+    place.forEach(p=>{if(p.a===p.z)colCells[p.a].push(p.s)});
+    for(let i=0;i<bands.length;){const p=place.find(q=>q.a===i);if(p){const sp=Math.max(1,p.z-p.a+1);cells.push({p,span:sp,col:i});i+=sp}else{cells.push({p:null,span:1,col:i});i++}}
+    return{r,cells}});
+   const AL=D.AlignmentType,align=bands.map((bn,i)=>{const cs=colCells[i];if(cs.length<2)return AL.LEFT;const s0=SDV(cs.map(s=>s.x0)),s1=SDV(cs.map(s=>s.x1)),sc=SDV(cs.map(s=>(s.x0+s.x1)/2));
+    if(s1<1.6&&s0>s1+1)return AL.RIGHT;if(sc<1.6&&s0>sc+1&&s1>sc+1)return AL.CENTER;return AL.LEFT});
+   const rowsT=trs.map((t,ri)=>{const nx=trs[ri+1],ph=nx?Math.max(t.r.size*1.2,nx.r.yb-t.r.yb):lineH(t.r.size);
+    return new D.TableRow({height:{value:TW(ph),rule:D.HeightRule.ATLEAST},cantSplit:true,children:t.cells.map(c=>{const w=widths.slice(c.col,c.col+c.span).reduce((x,y)=>x+y,0);
+     return new D.TableCell({width:{size:w,type:D.WidthType.DXA},columnSpan:c.span>1?c.span:undefined,borders:B,margins:{top:0,bottom:0,left:60,right:60},verticalAlign:D.VerticalAlign.CENTER,
+      children:[new D.Paragraph({alignment:c.span>1?AL.LEFT:align[c.col],spacing:{before:0,after:0,line:TW(lineH(t.r.size)),lineRule:D.LineRuleType.EXACT},children:c.p?c.p.s.runs.map(run):[]})]})})})});
+   kids.push(new D.Table({width:{size:widths.reduce((a,b)=>a+b,0),type:D.WidthType.DXA},columnWidths:widths,layout:D.TableLayoutType.FIXED,indent:{size:indent,type:D.WidthType.DXA},rows:rowsT}));
+   const lr=rs[rs.length-1];kids.push(new D.Paragraph({spacing:{before:0,after:0,line:20,lineRule:D.LineRuleType.EXACT},children:[]}));prev={yb:lr.yb+1,size:lr.size}}});
+ return{properties:{page:{size:{width:TW(W),height:TW(H)},margin:{top:TW(mt),bottom:TW(18),left:TW(lay.ml),right:TW(lay.mr),header:0,footer:0}}},children:kids}}
+/* Excel: numbers and sheets */
+function xlConv(s,on){if(!on)return{v:s};const t=s.trim();let m;
+ if((m=/^(\(|-)?(?:[\u20b1$]\s?)?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?\)?$/.exec(t))&&!(/^0\d/.test(m[2])&&!m[3])&&m[2].replace(/,/g,"").length<=15&&!(m[1]==="("&&!/\)$/.test(t))){
+  let n=parseFloat(m[2].replace(/,/g,"")+(m[3]||""));if(m[1])n=-n;const d=m[3]?m[3].length-1:0,cm=/,/.test(m[2]);return{v:n,f:(cm?"#,##0":"0")+(d?"."+"0".repeat(d):""),num:1}}
+ if((m=/^(-?\d+(?:\.\d+)?)\s?%$/.exec(t)))return{v:parseFloat(m[1])/100,f:"0.00%",num:1};return{v:s}}
+function fillSheet(ws,rows,W,o){if(!rows.length)return;const multi=rows.filter(r=>r.segs.length>=2);let bands=multi.length?bandsOf(multi,W):[];
+ if(!bands.length)bands=[[Math.min(...rows.map(r=>r.x0)),Math.max(...rows.map(r=>r.x1))]];
+ const colX=s=>{let b=bands.findIndex(x=>s.x0>=x[0]-3&&s.x0<=x[1]+3);if(b<0){let d=1e9;bands.forEach((x,i)=>{const dd=Math.min(Math.abs(s.x0-x[0]),Math.abs(s.x0-x[1]));if(dd<d){d=dd;b=i}})}return b};
+ bands.forEach((bn,i)=>ws.getColumn(i+1).width=Math.max(6,Math.min(70,Math.round((bn[1]-bn[0])/5+2))));
+ const ds=[];for(let i=1;i<rows.length;i++)ds.push(rows[i].yb-rows[i-1].yb);const mp=Math.max(6,MED(ds.filter(d=>d>1))||12);let r=o.start||1,prevYb=null;const tabR=[];
+ rows.forEach(row=>{if(prevYb!==null&&row.yb-prevYb>mp*1.7)r+=Math.min(3,Math.round((row.yb-prevYb)/mp)-1);
+  const cells={};row.segs.forEach(s=>{const c=row.segs.length>=2?colOf(bands,s):colX(s),e=cells[c];if(e){e.t+=" "+s.text;e.b=e.b||s.runs.some(x=>x.b)}else cells[c]={t:s.text,b:s.runs.some(x=>x.b)}});
+  Object.keys(cells).forEach(c=>{const e=cells[c],cell=ws.getCell(r,+c+1),v=xlConv(e.t,o.num);cell.value=v.v;if(v.f)cell.numFmt=v.f;if(v.num)cell.alignment={horizontal:"right"};if(e.b)cell.font={bold:true}});
+  if(row.segs.length>=2)tabR.push(r);prevYb=row.yb;r++});
+ if(o.borders&&tabR.length){const runs=[];tabR.forEach(x=>{const l=runs[runs.length-1];if(l&&x-l[1]<=2)l[1]=x;else runs.push([x,x])});
+  const th={style:"thin",color:{argb:"FF000000"}};runs.forEach(([a,b])=>{if(b-a<1)return;for(let y=a;y<=b;y++)for(let c=1;c<=bands.length;c++)ws.getCell(y,c).border={top:th,left:th,bottom:th,right:th}})}
+ return r}
+/* extraction: one page -> {W,H,atoms,images,how} */
+const mul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+async function pdfImageBoxes(pg,vp){const O=pdfjsLib.OPS,ol=await pg.getOperatorList(),st=[],boxes=[];let m=vp.transform.slice();
+ const isImg=new Set([O.paintImageXObject,O.paintInlineImageXObject,O.paintImageMaskXObject,O.paintImageXObjectRepeat,O.paintJpegXObject].filter(x=>x!==undefined));
+ for(let k=0;k<ol.fnArray.length;k++){const f=ol.fnArray[k],a=ol.argsArray[k];
+  if(f===O.save)st.push(m.slice());else if(f===O.restore){if(st.length)m=st.pop()}
+  else if(f===O.transform&&a)m=mul(m,a);
+  else if(f===O.paintFormXObjectBegin){st.push(m.slice());if(a&&a[0])m=mul(m,a[0])}
+  else if(f===O.paintFormXObjectEnd){if(st.length)m=st.pop()}
+  else if(isImg.has(f)){const xs=[0,1,0,1].map((u,i)=>m[0]*u+m[2]*[0,0,1,1][i]+m[4]),ys=[0,1,0,1].map((u,i)=>m[1]*u+m[3]*[0,0,1,1][i]+m[5]);
+   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+   if(x1-x0>=6&&y1-y0>=6&&x1>0&&y1>0&&x0<vp.width&&y0<vp.height)boxes.push({x:Math.max(0,x0),y:Math.max(0,y0),w:Math.min(vp.width,x1)-Math.max(0,x0),h:Math.min(vp.height,y1)-Math.max(0,y0)})}}
+ const out=[];boxes.forEach(b=>{if(!out.some(o=>Math.abs(o.x-b.x)<2&&Math.abs(o.y-b.y)<2&&Math.abs(o.w-b.w)<2&&Math.abs(o.h-b.h)<2))out.push(b)});return out}
+async function cropBoxes(c,boxes,k){const out=[];for(const b of boxes){const sx=Math.round(b.x*k),sy=Math.round(b.y*k),sw=Math.max(1,Math.min(c.width-sx,Math.round(b.w*k))),sh=Math.max(1,Math.min(c.height-sy,Math.round(b.h*k))),t=document.createElement("canvas");t.width=sw;t.height=sh;
+ const x=t.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,sw,sh);x.drawImage(c,sx,sy,sw,sh,0,0,sw,sh);
+ const bl=await new Promise(r=>t.toBlob(r,"image/jpeg",.9));out.push({x:b.x,y:b.y,w:b.w,h:b.h,data:new Uint8Array(await bl.arrayBuffer()),type:"jpg"});t.width=t.height=0}return out}
+/* pictures on a scanned page: what is left after the OCR words are painted over (logo, header, stamp) */
+function findPictures(c,words,k){const g=Math.max(4,Math.round(c.width/220)),gw=Math.ceil(c.width/g),gh=Math.ceil(c.height/g),m=document.createElement("canvas");m.width=c.width;m.height=c.height;
+ const x=m.getContext("2d");x.drawImage(c,0,0);x.fillStyle="#fff";words.forEach(w=>{const p=3;x.fillRect(w.bbox.x0-p,w.bbox.y0-p,w.bbox.x1-w.bbox.x0+2*p,w.bbox.y1-w.bbox.y0+2*p)});
+ const s=document.createElement("canvas");s.width=gw;s.height=gh;const sx=s.getContext("2d");sx.imageSmoothingEnabled=true;sx.drawImage(m,0,0,gw,gh);const d=sx.getImageData(0,0,gw,gh).data;m.width=m.height=0;
+ const ink=new Uint8Array(gw*gh);for(let i=0;i<gw*gh;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2],mn=Math.min(r,gg,b),mx=Math.max(r,gg,b);ink[i]=(mn<205||mx-mn>40)?1:0}
+ const seen=new Uint8Array(gw*gh),out=[],W=c.width/k,H=c.height/k;
+ for(let i=0;i<gw*gh;i++){if(!ink[i]||seen[i])continue;const q=[i];seen[i]=1;let x0=gw,y0=gh,x1=0,y1=0,n=0;
+  while(q.length){const p=q.pop(),px=p%gw,py=(p/gw)|0;n++;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=px+dx,ny=py+dy;if(nx<0||ny<0||nx>=gw||ny>=gh)continue;const j=ny*gw+nx;if(ink[j]&&!seen[j]){seen[j]=1;q.push(j)}}}
+  const bw=(x1-x0+1)*g/k,bh=(y1-y0+1)*g/k,dens=n/((x1-x0+1)*(y1-y0+1));
+  if(bw>=W*.04&&bh>=H*.022&&Math.min(bw,bh)>=W*.02&&dens>=.3&&!(bw>=W*.9&&bh>=H*.9))out.push({x:Math.max(0,x0*g/k-2),y:Math.max(0,y0*g/k-2),w:Math.min(W,bw+4),h:Math.min(H,bh+4)})}
+ return out}
+async function pageModel(p,o){let W,H,atoms=[],images=[],how="";
+ if(p.doc){const pg=await p.doc.getPage(p.i),vp=pg.getViewport({scale:1});W=vp.width;H=vp.height;p.pt=vp;let items=[];
+  if(o.mode!=="always"){const tc=await pg.getTextContent();items=tc.items.filter(i=>i.str&&i.str.trim())}
+  if(items.map(i=>i.str).join("").length>=20||(o.mode==="off"&&items.length)){
+   const ol=o.needImg?await pdfImageBoxes(pg,vp):(await pg.getOperatorList(),[]);
+   items.forEach(it=>{const m=mul(vp.transform,it.transform),size=Math.hypot(m[2],m[3])||it.height||10;let fo=null,nm="";try{fo=pg.commonObjs.has(it.fontName)?pg.commonObjs.get(it.fontName):null}catch(e){}nm=fo&&fo.name||"";
+    atoms.push({x0:m[4],x1:m[4]+it.width*vp.scale*(Math.hypot(m[0],m[1])/Math.max(1e-6,Math.hypot(it.transform[0],it.transform[1]))||1),yc:m[5]-size*.3,size,t:it.str,b:/bold|black|heavy|semibold|demi/i.test(nm)||!!(fo&&fo.bold),i:/italic|oblique/i.test(nm)||!!(fo&&fo.italic),f:nm})});
+   if(ol.length){const c=document.createElement("canvas"),k=Math.min(o.scale,3);c.width=Math.round(W*k);c.height=Math.round(H*k);const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
+    ctx.fillText=ctx.strokeText=()=>{};/* leave the real text out of the pictures */
+    try{await pg.render({canvasContext:ctx,viewport:pg.getViewport({scale:k})}).promise;images=await cropBoxes(c,ol,k)}catch(e){console.error(e)}c.width=c.height=0}
+   how="PDF text"+(images.length?", "+images.length+" picture(s) copied":"");return{W,H,atoms,images,how}}
+  if(o.mode==="off")return{W,H,atoms,images,how:"skipped (OCR is off)"}}
+ const c0=await render(p,p.doc?o.scale:1,false);let k;
+ if(p.doc){k=c0.width/W}else{W=o.ps==="a4"?595.28:612;k=c0.width/W;H=c0.height/k;const hf=o.ps==="a4"?841.89:792;if(o.ps!=="img"&&H<hf)H=hf}
+ if(o.mode==="off"){c0.width=c0.height=0;return{W,H,atoms,images,how:"skipped (OCR is off)"}}
+ let c1=c0;if(o.enh){c1=document.createElement("canvas");c1.width=c0.width;c1.height=c0.height;c1.getContext("2d").drawImage(c0,0,0);enhance(c1)}
+ const w=await getWorker(o.lang);say(`OCR page ${cur+1} of ${total}: ${p.label}`);const {data}=await w.recognize(c1,{},{blocks:true,text:true});
+ const lines=(data.blocks||[]).flatMap(b=>(b.paragraphs||[]).flatMap(pa=>pa.lines||[])),words=[];
+ lines.forEach(l=>(l.words||[]).forEach(wd=>{if((wd.text||"").trim())words.push({wd,lh:(l.bbox.y1-l.bbox.y0)/k})}));
+ const mh=MED(lines.map(l=>(l.bbox.y1-l.bbox.y0)/k/.95).filter(x=>x>3));
+ words.forEach(({wd,lh})=>{let s=lh/.95;if(mh&&Math.abs(s-mh)<mh*.22)s=mh;s=Math.max(5,Math.min(48,s));const b=wd.bbox;
+  atoms.push({x0:b.x0/k,x1:b.x1/k,yc:(b.y0+b.y1)/2/k,size:s,t:wd.text,b:!!wd.is_bold,i:!!wd.is_italic,f:""})});
+ if(o.needImg){const boxes=findPictures(c0,words.map(x=>x.wd),k);if(boxes.length){images=await cropBoxes(c0,boxes,k);
+   atoms=atoms.filter(a=>!boxes.some(b=>(a.x0+a.x1)/2>b.x&&(a.x0+a.x1)/2<b.x+b.w&&a.yc>b.y&&a.yc<b.y+b.h))}}
+ if(c1!==c0)c1.width=c1.height=0;c0.width=c0.height=0;
+ how=`OCR ${Math.round(data.confidence)}%`+(images.length?", "+images.length+" picture(s) copied":"");return{W,H,atoms,images,how}}
+async function runModel(kind){
+ if(busy||!files.length)return;busy=true;draw();$("#cvLog").textContent="";prog(0);
+ const o={mode:$("#cvOcr").value,lang:$("#cvLang").value,scale:+$("#cvQ").value,enh:$("#cvEnh").checked,ps:$("#cvPs").value,needImg:kind==="word"},borders=$("#cvBrd").checked,toXl=kind==="excel",
+  name=(files[0].name.replace(/\.[^.]+$/,"")||"converted")+(files.length>1?"-merged":"");
+ try{say("Loading…");await needLibs();say("Reading files…");const pages=await listPages();total=pages.length;const models=[];
+  for(cur=0;cur<total;cur++){const p=pages[cur];prog(cur/total);say(`Page ${cur+1} of ${total}: ${p.label}`);const m=await pageModel(p,o);m.rows=buildRows(m.atoms,toXl?.7:.9);models.push(m);log(`${p.label}: ${m.how}, ${m.rows.length} line(s)`)}
+  prog(1);
+  if(toXl){if(!window.ExcelJS)throw new Error("The Excel library did not load");const wb=new ExcelJS.Workbook();wb.creator="Underwriting Processing Tool";const num=$("#cvNum").checked,one=$("#cvXs").value==="one";
+   if(one){const ws=wb.addWorksheet("Sheet1"),W=Math.max(...models.map(m=>m.W));let all=[],yo=0;models.forEach(m=>{m.rows.forEach(r=>{r.yb+=yo;r.yc+=yo;r.top+=yo;r.bot+=yo});all=all.concat(m.rows);yo+=m.H});fillSheet(ws,all,W,{num,borders})}
+   else models.forEach((m,i)=>fillSheet(wb.addWorksheet((files.length>1?"P"+(i+1):"Page "+(i+1)).slice(0,31)),m.rows,m.W,{num,borders}));
+   save(new Blob([await wb.xlsx.writeBuffer()],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),name+".xlsx")}
+  else{const D=window.docx;if(!D)throw new Error("The Word library did not load");
+   const secs=models.map(m=>pageSection(D,m,{borders,font:"Calibri"}));save(await D.Packer.toBlob(new D.Document({creator:"Underwriting Processing Tool",sections:secs})),name+".docx")}
+  say("Done. Your file has been downloaded.","ok")}
+ catch(e){console.error(e);say("Something went wrong: "+(e&&e.message||e),"er")}
+ busy=false;draw()}
+
 async function run(kind){
+ if(kind==="excel"||(kind==="word"&&$("#cvWm").value==="edit"))return runModel(kind);
  if(busy||!files.length)return;busy=true;draw();$("#cvLog").textContent="";prog(0);
  const mode=$("#cvOcr").value,lang=$("#cvLang").value,scale=+$("#cvQ").value,enh=$("#cvEnh").checked,ps=$("#cvPs").value,toWord=kind==="word",exact=toWord&&$("#cvWm").value==="img";
  const name=(files[0].name.replace(/\.[^.]+$/,"")||"converted")+(files.length>1?"-merged":"");
@@ -3962,7 +4135,7 @@ async function run(kind){
   say("Done. Your file has been downloaded.","ok")
  }catch(e){console.error(e);say("Something went wrong: "+(e&&e.message||e),"er")}
  busy=false;draw()}
-$("#cvToW").onclick=()=>run("word");$("#cvToP").onclick=()=>run("pdf");draw();
+$("#cvToW").onclick=()=>run("word");$("#cvToP").onclick=()=>run("pdf");$("#cvToX").onclick=()=>run("excel");draw();
 })();
 </script>
 <script>
