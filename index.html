@@ -5,7 +5,7 @@
   © 2026 Daigo. All rights reserved.
   Copying, redistributing or presenting this work as your own, in whole or in part, is not permitted without the written permission of Daigo.
 -->
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.181</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.181</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#5d6670;--bd:#d5d9df;--ac:#1f5fa8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -277,7 +277,26 @@ input[type=password]::-ms-reveal,input[type=password]::-ms-clear{display:none}
 #nsApp details{margin-top:16px}
 #nsApp details ul{margin:10px 0 0;padding-left:20px;max-width:70ch}
 body.lk #nsApp{display:none!important}
-@media print{#nsApp,#ncApp,#pcApp,#faqApp,#agApp,#srApp,.top .tl,.top #srDd{display:none!important}}
+/* v3.0.236: PDF / Image Converter (same look as Name Splitter) */
+body.lk #cvApp{display:none!important}
+#cvApp h1{font-size:clamp(22px,4vw,30px);line-height:1.15;margin:0 0 8px;font-weight:700}
+#cvApp p{margin:0 0 10px;max-width:68ch}
+#cvApp .cv-mut{color:var(--mu);font-size:13px}
+#cvApp #cvdrop{margin-top:16px;border:2px dashed var(--bd);border-radius:12px;background:var(--card);padding:24px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+#cvApp #cvdrop.over{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card))}
+#cvApp ul{list-style:none;margin:12px 0 0;padding:0;background:var(--card);border:1px solid var(--bd);border-radius:10px}#cvApp ul:empty{display:none}
+#cvApp li{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--bd);font-size:13px}#cvApp li:last-child{border-bottom:0}
+#cvApp li .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cvApp li small{color:var(--mu)}
+#cvApp button.cv-x{padding:2px 8px}#cvApp button:disabled{opacity:.5;cursor:default}
+#cvApp .cv-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 14px;max-width:900px}
+#cvApp label.cv-chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--tx);font-weight:400;margin:12px 0 0}
+#cvApp input[type=checkbox]{width:auto;padding:0;margin:0}
+#cvApp .cv-act{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+#cvApp #cvBar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden;margin-top:14px}
+#cvApp #cvBar i{display:block;height:100%;width:0;background:var(--ac);transition:width .15s}
+#cvApp #cvSt{min-height:1.5em;margin:8px 0 0;font-size:13px;color:var(--mu)}#cvApp #cvSt.er{color:var(--ns-err);font-weight:600}#cvApp #cvSt.ok{color:var(--ns-f);font-weight:600}
+#cvApp #cvLog{font-size:12px;color:var(--mu);max-height:150px;overflow:auto;margin-top:6px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace}
+@media print{#nsApp,#cvApp,#ncApp,#pcApp,#faqApp,#agApp,#srApp,.top .tl,.top #srDd{display:none!important}}
 /* ===== Name Checker (v3.0.223) ===== */
 #ncApp{padding:16px}
 #ncApp .nc-in{max-width:980px;margin:0 auto}
@@ -543,8 +562,8 @@ body.lk #srDd{display:none}
 #pcApp button:disabled{opacity:.5;cursor:default}
 body.lk #pcApp{display:none!important}
 /* v3.0.178: tool pages use the full page width; long pages show 2+ columns */
-#nsApp,#ncApp,#srApp,#mcApp,#faqApp,#pcApp{padding:16px clamp(16px,2.5vw,48px)}
-#nsApp .ns-in,#ncApp .nc-in,#srApp .sr-in,#mcApp .mc-in,#faqApp .fq-in,#pcApp .pc-in{max-width:none;width:100%}
+#nsApp,#cvApp,#ncApp,#srApp,#mcApp,#faqApp,#pcApp{padding:16px clamp(16px,2.5vw,48px)}
+#nsApp .ns-in,#cvApp .cv-in,#ncApp .nc-in,#srApp .sr-in,#mcApp .mc-in,#faqApp .fq-in,#pcApp .pc-in{max-width:none;width:100%}
 #nsApp p,#ncApp p,#pcApp p{max-width:none}#nsApp details ul{max-width:none}
 #mcApp #mcOut{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:12px;align-items:start}
 #mcApp #mcOut>*{margin:0;min-width:0}#mcApp #mcOut>.mc-card,#mcApp #mcOut>p,#mcApp #mcOut>.mc-mut{grid-column:1/-1}
@@ -755,6 +774,20 @@ body.lk #pcApp{display:none!important}
 </div>
 </div>
 </div>
+<div id="cvApp" class="tool-off" aria-label="PDF / Image Converter"><div class="cv-in">
+<h1>PDF / Image Converter</h1>
+<p>Turn PDFs and images into a Word file or a searchable PDF. Scanned pages are read with OCR. Files are processed in your browser and never leave your computer. The first use downloads the OCR engine and language data, so it needs internet.</p>
+<div id="cvdrop">Drop PDF or image files here, or click to choose<div class="cv-mut">PDF, JPG, PNG, WebP, BMP, GIF. Pages are converted in the order shown.</div></div>
+<input id="cvf" type="file" accept=".pdf,application/pdf,image/*" multiple hidden>
+<ul id="cvList"></ul>
+<h2>Options</h2>
+<div class="cv-g"><div><label for="cvOcr">OCR</label><select id="cvOcr"><option value="auto">Auto (only pages without text)</option><option value="always">Always (every page)</option><option value="off">Off</option></select></div><div><label for="cvLang">Language</label><select id="cvLang"><option value="eng">English</option><option value="fil">Filipino</option><option value="eng+fil">English + Filipino</option></select></div><div><label for="cvQ">Quality</label><select id="cvQ"><option value="2">Standard (faster)</option><option value="3" selected>High (more accurate)</option><option value="4">Maximum (slow)</option></select></div><div><label for="cvPs">PDF page size</label><select id="cvPs"><option value="img">Match image</option><option value="a4">A4</option><option value="letter">Letter</option></select></div></div>
+<label class="cv-chk"><input type="checkbox" id="cvEnh" checked> Clean up scans (grayscale, contrast)</label>
+<h2>Convert</h2>
+<div class="cv-act"><button type="button" class="p" id="cvToW" disabled>Convert to Word (.docx)</button><button type="button" class="p" id="cvToP" disabled>Convert to searchable PDF</button><button type="button" id="cvClr" disabled>Clear</button></div>
+<div id="cvBar"><i></i></div><div id="cvSt"></div><div id="cvLog"></div>
+<p class="cv-mut" style="margin-top:14px">Word output is plain text, one paragraph per block, with a page break between pages (no tables or images). The searchable PDF keeps the original look and adds a hidden text layer. OCR on blurry or low-resolution scans can still make mistakes, so check names and numbers. Files are cleared when you log out.</p>
+</div></div>
 <div id="pcApp" class="tool-off" aria-label="Premium calculator"><div class="pc-in" id="pcRoot"></div></div>
 <div id="faqApp" class="tool-off" aria-label="Underwriting FAQ"><div class="fq-in" id="faqRoot"></div></div>
 <div id="mcApp" class="tool-off" aria-label="Matrix of Commission"><div class="mc-in" id="mcRoot"></div></div>
@@ -2533,7 +2566,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.235";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.236";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -2546,6 +2579,7 @@ const TOOLS=[
  {id:"age",label:"Age Calculator",el:()=>document.getElementById("agApp")},
  {id:"check",label:"Name Checker",el:()=>document.getElementById("ncApp")},
  {id:"split",label:"Name Splitter",el:()=>document.getElementById("nsApp")},
+ {id:"conv",label:"PDF / Image Converter",el:()=>document.getElementById("cvApp")},
  {id:"mc",label:"Matrix of Commission",el:()=>document.getElementById("mcApp")},
  {id:"faq",label:"Underwriting FAQ",el:()=>document.getElementById("faqApp")},
  {id:"sr",label:"Summary Report",hide:1,el:()=>document.getElementById("srApp")}
@@ -3827,6 +3861,102 @@ const agM=window.uwnMem("uwn_ag",()=>{const o={eff:eff.value,bd:bd.value,fr:fr.v
 {const m=window.uwnMemLoad("uwn_ag");if(m){const ok=v=>typeof v=="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:"";eff.value=ok(m.eff);bd.value=ok(m.bd);fr.value=ok(m.fr);to.value=ok(m.to)}}
 [eff,bd,fr,to].forEach(e=>e.addEventListener("input",agM.later));
 age();rng();})();
+</script>
+<script>
+/* ===== PDF / Image Converter (v3.0.236) ===== */
+(function(){
+const app=document.getElementById("cvApp");if(!app)return;
+const $=s=>app.querySelector(s),CDN="https://cdn.jsdelivr.net/";
+let files=[],busy=false,worker=null,workerLang=null,libs=null,cur=0,total=1;
+const isPdf=f=>f.type==="application/pdf"||/\.pdf$/i.test(f.name),isImg=f=>f.type.startsWith("image/");
+const say=(t,c)=>{const e=$("#cvSt");e.textContent=t;e.className=c||""};
+const log=t=>{const l=$("#cvLog");l.textContent+=t+"\n";l.scrollTop=l.scrollHeight};
+const prog=p=>$("#cvBar").firstChild.style.width=Math.min(100,Math.max(0,p*100))+"%";
+function draw(){const l=$("#cvList");l.innerHTML="";files.forEach((f,i)=>{const li=document.createElement("li");
+ li.innerHTML='<span class="n"></span><small></small>';li.firstChild.textContent=f.name;li.lastChild.textContent=(f.size/1048576).toFixed(2)+" MB";
+ [["↑",-1],["↓",1],["✕",0]].forEach(([t,d])=>{const b=document.createElement("button");b.type="button";b.className="cv-x";b.textContent=t;b.title=d?"Move":"Remove";
+  b.onclick=()=>{if(busy)return;if(!d)files.splice(i,1);else{const j=i+d;if(j<0||j>=files.length)return;[files[i],files[j]]=[files[j],files[i]]}draw()};li.appendChild(b)});l.appendChild(li)});
+ $("#cvToW").disabled=$("#cvToP").disabled=!files.length||busy;$("#cvClr").disabled=!files.length||busy}
+function add(fl){for(const f of fl)if(isPdf(f)||isImg(f))files.push(f);draw()}
+const drop=$("#cvdrop");drop.onclick=()=>$("#cvf").click();$("#cvf").onchange=e=>{add(e.target.files);e.target.value=""};
+["dragover","dragenter"].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>add(e.dataTransfer.files));
+$("#cvClr").onclick=()=>{files=[];draw();say("");$("#cvLog").textContent="";prog(0)};
+new MutationObserver(()=>{if(document.body.classList.contains("lk")&&!busy){files=[];draw();say("");$("#cvLog").textContent="";prog(0);if(worker){worker.terminate();worker=null}}}).observe(document.body,{attributes:true,attributeFilter:["class"]});
+
+const load=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("Could not load "+src.split("/")[4]+". Check your internet connection."));document.head.appendChild(s)});
+const needLibs=()=>libs||(libs=Promise.all([load(CDN+"npm/pdfjs-dist@3.11.174/build/pdf.min.js"),load(CDN+"npm/tesseract.js@5.1.1/dist/tesseract.min.js"),load(CDN+"npm/jspdf@2.5.1/dist/jspdf.umd.min.js")]).then(async()=>{
+ const t=await (await fetch(CDN+"npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js")).text();
+ pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:"text/javascript"}))}).catch(e=>{libs=null;throw e}));
+async function getWorker(lang){
+ if(worker&&workerLang===lang)return worker;if(worker){await worker.terminate();worker=null}
+ say("Loading OCR engine and language data (first use only)…");
+ worker=await Tesseract.createWorker(lang,1,{langPath:CDN+"gh/naptha/tessdata@gh-pages/4.0.0_best",gzip:true,logger:m=>{if(m.status==="recognizing text")prog((cur+m.progress)/total)}});
+ workerLang=lang;return worker}
+
+async function listPages(){const out=[];
+ for(const f of files){if(isPdf(f)){const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+  for(let i=1;i<=doc.numPages;i++)out.push({f,doc,i,label:f.name+" p."+i})}else out.push({f,label:f.name})}
+ return out}
+function enhance(c){const ctx=c.getContext("2d"),d=ctx.getImageData(0,0,c.width,c.height),a=d.data;let lo=255,hi=0;
+ for(let i=0;i<a.length;i+=4){const g=.299*a[i]+.587*a[i+1]+.114*a[i+2];a[i]=a[i+1]=a[i+2]=g;if(g<lo)lo=g;if(g>hi)hi=g}
+ const l2=lo+(hi-lo)*.05,r=Math.max(1,hi-(hi-lo)*.1-l2);
+ for(let i=0;i<a.length;i+=4){const v=Math.max(0,Math.min(255,(a[i]-l2)*255/r));a[i]=a[i+1]=a[i+2]=v}ctx.putImageData(d,0,0)}
+async function render(p,scale,enh){const c=document.createElement("canvas");let ctx;
+ if(p.doc){const pg=await p.doc.getPage(p.i),vp=pg.getViewport({scale});c.width=Math.round(vp.width);c.height=Math.round(vp.height);ctx=c.getContext("2d");
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:ctx,viewport:vp}).promise;p.pt=pg.getViewport({scale:1})}
+ else{const bm=await createImageBitmap(p.f);c.width=bm.width;c.height=bm.height;ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(bm,0,0);bm.close()}
+ if(enh)enhance(c);return c}
+async function pdfParas(p){
+ const items=(await (await p.doc.getPage(p.i)).getTextContent()).items.filter(i=>i.str&&i.str.trim()),rows=[];
+ items.forEach(i=>{const y=i.transform[5],h=i.height||10;let r=rows.find(r=>Math.abs(r.y-y)<h*.5);if(!r){r={y,h,t:[]};rows.push(r)}r.t.push({x:i.transform[4],w:i.width,s:i.str})});
+ rows.sort((a,b)=>b.y-a.y);
+ const lines=rows.map(r=>{r.t.sort((a,b)=>a.x-b.x);let s="",px=null;r.t.forEach(t=>{if(px!==null&&t.x-px>r.h*.15&&!s.endsWith(" ")&&!t.s.startsWith(" "))s+=" ";s+=t.s;px=t.x+t.w});return{y:r.y,h:r.h,s:s.trim()}});
+ const out=[];let c=[],prev=null;for(const l of lines){if(prev&&prev.y-l.y>Math.max(prev.h,l.h)*1.8){out.push(c.join(" "));c=[]}c.push(l.s);prev=l}
+ if(c.length)out.push(c.join(" "));return{text:out,chars:out.join("").length}}
+function addPdfPage(pdf,canvas,words,p,ps){
+ const {jsPDF}=window.jspdf,cw=canvas.width,ch=canvas.height;let pw,ph;
+ if(p.doc){pw=p.pt.width;ph=p.pt.height}else if(ps==="img"){pw=cw*.48;ph=ch*.48}else{[pw,ph]=ps==="a4"?[595.28,841.89]:[612,792];if(cw>ch)[pw,ph]=[ph,pw]}
+ const k=Math.min(pw/cw,ph/ch),dw=cw*k,dh=ch*k,ox=(pw-dw)/2,oy=(ph-dh)/2,o=pw>ph?"l":"p";
+ if(!pdf)pdf=new jsPDF({unit:"pt",format:[pw,ph],orientation:o,compress:true});else pdf.addPage([pw,ph],o);
+ pdf.addImage(canvas.toDataURL("image/jpeg",.88),"JPEG",ox,oy,dw,dh,undefined,"FAST");
+ words.forEach(w=>{const t=(w.text||"").trim();if(!t)return;const hh=(w.bbox.y1-w.bbox.y0)*k;pdf.setFontSize(Math.max(2,hh*.85));
+  try{pdf.text(t,ox+w.bbox.x0*k,oy+w.bbox.y1*k-hh*.18,{renderingMode:"invisible"})}catch(e){}});
+ return pdf}
+function save(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)}
+
+async function run(kind){
+ if(busy||!files.length)return;busy=true;draw();$("#cvLog").textContent="";prog(0);
+ const mode=$("#cvOcr").value,lang=$("#cvLang").value,scale=+$("#cvQ").value,enh=$("#cvEnh").checked,ps=$("#cvPs").value,toWord=kind==="word";
+ const name=(files[0].name.replace(/\.[^.]+$/,"")||"converted")+(files.length>1?"-merged":"");
+ try{
+  say("Loading…");await needLibs();say("Reading files…");const pages=await listPages();total=pages.length;const res=[];let pdf=null;
+  for(cur=0;cur<total;cur++){
+   const p=pages[cur];prog(cur/total);say(`Page ${cur+1} of ${total}: ${p.label}`);
+   let paras=null,canvas=null,words=[];
+   if(toWord&&p.doc&&mode!=="always"){const t=await pdfParas(p);if(t.chars>=20||mode==="off"){paras=t.text;log(p.label+": used existing text")}}
+   if(!toWord||paras===null){
+    if(mode==="off"&&toWord){paras=[];log(p.label+": skipped (OCR is off)")}
+    else{canvas=await render(p,p.doc?scale:1,enh);
+     if(mode!=="off"){const w=await getWorker(lang);say(`OCR page ${cur+1} of ${total}: ${p.label}`);
+      const {data}=await w.recognize(canvas,{},{blocks:true,text:true});const bl=data.blocks||[];
+      if(toWord)paras=bl.flatMap(b=>b.paragraphs||[]).map(x=>(x.text||"").replace(/\s*\n\s*/g," ").trim()).filter(Boolean);
+      else bl.forEach(b=>(b.paragraphs||[]).forEach(pa=>(pa.lines||[]).forEach(l=>(l.words||[]).forEach(wd=>words.push(wd)))));
+      log(`${p.label}: OCR, confidence ${Math.round(data.confidence)}%`)}
+     if(toWord&&!paras)paras=[]}}
+   if(toWord)res.push(paras);else pdf=addPdfPage(pdf,canvas,words,p,ps);
+   if(canvas)canvas.width=canvas.height=0}
+  prog(1);
+  if(toWord){const D=window.docx;if(!D)throw new Error("The Word library did not load");const kids=[];
+   res.forEach((pp,i)=>(pp.length?pp:[""]).forEach((t,j)=>kids.push(new D.Paragraph({pageBreakBefore:i>0&&j===0,spacing:{after:140},children:[new D.TextRun({text:t,font:"Calibri",size:22})]}))));
+   save(await D.Packer.toBlob(new D.Document({creator:"Underwriting Processing Tool",sections:[{children:kids}]})),name+".docx")}
+  else save(pdf.output("blob"),name+"-searchable.pdf");
+  say("Done. Your file has been downloaded.","ok")
+ }catch(e){console.error(e);say("Something went wrong: "+(e&&e.message||e),"er")}
+ busy=false;draw()}
+$("#cvToW").onclick=()=>run("word");$("#cvToP").onclick=()=>run("pdf");draw();
+})();
 </script>
 <script>
 /* ===== Underwriting Tools dropdown (v3.0.145) ===== */
