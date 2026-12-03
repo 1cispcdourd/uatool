@@ -3879,9 +3879,10 @@ function draw(){const l=$("#cvList");l.innerHTML="";files.forEach((f,i)=>{const 
  $("#cvToW").disabled=$("#cvToP").disabled=!files.length||busy;$("#cvClr").disabled=!files.length||busy}
 function add(fl){for(const f of fl)if(isPdf(f)||isImg(f))files.push(f);draw()}
 const drop=$("#cvdrop");drop.onclick=()=>$("#cvf").click();$("#cvf").onchange=e=>{add(e.target.files);e.target.value=""};
-["dragover","dragenter"].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();drop.classList.add("over")}));
-["dragleave","drop"].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();drop.classList.remove("over")}));
-drop.addEventListener("drop",e=>add(e.dataTransfer.files));
+/* the page's own drag handler marks non-picture areas as "no drop", so stop it here and allow a copy */
+["dragover","dragenter"].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();e.stopPropagation();if(e.dataTransfer)e.dataTransfer.dropEffect="copy";drop.classList.add("over")}));
+drop.addEventListener("dragleave",e=>{if(!drop.contains(e.relatedTarget))drop.classList.remove("over")});
+drop.addEventListener("drop",e=>{e.preventDefault();e.stopPropagation();drop.classList.remove("over");if(busy)return;add(e.dataTransfer.files)});
 $("#cvClr").onclick=()=>{files=[];draw();say("");$("#cvLog").textContent="";prog(0)};
 new MutationObserver(()=>{if(document.body.classList.contains("lk")&&!busy){files=[];draw();say("");$("#cvLog").textContent="";prog(0);if(worker){worker.terminate();worker=null}}}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 
