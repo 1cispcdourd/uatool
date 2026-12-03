@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.242
+**Current version:** v3.0.244
 
 ## Tools
 
@@ -45,6 +45,8 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
 
+**v3.0.244:** Multiple Discrepancies: underpayment + refund letters on the old "Refund" closing now also get the underpayment sentence after the underpayment tables.
+**v3.0.243:** Multiple Discrepancies: an old saved "Refund" closing no longer shows the refund sentence when there are only underpayment tables.
 **v3.0.242:** Multiple Discrepancies: new Automatic closing (default) puts the right sentence after each underpayment or refund table; summary of net underpayment only for 2+ different underpayment types. Request for Payment names in proper case.
 **v3.0.241:** Converter: pictures no longer include table lines or shapes, table frames in scans are no longer copied as pictures, light or coloured table lines are found, text outside a table cell is kept. Fixed duplicate id "pl".
 **v3.0.240:** Converter, Excel: columns are found from the full table rows only (summary lines such as "Total Gross Premium Paid ..." no longer join two columns, which had put the Birthdate and Age in one cell on page 2), numbers in a total line go to their own column, and with one sheet per page the pages of the same table share the same columns. Dates stay as text.

@@ -982,7 +982,8 @@ function build(){if(S.type=="fme")return buildFME();if(S.type=="sc")return build
  if(rep||useInv())B.push(Pb("Cooperative Greetings!"),Pb(["This is in reference to your "+S.rpl+" report applicable for the month of "+S.rmo+" per 1 CISP "+IRT()+" ",{b:S.inv+" dated "+fmtDate(S.invDate)},". After due assessment of your documents, we would like to inform you of the matter(s) found during the evaluation process of the said report(s) as stated herein:"]));else{if(S.type=="lt"||S.type=="naf")B.push(Pb("Cooperative Greetings!"));B.push(Pb(ack),Pb(intro))}if(pf)B.push(Pb("Please see below details:"));if(S.type=="lt")B.push(Pb("Below are the details:"));
  let L=-1,n=0,pc=null,CG=[],G2=[],auP=null;const nets=[];
  /* v3.0.242: Automatic closing: each underpayment / refund block gets its own sentence right after its table (or summary) */
- const FIN=S.fin=="auto"&&S.sum?"refund":S.fin,autoOn=S.type=="multi"&&FIN=="auto";
+ const hasRfS=secs.some(z=>KD[z.k].amt&&!KD[z.k].pf&&!KD[z.k].u),hasUpS=secs.some(z=>KD[z.k].u&&KD[z.k].amt&&!KD[z.k].pf),
+ FIN=S.fin=="auto"&&S.sum?"refund":(S.type=="multi"&&S.fin=="refund"&&!S.sum&&hasUpS?"auto":S.fin),autoOn=S.type=="multi"&&FIN=="auto";
  /* v3.0.222: in a combined letter the refund sentence follows the refund table(s); it stays at the end only when every section is refund-related */
  const isRf=z=>KD[z.k].amt&&!KD[z.k].pf&&!KD[z.k].u,lastRf=secs.filter(isRf).pop();
  const autoSpiel=g=>{const up=g.filter(z=>KD[z.k].u&&KD[z.k].amt&&!KD[z.k].pf),rf=g.filter(isRf),push=tx=>{auP={i:B.length,n:tx.length};B.push(...tx.map(x=>Pb(mk(x))))};
@@ -2575,7 +2576,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.242";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.244";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
