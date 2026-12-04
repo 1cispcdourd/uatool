@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.254
+**Current version:** v3.0.255
 
 ## Tools
 
@@ -45,6 +45,7 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
 
+**v3.0.255:** Addressee name is always UPPER CASE.
 **v3.0.254:** PR e-signature moved a little higher.
 **v3.0.253:** E-signature moved a bit left; the PR signature now sits like the letter's.
 **v3.0.252:** PR e-signatures now overlap the printed name, like the letter.
