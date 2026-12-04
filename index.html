@@ -1030,7 +1030,7 @@ function build(){if(S.type=="fme")return buildFME();if(S.type=="sc")return build
 }
 const PS=v=>{v=String(v==null?"":v);return v.trim()?"₱\u00A0"+v.replace(/^₱\s*/,""):v};
  const seg=a=>(Array.isArray(a)?a:[a]).map(s=>typeof s=="string"?esc(s):s.b?`<b>${esc(s.b)}</b>`:s.i?`<i>${esc(s.i)}</i>`:"").join("");
-const sImg=(n,o=0)=>{const g=sigOf(n);return `<div style="display:table;position:relative">${g?`<div style="height:${10+o}px"></div><img src="${g.d}" style="position:absolute;left:50%;top:-${14-o}px;height:44px;transform:translateX(-50%)">`:""}<p style="margin:0"><b>${esc(n)}</b></p></div>`};
+const sImg=(n,o=0)=>{const g=sigOf(n);return `<div style="display:table;position:relative">${g?`<div style="height:${10+o}px"></div><img src="${g.d}" style="position:absolute;left:calc(50% + ${SIGX}px);top:-${14-o}px;height:44px;transform:translateX(-50%)">`:""}<p style="margin:0"><b>${esc(n)}</b></p></div>`};
 function html(m){
  const cx=c=>Array.isArray(c)?c.map(x=>typeof x=="string"?esc(x).replace(/\n/g,"<br>"):"<b>"+esc(x.b)+"</b>").join(""):esc(c);
   const tb=b=>{const nc=b.hdr.length;return `<table><tr>${b.hdr.map((h,i)=>`<th style="width:${b.w[i]}%${b.ns?";background:none":""}">${esc(h)}</th>`).join("")}</tr>`+
@@ -1160,8 +1160,8 @@ const NOTE="Note: Marketing Commission equivalent to total premium refunded shou
 const fz=v=>v?money(v):"-";const fn=v=>v<0?"("+money(-v)+")":money(v);
 const infoRows=m=>[["NAME OF PAYEE:",m.payee,"DATE REQUESTED:",m.date],["REFERENCE NO. :",m.ref,"IS IT (COOP/NON-COOP?)",m.coop],["ASSIGNED MARKETING:",m.mkt,"REMITTANCE (NET / GROSS):",m.rem],["REGION:",m.region,"SERVICE FEE (FOR SINGLE SF):",m.sf+"%"],["PLAN:",m.plan,"MULTIPLE SERVICE FEE (YES/NO?)",m.msf]];
 const totRows=m=>[["TOTAL PREMIUM REFUND",m.total,1],[m.msf=="YES"?"LESS SERVICE FEE (VARIOUS SF)":`LESS SERVICE FEE (${m.sf}%)`,m.feeAmt],["ADD:TAX (2%)",m.tax],["TOTAL PAYABLE (Net Premium Refund)",m.payable,1]];
-/* v3.0.252: PR e-signature overlaps the printed name, centred on it (like the letter) */
-const sImgN=n=>{const g=sigOf(n);return g?`<span style="display:inline-block;position:relative"><img src="${g.d}" style="position:absolute;left:50%;top:50%;height:42px;transform:translate(-50%,-50%);pointer-events:none">${esc(n)}</span>`:esc(n)};
+/* v3.0.253: PR e-signature uses the same position over the name as the letter */
+const sImgN=n=>{const g=sigOf(n);return g?`<span style="display:inline-block;position:relative"><img src="${g.d}" style="position:absolute;left:calc(50% + ${SIGX}px);top:-24px;height:44px;transform:translateX(-50%);pointer-events:none">${esc(n)}</span>`:esc(n)};
 function prHtml(m){
  const rc=m.rc,b=(l,a,c,d)=>`<tr><td class="nb" style="width:16%;text-align:right;font-weight:400">${l}</td><td>${a}</td><td>${c}</td><td>${d}</td></tr>`;
  return `<h1>${HQ}</h1><p class="s">${HA}</p><h1 style="margin-top:8px">UNDERWRITING DEPARTMENT</h1><h1>REQUEST FOR PAYMENT FOR PREMIUM REFUND</h1>
@@ -1219,6 +1219,7 @@ const fc=()=>{const n=(S.sig.split("|")[0]||"").split(/\s+/).filter(Boolean).map
 const NMFIX=t=>t==null?t:String(t).split("HAZEL CRISTY O. ORINA").join("HAZEL CRISTY U. ORINA");
 const saveSigs=()=>{try{localStorage.setItem(SK,JSON.stringify(SIGS))}catch(e){document.getElementById("msg").textContent="Could not store the signature (browser storage is full or blocked)."}};
 const sigOf=n=>S.esig!==false&&SIGS[n]||null;
+const SIGX=-14;/* v3.0.253: e-signature sits 14px left of the name centre (letter, Word, PR) */
 /* v3.0.250: the pen strokes (not the picture edges) sit in the middle of the picture, so they centre over the name */
 const sigCenter=g=>new Promise(ok=>{if(!g||!g.d||g.c)return ok(g);const im=new Image();im.onload=()=>{try{const W=im.width,H=im.height,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(im,0,0);const d=x.getImageData(0,0,W,H).data;let a=W,b=-1;
  for(let y=0;y<H;y++)for(let i=0;i<W;i++){const p=(y*W+i)*4;if(d[p+3]>24&&(d[p]<235||d[p+1]<235||d[p+2]<235)){if(i<a)a=i;if(i>b)b=i}}
@@ -1452,7 +1453,7 @@ async function dl(){
  const sm=b=>{const sw=Math.round(tw*.5),a=Math.round(sw*.6),c2=sw-a;
   return new D.Table({width:{size:sw,type:D.WidthType.DXA},alignment:D.AlignmentType.CENTER,columnWidths:[a,c2],rows:[new D.TableRow({children:[cell(b.title,{w:sw,sp:2,b:1,sh:1})]}),...b.rows.map(([l,v])=>new D.TableRow({children:[cell(l,{w:a,al:R}),cell(v,{w:c2,al:R})]})),new D.TableRow({children:[cell(b.total[0],{w:a,b:1,al:R}),cell(PS(b.total[1]),{w:c2,b:1,al:R})]})]})};
  const gd=b=>{const s=b.w.reduce((a,x)=>a+x,0),cw=b.w.map(x=>Math.round(x/s*tw)),occ=Array(cw.length).fill(0),NB={style:D.BorderStyle.NONE,size:0,color:"FFFFFF"};return tbl(cw,b.rows.map(r=>{let k=0;const add=[],row=new D.TableRow({children:r.map(c=>{while(occ[k]>0)k++;const sp=c.cs||1,rs=c.rs||1,w=cw.slice(k,k+sp).reduce((a,x)=>a+x,0);if(rs>1)add.push([k,sp,rs-1]);k+=sp;return new D.TableCell({width:{size:w,type:D.WidthType.DXA},columnSpan:sp>1?sp:undefined,rowSpan:rs>1?rs:undefined,borders:b.nb||c.nb?{top:NB,bottom:NB,left:NB,right:NB}:undefined,verticalAlign:D.VerticalAlign.CENTER,shading:c.sh?{type:D.ShadingType.CLEAR,fill:"D9D9D9",color:"auto"}:undefined,children:String(c.x).split("\n").map(l=>P([run(l,{s:c.z||16,b:c.b,i:c.i})],{a:0,al:c.al=="l"?D.AlignmentType.LEFT:c.al=="j"?D.AlignmentType.JUSTIFIED:c.al=="r"?R:C}))})})});for(let j=0;j<occ.length;j++)if(occ[j]>0)occ[j]--;add.forEach(([k0,sp,v])=>{for(let j=k0;j<k0+sp;j++)occ[j]=v});return row}))};
- const SGR=n=>{const g=sigOf(n);if(!g)return[];const w=Math.round(g.w*44/g.h),cv=document.createElement("canvas").getContext("2d");cv.font="bold 12px 'Century Gothic',Verdana,sans-serif";const nw=cv.measureText(n).width,ox=Math.round((nw-w)/2);return[new D.ImageRun({type:"png",data:Uint8Array.from(atob(g.d.split(",")[1]),c=>c.charCodeAt(0)),transformation:{width:w,height:44},floating:{horizontalPosition:{relative:D.HorizontalPositionRelativeFrom.COLUMN,offset:ox*9525},verticalPosition:{relative:D.VerticalPositionRelativeFrom.PARAGRAPH,offset:-30*9525},behindDocument:false,wrap:{type:D.TextWrappingType.NONE}}})]};
+ const SGR=n=>{const g=sigOf(n);if(!g)return[];const w=Math.round(g.w*44/g.h),cv=document.createElement("canvas").getContext("2d");cv.font="bold 12px 'Century Gothic',Verdana,sans-serif";const nw=cv.measureText(n).width,ox=Math.round((nw-w)/2)+SIGX;return[new D.ImageRun({type:"png",data:Uint8Array.from(atob(g.d.split(",")[1]),c=>c.charCodeAt(0)),transformation:{width:w,height:44},floating:{horizontalPosition:{relative:D.HorizontalPositionRelativeFrom.COLUMN,offset:ox*9525},verticalPosition:{relative:D.VerticalPositionRelativeFrom.PARAGRAPH,offset:-30*9525},behindDocument:false,wrap:{type:D.TextWrappingType.NONE}}})]};
   const KV=r=>new D.Paragraph({tabStops:[{type:D.TabStopType.LEFT,position:4320}],indent:{left:720},spacing:{after:40},alignment:D.AlignmentType.LEFT,children:[run(r[0]),new D.TextRun({children:[new D.Tab()],font:FN,size:18}),...segs(r[1])]});
    const BU=t=>new D.Paragraph({numbering:{reference:"bl",level:0},spacing:{after:60},alignment:D.AlignmentType.LEFT,children:[run(t)]});
    const QP=b=>new D.Paragraph({numbering:{reference:"qb",level:0},spacing:{after:120},alignment:D.AlignmentType.JUSTIFIED,children:[run(b.x)]});
@@ -2646,7 +2647,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.252";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.253";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
