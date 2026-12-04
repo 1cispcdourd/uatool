@@ -1161,7 +1161,7 @@ const fz=v=>v?money(v):"-";const fn=v=>v<0?"("+money(-v)+")":money(v);
 const infoRows=m=>[["NAME OF PAYEE:",m.payee,"DATE REQUESTED:",m.date],["REFERENCE NO. :",m.ref,"IS IT (COOP/NON-COOP?)",m.coop],["ASSIGNED MARKETING:",m.mkt,"REMITTANCE (NET / GROSS):",m.rem],["REGION:",m.region,"SERVICE FEE (FOR SINGLE SF):",m.sf+"%"],["PLAN:",m.plan,"MULTIPLE SERVICE FEE (YES/NO?)",m.msf]];
 const totRows=m=>[["TOTAL PREMIUM REFUND",m.total,1],[m.msf=="YES"?"LESS SERVICE FEE (VARIOUS SF)":`LESS SERVICE FEE (${m.sf}%)`,m.feeAmt],["ADD:TAX (2%)",m.tax],["TOTAL PAYABLE (Net Premium Refund)",m.payable,1]];
 /* v3.0.253: PR e-signature uses the same position over the name as the letter */
-const sImgN=n=>{const g=sigOf(n);return g?`<span style="display:inline-block;position:relative"><img src="${g.d}" style="position:absolute;left:calc(50% + ${SIGX}px);top:-24px;height:44px;transform:translateX(-50%);pointer-events:none">${esc(n)}</span>`:esc(n)};
+const sImgN=n=>{const g=sigOf(n);return g?`<span style="display:inline-block;position:relative"><img src="${g.d}" style="position:absolute;left:calc(50% + ${SIGX}px);top:-31px;height:44px;transform:translateX(-50%);pointer-events:none">${esc(n)}</span>`:esc(n)};
 function prHtml(m){
  const rc=m.rc,b=(l,a,c,d)=>`<tr><td class="nb" style="width:16%;text-align:right;font-weight:400">${l}</td><td>${a}</td><td>${c}</td><td>${d}</td></tr>`;
  return `<h1>${HQ}</h1><p class="s">${HA}</p><h1 style="margin-top:8px">UNDERWRITING DEPARTMENT</h1><h1>REQUEST FOR PAYMENT FOR PREMIUM REFUND</h1>
@@ -2647,7 +2647,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.253";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.254";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
