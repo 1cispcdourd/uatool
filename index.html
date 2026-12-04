@@ -1160,7 +1160,8 @@ const NOTE="Note: Marketing Commission equivalent to total premium refunded shou
 const fz=v=>v?money(v):"-";const fn=v=>v<0?"("+money(-v)+")":money(v);
 const infoRows=m=>[["NAME OF PAYEE:",m.payee,"DATE REQUESTED:",m.date],["REFERENCE NO. :",m.ref,"IS IT (COOP/NON-COOP?)",m.coop],["ASSIGNED MARKETING:",m.mkt,"REMITTANCE (NET / GROSS):",m.rem],["REGION:",m.region,"SERVICE FEE (FOR SINGLE SF):",m.sf+"%"],["PLAN:",m.plan,"MULTIPLE SERVICE FEE (YES/NO?)",m.msf]];
 const totRows=m=>[["TOTAL PREMIUM REFUND",m.total,1],[m.msf=="YES"?"LESS SERVICE FEE (VARIOUS SF)":`LESS SERVICE FEE (${m.sf}%)`,m.feeAmt],["ADD:TAX (2%)",m.tax],["TOTAL PAYABLE (Net Premium Refund)",m.payable,1]];
-const sImgF=(n,l)=>{const g=sigOf(n);return g?`<div style="display:table;position:relative"><div style="height:4px"></div><img src="${g.d}" style="position:absolute;left:50%;top:-22px;height:36px;transform:translateX(-50%)">${l}</div>`:l};
+/* v3.0.252: PR e-signature overlaps the printed name, centred on it (like the letter) */
+const sImgN=n=>{const g=sigOf(n);return g?`<span style="display:inline-block;position:relative"><img src="${g.d}" style="position:absolute;left:50%;top:50%;height:42px;transform:translate(-50%,-50%);pointer-events:none">${esc(n)}</span>`:esc(n)};
 function prHtml(m){
  const rc=m.rc,b=(l,a,c,d)=>`<tr><td class="nb" style="width:16%;text-align:right;font-weight:400">${l}</td><td>${a}</td><td>${c}</td><td>${d}</td></tr>`;
  return `<h1>${HQ}</h1><p class="s">${HA}</p><h1 style="margin-top:8px">UNDERWRITING DEPARTMENT</h1><h1>REQUEST FOR PAYMENT FOR PREMIUM REFUND</h1>
@@ -1169,7 +1170,7 @@ function prHtml(m){
  ${m.rows.map((x,i)=>`<tr><td><b>${i+1}</b></td><td class="l"><b>${esc(x.name)}</b></td><td><b>${esc(x.age)}</b></td><td><b>${mdy(x.from)}</b></td><td><b>${mdy(x.to)}</b></td><td><b>${esc(x.rsn)}</b></td><td><b>${esc(x.part)}</b></td><td style="text-align:right"><b>${x.amt?money(x.amt):""}</b></td><td style="text-align:right"><b>${money(x.ref)}</b></td></tr>`).join("")}
  <tr><td colspan="9" style="border:0;height:8px"></td></tr>${totRows(m).map(([l,v,x])=>`<tr><td class="nb" colspan="8" style="${x?"":"font-weight:400"}">${esc(l)}</td><td style="text-align:right">${x?"<b>"+money(v)+"</b>":money(v)}</td></tr>`).join("")}</table>
  <p style="font-weight:700;font-size:8pt;margin:6px 0 18px">${NOTE}</p>
- <table class="g"><tr><td>Requested by:</td><td>Approved by:</td></tr><tr><td style="padding-top:26px">${sImgF(m.sig[0],"____________________")}</td><td style="padding-top:26px">${sImgF(m.app[0],"_______________________")}</td></tr><tr><td class="v">${esc(m.sig[0])}</td><td class="v">${esc(m.app[0])}</td></tr><tr><td>${esc(m.sig[1]||"")}</td><td>${esc(m.app[1]||"")}</td></tr></table>
+ <table class="g"><tr><td>Requested by:</td><td>Approved by:</td></tr><tr><td style="padding-top:26px">____________________</td><td style="padding-top:26px">_______________________</td></tr><tr><td class="v">${sImgN(m.sig[0])}</td><td class="v">${sImgN(m.app[0])}</td></tr><tr><td>${esc(m.sig[1]||"")}</td><td>${esc(m.app[1]||"")}</td></tr></table>
  <p style="font-size:8pt;margin:6px 0">1cispcdourd${m.date.replace(/\//g,"-")}</p><div style="border-top:1px dashed #000;margin:10px 0 14px"></div>`+(rc?`<table class="t" style="width:55%;margin:10px auto 6px"><tr><th class="nb"></th><th>PER S.I</th><th>PER UA</th><th>DIFFERENCE</th></tr>${[["GP",rc.gs,rc.gu],["less: SF",rc.fS,rc.fU],["add: TAX",rc.tS,rc.tU],["NP",rc.nS,rc.nU]].map(([l,a,c])=>`<tr><td class="nb">${l}</td><td style="text-align:right">${fz(a)}</td><td style="text-align:right">${fz(c)}</td><td style="text-align:right"><b>${fz(r2(a-c))}</b></td></tr>`).join("")}</table>
  <table class="t" style="width:55%;margin:6px auto"><tr><th>DEPOSITED/PAID</th><th>Less: PER S.I (NET)</th><th>ADJUSTMENTS (NET)</th></tr><tr><td style="text-align:right"><b>${fz(rc.dep)}</b></td><td style="text-align:right"><b>${fz(rc.nS)}</b></td><td style="text-align:right"><b>${fz(rc.adj)}</b></td></tr></table>
  <table class="t" style="width:55%;margin:6px auto"><tr><th>NET REFUND</th><th>NET OVER(UNDER)</th></tr><tr><td style="text-align:right"><b>${money(m.payable)}</b></td><td style="text-align:right">${rc.nov?fn(rc.nov):"-"}</td>${rc.nov<0?'<td style="border:0;text-align:left">*individual underpayment to collect</td>':""}</tr></table>`:"");
@@ -2645,7 +2646,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.251";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.252";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
