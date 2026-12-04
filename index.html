@@ -589,6 +589,22 @@ body.lk #pcApp{display:none!important}
 @keyframes gsstripe{to{background-position:34px 0}}
 .gs-blk span{position:relative;display:block;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 @media (prefers-reduced-motion:reduce){.gs-blk i{animation:none}}
+
+/* v3.0.256: compact action-button bar (more room for the form) */
+.bar:has(#jump){grid-template-columns:repeat(6,1fr);gap:4px;padding:6px 14px 5px}
+.bar:has(#jump) button{padding:5px 6px;font-size:12px;line-height:1.2}
+.bar:has(#jump) #jump{grid-column:1/-1;order:0;padding:3px 8px;font-size:11.5px;border-radius:8px}
+.bar:has(#jump) #dl{grid-column:span 3;order:1;padding:6px 8px;font-size:12.5px;letter-spacing:0}
+.bar:has(#jump) #pdfw{grid-column:span 3;order:1}
+.bar:has(#jump) #pr,.bar:has(#jump) #pl,.bar:has(#jump) #pp{grid-column:span 2;order:2}
+.bar:has(#jump):not(:has(#pp)) #pr,.bar:has(#jump):not(:has(#pp)) #pl{grid-column:span 3}
+.bar:has(#jump) #dx,.bar:has(#jump) #pdfx{grid-column:span 3;order:3}
+.bar:has(#jump) #vw{grid-column:1/-1;order:4}
+.bar:has(#jump) .dg{grid-column:span 3;order:9;padding:4px 8px;border-radius:8px}
+.bar:has(#jump) .dg[open]{grid-column:1/-1}
+.bar:has(#jump) .dg summary{font-size:11.5px}
+.bar:has(#jump) .dgi{margin-top:5px;gap:4px}
+@media(max-width:480px){.bar:has(#jump) #pr,.bar:has(#jump) #pl{grid-column:span 3}.bar:has(#jump) #pp{grid-column:1/-1}}
 </style></head><body class="lk">
 <script>
 /* Loading block with a percentage in the Summary Report cards while they wait for Google Sheets (Apps Script). The percentage is worked out from the requests that are
@@ -2649,7 +2665,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.255";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.256";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
