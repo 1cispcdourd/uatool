@@ -37,7 +37,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--mu);font-size:12px;te
 .pr h1{font-size:9pt;margin:0;text-align:center}.pr .s{text-align:center;margin:0}.pr table{border-collapse:collapse;width:100%;font-size:8pt}
 .pr .g td{padding:2px 4px}.pr .g td.v{font-weight:700}.pr .t td,.pr .t th{border:1px solid #000;padding:3px 4px;text-align:center}.pr .t th{background:#d9d9d9}.pr .t td.nb{border:0;text-align:right;font-weight:700}.pr .t th.nb{border:0;background:none}.pr .t td.l{text-align:left}
 @page prform{size:letter portrait;margin:.75in 0}@media print{.pr{margin:0;width:100%;padding:0 .3in}}
-body.lo .pr{display:none}body.po .page,body.po #pv{display:none!important}.ft{font-size:8pt;font-style:italic;margin-top:28px}@media print{.ft{position:fixed;bottom:.35in;left:96px}}.bad{border-color:#b91c1c!important;background:rgba(185,28,28,.08)!important}details textarea{margin:4px 0}
+body.lo .pr,body.lo .atd{display:none}body.po .page,body.po #pv,body.po .atd{display:none!important}.atd{width:816px;max-width:100%;margin:16px auto 0;background:#fff;color:#000;box-sizing:border-box;break-before:page}@media print{.atd{margin:0;width:100%;box-shadow:none}}.ft{font-size:8pt;font-style:italic;margin-top:28px}@media print{.ft{position:fixed;bottom:.35in;left:96px}}.bad{border-color:#b91c1c!important;background:rgba(185,28,28,.08)!important}details textarea{margin:4px 0}
 
 @media(min-width:1025px){#f{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}}
 .bar{position:sticky;bottom:-14px;z-index:5;background:var(--card);padding:8px 0 4px;border-top:1px solid var(--bd);gap:6px}
@@ -1423,14 +1423,14 @@ function uwnAfter(name,blob){
  }catch(e){}}
 const UWN_CDN="https://cdn.jsdelivr.net/npm/";let UWN_PL=null;
 const uwnLoad=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("Could not load the PDF library. Check the internet connection"));document.head.appendChild(s)});
-const uwnPdfLibs=()=>UWN_PL||(UWN_PL=Promise.all([window.html2canvas?0:uwnLoad(UWN_CDN+"html2canvas@1.4.1/dist/html2canvas.min.js"),window.jspdf?0:uwnLoad(UWN_CDN+"jspdf@2.5.1/dist/jspdf.umd.min.js")]).catch(e=>{UWN_PL=null;throw e}));
+const uwnPdfLibs=()=>UWN_PL||(UWN_PL=Promise.all([window.html2canvas?0:uwnLoad(UWN_CDN+"html2canvas@1.4.1/dist/html2canvas.min.js"),window.jspdf?0:uwnLoad(UWN_CDN+"jspdf@4.2.1/dist/jspdf.umd.min.js")]).catch(e=>{UWN_PL=null;throw e}));
 async function uwnShot(el){
  return window.html2canvas(el,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false,scrollX:0,scrollY:-window.scrollY,windowWidth:Math.max(document.documentElement.clientWidth,1300),
-  onclone:d=>{d.documentElement.style.background="#fff";d.body.style.background="#fff";d.querySelectorAll(".sheet,.pr,.page").forEach(e=>{e.style.zoom="";e.style.boxShadow="none"});d.querySelectorAll(".wrap,.app").forEach(e=>{e.style.overflow="visible"});d.querySelectorAll(".pv-ld").forEach(e=>e.classList.remove("pv-ld"))}})}
+  onclone:d=>{d.documentElement.style.background="#fff";d.body.style.background="#fff";d.querySelectorAll(".sheet,.pr,.page,.atd").forEach(e=>{e.style.zoom="";e.style.boxShadow="none"});d.querySelectorAll(".wrap,.app").forEach(e=>{e.style.overflow="visible"});d.querySelectorAll(".pv-ld").forEach(e=>e.classList.remove("pv-ld"))}})}
 async function uwnPdfSave(name,make){
  const msg=document.getElementById("msg");let pre=null;msg.textContent="";
  if(SVM=="as"&&SVOK.as){try{pre=window.showSaveFilePicker({suggestedName:name,types:[{description:"PDF file",accept:{"application/pdf":[".pdf"]}}]});await pre}catch(e){if(e&&e.name=="AbortError"){msg.textContent="";return}pre=null}}
- let blob;try{blob=await make()}catch(e){msg.textContent="Could not make the PDF: "+(e&&e.message||e)+". Use Print / PDF instead.";return}
+ let blob;try{blob=await make()}catch(e){msg.textContent="Could not make the PDF: "+(e&&e.message||e)+". Use Print / PDF instead.";if(pre){try{const h=await pre;if(h&&h.remove)await h.remove()}catch(_){}}return}
  await saveFile(name,blob,pre)}
 async function pdfLetter(){
  const msg=document.getElementById("msg");
@@ -1441,6 +1441,8 @@ async function pdfLetter(){
  await uwnPdfSave(String(w).replace(/\.docx$/i,"")+".pdf",async()=>{
   await uwnPdfLibs();const pdf=new window.jspdf.jsPDF({unit:"pt",format:[612,792],orientation:"portrait",compress:true});
   for(let i=0;i<sheets.length;i++){const cv=await uwnShot(sheets[i]);if(i)pdf.addPage([612,792]);pdf.addImage(cv.toDataURL("image/jpeg",.92),"JPEG",0,0,612,792)}
+  const atd=document.querySelector("#rq .atd");   /* v3.0.257: the Authorization to Deduct page of a notice goes into the same PDF */
+  if(atd&&atd.innerText.trim()){const cv=await uwnShot(atd),c=document.createElement("canvas");c.width=1632;c.height=2112;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(cv,0,0,cv.width,Math.min(cv.height,2112),0,0,cv.width,Math.min(cv.height,2112));pdf.addPage([612,792]);pdf.addImage(c.toDataURL("image/jpeg",.92),"JPEG",0,0,612,792)}
   return pdf.output("blob")})}
 async function pdfForm(){
  const msg=document.getElementById("msg"),el=document.getElementById("rq");
@@ -2165,7 +2167,7 @@ function buildND(){const c=ndx(),k=ndCalc(),F2=c.cls=="F",B=[],ev=c.ev?fmtDate(c
   fname:"NOTICE_TO_DEDUCT_FOR_"+mem+".docx",afname:"AUTHORIZATION-TO-DEDUCT_FOR_"+mem+".docx",
   auth:{date:fd(S.date),br:c.br,plan:c.aplan,rel:c.mrel,mem:c.mem,word:c.aword,words:pesoW(k.under),amt:pz+money(k.under),name:S.to,role:S.role,org:orgFull()}}}
 const qHtml=b=>`<div style="display:flex;margin:0 0 8px 24px;text-align:justify"><span style="flex:none;width:24px">\u27A2</span><span>${esc(b.x)}</span></div>`;
-function authHtml(a){return `<div style="padding:60px 70px 40px;font:9pt/1.226 'Century Gothic',Avenir,Verdana,sans-serif;min-height:900px"><p style="text-align:center;font-weight:700;margin:30px 0 40px">AUTHORIZATION TO DEDUCT</p><p style="margin:0 0 32px">${esc(a.date)}</p><p style="margin:0 0 32px">TO ${esc(a.br)}</p><p style="text-align:justify;margin:0 0 40px">We hereby authorize 1 CISP to deduct from the <b>${esc(a.plan)}</b> claims proceed of the ${esc(a.rel)} <b>${esc(a.mem)}</b> the ${esc(a.word)} net premium amounting to <b>${esc(a.words)} (${esc(a.amt)})</b></p><p style="margin:0"><b><u>${esc(a.name)}</u></b></p><p style="margin:0">${esc(a.role)}</p><p style="margin:0">${esc(a.org)}</p></div>`}
+function authHtml(a){return `<div class="atd" style="padding:60px 70px 40px;font:9pt/1.226 'Century Gothic',Avenir,Verdana,sans-serif;min-height:900px"><p style="text-align:center;font-weight:700;margin:30px 0 40px">AUTHORIZATION TO DEDUCT</p><p style="margin:0 0 32px">${esc(a.date)}</p><p style="margin:0 0 32px">TO ${esc(a.br)}</p><p style="text-align:justify;margin:0 0 40px">We hereby authorize 1 CISP to deduct from the <b>${esc(a.plan)}</b> claims proceed of the ${esc(a.rel)} <b>${esc(a.mem)}</b> the ${esc(a.word)} net premium amounting to <b>${esc(a.words)} (${esc(a.amt)})</b></p><p style="margin:0"><b><u>${esc(a.name)}</u></b></p><p style="margin:0">${esc(a.role)}</p><p style="margin:0">${esc(a.org)}</p></div>`}
 function AUTHCH(m,D){const a=m.auth,FN="Century Gothic",r=(t,o={})=>new D.TextRun({text:t,font:FN,size:o.s||18,bold:o.b,underline:o.u?{type:D.UnderlineType.SINGLE}:undefined}),
  p=(k,o={})=>new D.Paragraph({children:k,spacing:{after:o.a??240,line:o.l,before:o.bf||0},alignment:o.al||D.AlignmentType.LEFT});
  return[p([r("AUTHORIZATION TO DEDUCT",{b:1,s:18})],{al:D.AlignmentType.CENTER,a:700,bf:480}),p([r(a.date)],{a:560}),p([r("TO "+a.br)],{a:560}),
@@ -2665,7 +2667,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.256";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.257";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3986,7 +3988,7 @@ $("#cvClr").onclick=()=>{files=[];draw();say("");$("#cvLog").textContent="";prog
 new MutationObserver(()=>{if(document.body.classList.contains("lk")&&!busy){files=[];draw();say("");$("#cvLog").textContent="";prog(0);if(worker){worker.terminate();worker=null}}}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 
 const load=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("Could not load "+src.split("/")[4]+". Check your internet connection."));document.head.appendChild(s)});
-const needLibs=()=>libs||(libs=Promise.all([load(CDN+"npm/pdfjs-dist@3.11.174/build/pdf.min.js"),load(CDN+"npm/tesseract.js@5.1.1/dist/tesseract.min.js"),load(CDN+"npm/jspdf@2.5.1/dist/jspdf.umd.min.js")]).then(async()=>{
+const needLibs=()=>libs||(libs=Promise.all([load(CDN+"npm/pdfjs-dist@3.11.174/build/pdf.min.js"),load(CDN+"npm/tesseract.js@5.1.1/dist/tesseract.min.js"),load(CDN+"npm/jspdf@4.2.1/dist/jspdf.umd.min.js")]).then(async()=>{
  const t=await (await fetch(CDN+"npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js")).text();
  pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:"text/javascript"}))}).catch(e=>{libs=null;throw e}));
 async function getWorker(lang){
@@ -3996,7 +3998,7 @@ async function getWorker(lang){
  workerLang=lang;return worker}
 
 async function listPages(){const out=[];
- for(const f of files){if(isPdf(f)){const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+ for(const f of files){if(isPdf(f)){const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,enableXfa:false}).promise;
   for(let i=1;i<=doc.numPages;i++)out.push({f,doc,i,label:f.name+" p."+i})}else out.push({f,label:f.name})}
  return out}
 function enhance(c){const ctx=c.getContext("2d"),d=ctx.getImageData(0,0,c.width,c.height),a=d.data;let lo=255,hi=0;
