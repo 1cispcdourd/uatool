@@ -917,6 +917,15 @@ const PLANS=[["Loan Payment Protection Insurance","Loan Payment Protection Insur
 const num=v=>parseFloat(String(v||"").replace(/,/g,""))||0;
 const pcase=t=>String(t==null?"":t).trim().replace(/\s+/g," ").toLowerCase().replace(/(^|[\s\-'’.(])([a-zñáéíóúü])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Ii|Iii|Iv|Vi)\b/g,x=>x.toUpperCase());
 const money=v=>v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+/* v3.0.249: table entries follow the sample letters: amounts 0,000.00, whole numbers 0,000, dates MM/DD/YYYY, names Proper Case, wording in sentence case when typed in ALL CAPS or all lower case */
+const ACR=new Set(["AR","SI","CR","CIS","PS","LPPI","TAHBSO","NEL","PHP","TIN","SSS","ID"]),WNK=new Set(["age","term","days","mos"]),DTK=new Set(["eff","exp","nexp"]),TXK=new Set(["reason","rem","def","req","sr","af","conf","ref","ar","part"]),AMK=new Set(["si","red","paid","due","orig","correct","loan","adj"]);
+const textFix=v=>{const t=String(v==null?"":v).replace(/[ \t]+/g," ").trim();if(!t||!/[A-Za-z]/.test(t)||(t!==t.toUpperCase()&&t!==t.toLowerCase()))return t;
+ return t.toLowerCase().replace(/[a-zñáéíóúü0-9][a-zñáéíóúü0-9.\-\/]*/g,w=>/\d/.test(w)||/^([a-z]\.)+[a-z]?\.?$/.test(w)||ACR.has(w.toUpperCase().replace(/\.+$/,""))?w.toUpperCase():w).replace(/(^|[A-Za-z0-9]{2}[.!?]\s+|\n)([a-zñ])/g,(m,a,b)=>a+b.toUpperCase())};
+const nrm=(k,v)=>{if(v==null||v==="")return"";const t=String(v).trim();if(!t)return"";
+ if(WNK.has(k)){if(/\d/.test(t)&&/^[\d,\s]+(\.0+)?$/.test(t))return Number(t.replace(/[,\s]/g,"")).toLocaleString("en-US");return textFix(t)}
+ if(DTK.has(k)){const m=t.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/),y=t.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return m[1].padStart(2,"0")+"/"+m[2].padStart(2,"0")+"/"+m[3];if(y)return y[2]+"/"+y[3]+"/"+y[1];return textFix(t)}
+ if(TXK.has(k)){let x=textFix(t);if(k=="sr"||k=="af"||k=="reason")x=x.replace(/(\b(?:sum insured|coverage|premium|amount|php)\s*[:=]?\s*₱?\s*)(\d{4,}(?:\.\d{1,2})?)(?![\d,])/gi,(m,a,n)=>a+money(parseFloat(n)));return x}
+ return t};
 const c2=x=>Math.round((x+(x<0?-1e-9:1e-9))*100)/100;
 const val=(r,k)=>c2(k=="_g"?num(r.due)-num(r.paid):k=="_u"?num(r.correct)-num(r.paid):num(r.paid)-num(r.correct));
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -949,7 +958,7 @@ function cellV(s,r,c){const k=c[0];
  if(k=="reason"&&!v)return"Incorrect amount deposited – correct net amount is "+money(num(r.due));
  if(k=="name"&&!v&&s.k=="lt")return"Various Members";if(k=="name"&&!v&&s.k=="late")return"All members";if(k=="name"&&!v&&s.k=="late3")return"All Members";if(k=="act"&&!v)return"Approved";if(k=="def"&&!v)return s.k=="naf"?"No application form":s.k=="rq"?"No supporting details in health declaration":"No premium payment";if(k=="req"&&!v)return s.k=="naf"?"Required to submit application form due to new and above NEL":s.k=="rq"?"Required to answer “Details in Health Declaration in Application Form”":"Please remit premium to activate the coverage.";if(k=="name"&&!v&&s.k=="pfg")return"GROUP UNDERPAYMENT";if(k=="rem"&&!v)return s.k=="dbl"?S.rem:"Denied due to "+S.reason;
  if(c[3]){if(k=="adj"&&!v){const cr=num(r.correct);return money(cr?num(r.orig)*num(r.paid)/cr:0)}return money(num(v))}
- return v||""}
+ return nrm(k,v)}
 const Pb=(x,o={})=>({t:"p",x,...o});
 const mk=t=>String(t).split("**").map((x,i)=>i%2?{b:x}:x);
 const PP=(t,o)=>String(t).split("\n").filter(x=>x.trim()).map(x=>Pb(mk(x),o));
@@ -1021,7 +1030,7 @@ function build(){if(S.type=="fme")return buildFME();if(S.type=="sc")return build
 }
 const PS=v=>{v=String(v==null?"":v);return v.trim()?"₱\u00A0"+v.replace(/^₱\s*/,""):v};
  const seg=a=>(Array.isArray(a)?a:[a]).map(s=>typeof s=="string"?esc(s):s.b?`<b>${esc(s.b)}</b>`:s.i?`<i>${esc(s.i)}</i>`:"").join("");
-const sImg=(n,o=0)=>{const g=sigOf(n);return `<div style="display:table">${g?`<div><img src="${g.d}" style="display:block;height:44px;margin:-${14-o}px auto -20px"></div>`:""}<p style="margin:0"><b>${esc(n)}</b></p></div>`};
+const sImg=(n,o=0)=>{const g=sigOf(n);return `<div style="display:table;position:relative">${g?`<div style="height:${10+o}px"></div><img src="${g.d}" style="position:absolute;left:50%;top:-${14-o}px;height:44px;transform:translateX(-50%)">`:""}<p style="margin:0"><b>${esc(n)}</b></p></div>`};
 function html(m){
  const cx=c=>Array.isArray(c)?c.map(x=>typeof x=="string"?esc(x).replace(/\n/g,"<br>"):"<b>"+esc(x.b)+"</b>").join(""):esc(c);
   const tb=b=>{const nc=b.hdr.length;return `<table><tr>${b.hdr.map((h,i)=>`<th style="width:${b.w[i]}%${b.ns?";background:none":""}">${esc(h)}</th>`).join("")}</tr>`+
@@ -1140,7 +1149,7 @@ function prModel(){if(isUP())return upPr();
  const ss=S.secs.filter(s=>KD[s.k].rf);if(isFME()||S.type=="cl"||S.type=="cn"||S.type=="rn"||isTM()||isSC()||isCU()||isUP()||isND()||IC(S.type)||!S.p_on||!ss.length)return null;
  const rows=[];let total=0,fees=0;
  ss.forEach(s=>{let st=0;s.rows.forEach(r=>{const g=s.k=="gov"||s.k=="gos",ref=g||s.k=="ov"||s.k=="rc"?val(r,"_o"):num(r.paid);st+=ref;
-  rows.push({name:g?"GROUP OVERPAYMENT":pcase(r.name||""),age:r.age||"",from:r.cfrom||"",to:r.cto||addM(r.cfrom,num(r.term)),rsn:(t=>t===""?RSN[DR[s.k]]:/^\d+$/.test(t)?(RSN[+t]||RSN[DR[s.k]]):t.toUpperCase())(String(r.rsn==null?"":r.rsn).trim()),part:r.part||(s.k=="den"&&r.age?`New and Overage (${r.age}) yrs old`:s.k=="ov"?"Individual Overpayment":s.k=="rc"?"Reduction of Coverage":g?"Group Overpayment":""),amt:g?num(r.paid):num(r.si||r.red),ref})});
+  rows.push({name:g?"GROUP OVERPAYMENT":pcase(r.name||""),age:nrm("age",r.age),from:r.cfrom||"",to:r.cto||addM(r.cfrom,num(r.term)),rsn:(t=>t===""?RSN[DR[s.k]]:/^\d+$/.test(t)?(RSN[+t]||RSN[DR[s.k]]):t.toUpperCase())(String(r.rsn==null?"":r.rsn).trim()),part:r.part||(s.k=="den"&&r.age?`New and Overage (${nrm("age",r.age)}) yrs old`:s.k=="ov"?"Individual Overpayment":s.k=="rc"?"Reduction of Coverage":g?"Group Overpayment":""),amt:g?num(r.paid):num(r.si||r.red),ref})});
   total+=st;fees+=r2(st*s.fee/100)});
  const fs=ss.filter(s=>KD[s.k].f),sf=S.p_sf!==""?num(S.p_sf):(fs[0]||ss[0]).fee,msf=S.p_msf||(new Set(fs.map(s=>s.fee)).size>1?"YES":"NO");
  total=r2(total);const feeAmt=msf=="YES"?r2(fees):r2(total*sf/100),tax=S.p_coop=="NON-COOP"?r2(total*.02):0,payable=r2(S.p_coop=="COOP"?total-feeAmt:total-feeAmt+tax);
@@ -1151,7 +1160,7 @@ const NOTE="Note: Marketing Commission equivalent to total premium refunded shou
 const fz=v=>v?money(v):"-";const fn=v=>v<0?"("+money(-v)+")":money(v);
 const infoRows=m=>[["NAME OF PAYEE:",m.payee,"DATE REQUESTED:",m.date],["REFERENCE NO. :",m.ref,"IS IT (COOP/NON-COOP?)",m.coop],["ASSIGNED MARKETING:",m.mkt,"REMITTANCE (NET / GROSS):",m.rem],["REGION:",m.region,"SERVICE FEE (FOR SINGLE SF):",m.sf+"%"],["PLAN:",m.plan,"MULTIPLE SERVICE FEE (YES/NO?)",m.msf]];
 const totRows=m=>[["TOTAL PREMIUM REFUND",m.total,1],[m.msf=="YES"?"LESS SERVICE FEE (VARIOUS SF)":`LESS SERVICE FEE (${m.sf}%)`,m.feeAmt],["ADD:TAX (2%)",m.tax],["TOTAL PAYABLE (Net Premium Refund)",m.payable,1]];
-const sImgF=n=>{const g=sigOf(n);return g?`<img src="${g.d}" style="display:block;height:36px;margin:-22px 0 -10px">`:""};
+const sImgF=(n,l)=>{const g=sigOf(n);return g?`<div style="display:table;position:relative"><div style="height:4px"></div><img src="${g.d}" style="position:absolute;left:50%;top:-22px;height:36px;transform:translateX(-50%)">${l}</div>`:l};
 function prHtml(m){
  const rc=m.rc,b=(l,a,c,d)=>`<tr><td class="nb" style="width:16%;text-align:right;font-weight:400">${l}</td><td>${a}</td><td>${c}</td><td>${d}</td></tr>`;
  return `<h1>${HQ}</h1><p class="s">${HA}</p><h1 style="margin-top:8px">UNDERWRITING DEPARTMENT</h1><h1>REQUEST FOR PAYMENT FOR PREMIUM REFUND</h1>
@@ -1160,7 +1169,7 @@ function prHtml(m){
  ${m.rows.map((x,i)=>`<tr><td><b>${i+1}</b></td><td class="l"><b>${esc(x.name)}</b></td><td><b>${esc(x.age)}</b></td><td><b>${mdy(x.from)}</b></td><td><b>${mdy(x.to)}</b></td><td><b>${esc(x.rsn)}</b></td><td><b>${esc(x.part)}</b></td><td style="text-align:right"><b>${x.amt?money(x.amt):""}</b></td><td style="text-align:right"><b>${money(x.ref)}</b></td></tr>`).join("")}
  <tr><td colspan="9" style="border:0;height:8px"></td></tr>${totRows(m).map(([l,v,x])=>`<tr><td class="nb" colspan="8" style="${x?"":"font-weight:400"}">${esc(l)}</td><td style="text-align:right">${x?"<b>"+money(v)+"</b>":money(v)}</td></tr>`).join("")}</table>
  <p style="font-weight:700;font-size:8pt;margin:6px 0 18px">${NOTE}</p>
- <table class="g"><tr><td>Requested by:</td><td>Approved by:</td></tr><tr><td style="padding-top:26px">${sImgF(m.sig[0])}____________________</td><td style="padding-top:26px">${sImgF(m.app[0])}_______________________</td></tr><tr><td class="v">${esc(m.sig[0])}</td><td class="v">${esc(m.app[0])}</td></tr><tr><td>${esc(m.sig[1]||"")}</td><td>${esc(m.app[1]||"")}</td></tr></table>
+ <table class="g"><tr><td>Requested by:</td><td>Approved by:</td></tr><tr><td style="padding-top:26px">${sImgF(m.sig[0],"____________________")}</td><td style="padding-top:26px">${sImgF(m.app[0],"_______________________")}</td></tr><tr><td class="v">${esc(m.sig[0])}</td><td class="v">${esc(m.app[0])}</td></tr><tr><td>${esc(m.sig[1]||"")}</td><td>${esc(m.app[1]||"")}</td></tr></table>
  <p style="font-size:8pt;margin:6px 0">1cispcdourd${m.date.replace(/\//g,"-")}</p><div style="border-top:1px dashed #000;margin:10px 0 14px"></div>`+(rc?`<table class="t" style="width:55%;margin:10px auto 6px"><tr><th class="nb"></th><th>PER S.I</th><th>PER UA</th><th>DIFFERENCE</th></tr>${[["GP",rc.gs,rc.gu],["less: SF",rc.fS,rc.fU],["add: TAX",rc.tS,rc.tU],["NP",rc.nS,rc.nU]].map(([l,a,c])=>`<tr><td class="nb">${l}</td><td style="text-align:right">${fz(a)}</td><td style="text-align:right">${fz(c)}</td><td style="text-align:right"><b>${fz(r2(a-c))}</b></td></tr>`).join("")}</table>
  <table class="t" style="width:55%;margin:6px auto"><tr><th>DEPOSITED/PAID</th><th>Less: PER S.I (NET)</th><th>ADJUSTMENTS (NET)</th></tr><tr><td style="text-align:right"><b>${fz(rc.dep)}</b></td><td style="text-align:right"><b>${fz(rc.nS)}</b></td><td style="text-align:right"><b>${fz(rc.adj)}</b></td></tr></table>
  <table class="t" style="width:55%;margin:6px auto"><tr><th>NET REFUND</th><th>NET OVER(UNDER)</th></tr><tr><td style="text-align:right"><b>${money(m.payable)}</b></td><td style="text-align:right">${rc.nov?fn(rc.nov):"-"}</td>${rc.nov<0?'<td style="border:0;text-align:left">*individual underpayment to collect</td>':""}</tr></table>`:"");
@@ -1209,6 +1218,11 @@ const fc=()=>{const n=(S.sig.split("|")[0]||"").split(/\s+/).filter(Boolean).map
 const NMFIX=t=>t==null?t:String(t).split("HAZEL CRISTY O. ORINA").join("HAZEL CRISTY U. ORINA");
 const saveSigs=()=>{try{localStorage.setItem(SK,JSON.stringify(SIGS))}catch(e){document.getElementById("msg").textContent="Could not store the signature (browser storage is full or blocked)."}};
 const sigOf=n=>S.esig!==false&&SIGS[n]||null;
+/* v3.0.250: the pen strokes (not the picture edges) sit in the middle of the picture, so they centre over the name */
+const sigCenter=g=>new Promise(ok=>{if(!g||!g.d||g.c)return ok(g);const im=new Image();im.onload=()=>{try{const W=im.width,H=im.height,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(im,0,0);const d=x.getImageData(0,0,W,H).data;let a=W,b=-1;
+ for(let y=0;y<H;y++)for(let i=0;i<W;i++){const p=(y*W+i)*4;if(d[p+3]>24&&(d[p]<235||d[p+1]<235||d[p+2]<235)){if(i<a)a=i;if(i>b)b=i}}
+ if(b<0)return ok(Object.assign({},g,{c:1}));const cx=(a+b+1)/2,W2=Math.max(W,Math.ceil(2*Math.max(cx,W-cx))),o=document.createElement("canvas");o.width=W2;o.height=H;o.getContext("2d").drawImage(im,Math.round(W2/2-cx),0);ok({d:o.toDataURL("image/png"),w:W2,h:H,c:1})}catch(e){ok(g)}};im.onerror=()=>ok(g);im.src=g.d});
+setTimeout(()=>{Object.keys(SIGS).forEach(n=>{if(SIGS[n]&&!SIGS[n].c)sigCenter(SIGS[n]).then(g=>{if(g&&g!==SIGS[n]){SIGS[n]=g;saveSigs();try{render()}catch(e){}}})})},400);
 /* ---------- Authority level: UA / Supervisor / COSO (v3.0.214) ---------- */
 function LV(){const l=S.lvl||"sup";return l==="coso"?"coo":l}
 function LVOK(){return !!(typeof F!=="undefined"&&F&&F.querySelector('[data-k="lvl"]'))}
@@ -1304,7 +1318,7 @@ function form0(){if(!S.pPlanM)S.p_plan=planCode(S.plan)||S.plan||S.p_plan;
  <div id="sgf">${sigForm()}</div><div class="bar"><div id="jump" role="button" tabindex="0"></div><button class="p" id="dl">Download Word (.docx)</button><button id="pr">Print / PDF</button><button class="mo" id="vw">Preview &darr;</button><button id="pl">Print letter only</button>${S.p_on&&(isUP()?!!upPr():hasRf())?`<button id="pp">Print PR only</button>`:""}<details class="dg"><summary>Drafts</summary><div class="dgi">${drvOK()?"":`<button id="rs">Restore last draft</button><select id="dr"><option value="">Saved drafts…</option>${Object.keys(DRAFTS).map(n=>`<option>${esc(n)}</option>`).join("")}</select>`}<input id="dn" placeholder="Draft name">${drvOK()?"":`<button id="ds">Save draft</button><button id="dd">Delete draft</button>`}<button id="dup">Duplicate (clear ref &amp; rows)</button></div>${drvUI()}</details>${svUI()}${hasRf()&&S.p_on?`<button id="dx">Download request form (.xlsx)</button>`:""}</div><div id="warn"></div><p id="msg" style="color:var(--mu);font-size:12px"></p>`;
 }
 const F=document.getElementById("f");F.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.dk)DOP[d.dataset.dk]=d.open},true);
-const sigLoad=(n,f)=>new Promise((ok,no)=>{const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,400/im.width),w=Math.round(im.width*sc),h=Math.round(im.height*sc),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);SIGS[n]={d:c.toDataURL("image/png"),w,h};saveSigs();ok()};im.onerror=()=>no(new Error("that file could not be read as an image"));im.src=rd.result};rd.onerror=()=>no(new Error("that file could not be read"));rd.readAsDataURL(f)});
+const sigLoad=(n,f)=>new Promise((ok,no)=>{const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,400/im.width),w=Math.round(im.width*sc),h=Math.round(im.height*sc),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);sigCenter({d:c.toDataURL("image/png"),w,h}).then(g=>{SIGS[n]=g;saveSigs();ok()})};im.onerror=()=>no(new Error("that file could not be read as an image"));im.src=rd.result};rd.onerror=()=>no(new Error("that file could not be read"));rd.readAsDataURL(f)});
 F.addEventListener("change",e=>{const t=e.target;if(!t.dataset||t.dataset.sig===undefined||!t.files||!t.files[0])return;imgTake("sig:"+t.dataset.sig,t.files[0]);t.value=""});
 F.addEventListener("click",e=>{const n=e.target.dataset&&e.target.dataset.sigdel;if(n){delete SIGS[n];saveSigs();form();render()}});["input","change","click"].forEach(t=>F.addEventListener(t,()=>{DIRTY=true},true));window.addEventListener("afterprint",()=>document.body.classList.remove("lo","po"));
 F.addEventListener("input",e=>{const t=e.target,d=t.dataset;
@@ -1395,7 +1409,7 @@ async function dl(){
  const sm=b=>{const sw=Math.round(tw*.5),a=Math.round(sw*.6),c2=sw-a;
   return new D.Table({width:{size:sw,type:D.WidthType.DXA},alignment:D.AlignmentType.CENTER,columnWidths:[a,c2],rows:[new D.TableRow({children:[cell(b.title,{w:sw,sp:2,b:1,sh:1})]}),...b.rows.map(([l,v])=>new D.TableRow({children:[cell(l,{w:a,al:R}),cell(v,{w:c2,al:R})]})),new D.TableRow({children:[cell(b.total[0],{w:a,b:1,al:R}),cell(PS(b.total[1]),{w:c2,b:1,al:R})]})]})};
  const gd=b=>{const s=b.w.reduce((a,x)=>a+x,0),cw=b.w.map(x=>Math.round(x/s*tw)),occ=Array(cw.length).fill(0),NB={style:D.BorderStyle.NONE,size:0,color:"FFFFFF"};return tbl(cw,b.rows.map(r=>{let k=0;const add=[],row=new D.TableRow({children:r.map(c=>{while(occ[k]>0)k++;const sp=c.cs||1,rs=c.rs||1,w=cw.slice(k,k+sp).reduce((a,x)=>a+x,0);if(rs>1)add.push([k,sp,rs-1]);k+=sp;return new D.TableCell({width:{size:w,type:D.WidthType.DXA},columnSpan:sp>1?sp:undefined,rowSpan:rs>1?rs:undefined,borders:b.nb||c.nb?{top:NB,bottom:NB,left:NB,right:NB}:undefined,verticalAlign:D.VerticalAlign.CENTER,shading:c.sh?{type:D.ShadingType.CLEAR,fill:"D9D9D9",color:"auto"}:undefined,children:String(c.x).split("\n").map(l=>P([run(l,{s:c.z||16,b:c.b,i:c.i})],{a:0,al:c.al=="l"?D.AlignmentType.LEFT:c.al=="j"?D.AlignmentType.JUSTIFIED:c.al=="r"?R:C}))})})});for(let j=0;j<occ.length;j++)if(occ[j]>0)occ[j]--;add.forEach(([k0,sp,v])=>{for(let j=k0;j<k0+sp;j++)occ[j]=v});return row}))};
- const SGR=n=>{const g=sigOf(n);if(!g)return[];const w=Math.round(g.w*44/g.h),cv=document.createElement("canvas").getContext("2d");cv.font="bold 12px 'Century Gothic',Verdana,sans-serif";const nw=cv.measureText(n).width,ox=Math.max(0,Math.round((nw-w)/2));return[new D.ImageRun({type:"png",data:Uint8Array.from(atob(g.d.split(",")[1]),c=>c.charCodeAt(0)),transformation:{width:w,height:44},floating:{horizontalPosition:{relative:D.HorizontalPositionRelativeFrom.COLUMN,offset:ox*9525},verticalPosition:{relative:D.VerticalPositionRelativeFrom.PARAGRAPH,offset:-30*9525},behindDocument:false,wrap:{type:D.TextWrappingType.NONE}}})]};
+ const SGR=n=>{const g=sigOf(n);if(!g)return[];const w=Math.round(g.w*44/g.h),cv=document.createElement("canvas").getContext("2d");cv.font="bold 12px 'Century Gothic',Verdana,sans-serif";const nw=cv.measureText(n).width,ox=Math.round((nw-w)/2);return[new D.ImageRun({type:"png",data:Uint8Array.from(atob(g.d.split(",")[1]),c=>c.charCodeAt(0)),transformation:{width:w,height:44},floating:{horizontalPosition:{relative:D.HorizontalPositionRelativeFrom.COLUMN,offset:ox*9525},verticalPosition:{relative:D.VerticalPositionRelativeFrom.PARAGRAPH,offset:-30*9525},behindDocument:false,wrap:{type:D.TextWrappingType.NONE}}})]};
   const KV=r=>new D.Paragraph({tabStops:[{type:D.TabStopType.LEFT,position:4320}],indent:{left:720},spacing:{after:40},alignment:D.AlignmentType.LEFT,children:[run(r[0]),new D.TextRun({children:[new D.Tab()],font:FN,size:18}),...segs(r[1])]});
    const BU=t=>new D.Paragraph({numbering:{reference:"bl",level:0},spacing:{after:60},alignment:D.AlignmentType.LEFT,children:[run(t)]});
    const QP=b=>new D.Paragraph({numbering:{reference:"qb",level:0},spacing:{after:120},alignment:D.AlignmentType.JUSTIFIED,children:[run(b.x)]});
@@ -2251,6 +2265,9 @@ dirLoad(true);document.addEventListener("visibilitychange",()=>{if(!document.hid
 form();render();
 function syncSal(){if(S.salM&&!/Surname/.test(S.sal))return;S.sal=autoSal(S.to);const si=F.querySelector('[data-k="sal"]');if(si)si.value=S.sal;render()}
 F.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.k=="to")syncSal()});
+F.addEventListener("change",e=>{const t=e.target,d=t.dataset;if(!d||d.r===undefined||d.c===undefined||!d.s||t.type=="date")return;const v=String(t.value||"").trim();if(!v)return;const s=S.secs[+d.s],kd=s&&KD[s.k],c=kd&&kd.cols.find(x=>x[0]==d.c);
+ let n=c&&c[3]||AMK.has(d.c)?(/\d/.test(v)&&/^[\d,.\s₱]+$/.test(v)?money(num(v.replace("₱",""))):v):d.c=="name"?pcase(v):d.c=="rsn"?v:nrm(d.c,v);
+ if(n!==t.value){t.value=n;s.rows[+d.r][d.c]=n;autoSyncAll();render()}});
 F.addEventListener("input",e=>{const t=e.target;if(t.id=="uam"||t.id=="uat"){const n=document.getElementById("uam"),ti=document.getElementById("uat");S.sig=(n?n.value.trim().toUpperCase():"")+"|"+(ti?ti.value.trim():"");render()}});
 F.addEventListener("change",e=>{const t=e.target;if(t.id=="uam"||t.id=="uat"){const g=document.getElementById("sgf");if(g)g.innerHTML=sigForm()}});
 F.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.k=="direct"){form();render()}});
@@ -2586,7 +2603,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.248";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.250";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
