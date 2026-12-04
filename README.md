@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.257
+**Current version:** v3.0.259
 
 ## Tools
 
@@ -44,6 +44,10 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Values are shown exactly as the Google Sheet displays them (percent signs, dates). Empty cells are left out. Header labels come from the sheet, so new columns appear without changing the page. Columns are matched by the header row (NAME OF COOPERATIVE) of each tab, so a new plan tab is picked up too; hidden tabs are ignored.
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+
+**v3.0.259:** The Administrator panel's Directory tab now has an **Edit** button on each entry (cooperative, branch, addressee, role, address). Saving updates the shared sheet through the admin-only `admdirsave` action, refuses a name that duplicates another entry, and is logged as ADMIN (Activity log action **Edited**). Redeploy `directory-apps-script.gs` as a new version.
+
+**v3.0.258:** Only the Administrator can delete cooperative directory entries. UAs no longer see a Delete button (they can still Use and add entries), and the Apps Script rejects a UA `delete` request. The Administrator panel has a new **Directory** tab that lists every saved entry (with search) and a Delete button; deletes are logged as ADMIN. Redeploy `directory-apps-script.gs` as a new version for the server-side rule to take effect.
 
 **v3.0.257 (December 2026 security patch):** Security: the PDF / Image Converter now opens PDFs with scripting features switched off (`isEvalSupported:false`, `enableXfa:false`), the fix for the pdf.js code-execution flaw CVE-2024-4367 that affects pdf.js 3.11.174; jsPDF upgraded from 2.5.1 to 4.2.1 (both the PDF saver and the converter); the Google Sheet script checks the key before taking its lock, so junk requests can no longer slow real users (**paste and deploy the new directory-apps-script.gs**). Fixes: the Authorization to Deduct page now starts on its own page when printing, is left out of *Print letter only*, and is included in *Save letter as PDF*; a failed *Save as PDF* no longer leaves an empty file.
 **v3.0.256:** Compact button bar on the letter form (bigger form area).
