@@ -1000,7 +1000,7 @@ function build(){if(S.type=="fme")return buildFME();if(S.type=="sc")return build
   const tt=kd.one?[[kd.tl,money(Math.abs(tot)),1]]:kd.tl?[...(kd.nt?[]:[[rep&&kd.u?"Total Gross Underpayment":kd.tl,money(Math.abs(tot))]]),[mx?`Less: Service Fee \u2013 overage (${of||s.fee}%)`:`Less: Service Fee (${of||s.fee}%)`,money(Math.abs(fee))],...(mx?[[`Less: Service Fee \u2013 standard age (${sf2}%)`,money(Math.abs(feeS))]]:[]),...(add?[[`Add: use of ${s.fee}% SF instead of ${of}%`+(mx?" (overage members)":""),money(Math.abs(add))]]:[]),[kd.nl,(kd.peso?(kd.peso==2?"₱ ":"₱"):"")+money(Math.abs(net)),1]]:[];
   B.push(...(kd.disc?dscBlocks(s):kd.irq?[irqBlock(s)]:[kd.cmp?aeTbl(s):{t:"table",hdr:[...(kd.nn?[]:["No."]),...TC.map(c=>RL(c[1]))],body:s.rows.map((r,i)=>[...(kd.nn?[]:[(i+1)+"."]),...TC.map(c=>cellV(s,r,c))]),totals:tt,w:[...(kd.nn?[]:[5]),...TC.map(c=>c[2])],bl:kd.bl,bc:TC.map((c,j)=>c[4]?j+(kd.nn?0:1):-1),rc:TC.map((c,j)=>c[3]?j+(kd.nn?0:1):-1),lc:TC.map((c,j)=>c[0]=="name"?j+(kd.nn?0:1):-1)}]));
   if(s.note)B.push(...PP(s.note,{i:1}));
-  if(multi&&s.post)B.push(...PP(s.post));if(multi){G2.push(s);if(S.catsum!==false)CG.push(s);const nx=secs[secs.indexOf(s)+1];if(!nx||nx.cat!=s.cat){if(S.catsum!==false){if(CG.length>1&&CG.every(x=>KD[x.k].amt&&!KD[x.k].pf)&&(!autoOn||!KD[s.k].u||new Set(CG.map(x=>x.k)).size>1)){const u=s.cat=="UNDERPAYMENT"||KD[s.k].u;B.push({t:"sum",title:u?"Summary of Net Underpayment":"Summary of Net Premium Refund",rows:CG.map(x=>[x.lab,money(Math.abs(x.net))]),total:[u?"Total Net Underpayment":"Total Net Premium Refund",money(Math.abs(CG.reduce((a,x)=>a+x.net,0)))]})}CG=[]}if(autoOn)autoSpiel(G2);G2=[]}}
+  if(multi&&s.post)B.push(...PP(s.post));if(multi){G2.push(s);if(S.catsum!==false)CG.push(s);const nx=secs[secs.indexOf(s)+1];if(!nx||nx.cat!=s.cat){if(S.catsum!==false){if(CG.length>1&&CG.every(x=>KD[x.k].amt&&!KD[x.k].pf)){const u=s.cat=="UNDERPAYMENT"||KD[s.k].u;B.push({t:"sum",title:u?"Summary of Net Underpayment":"Summary of Net Premium Refund",rows:CG.map(x=>[x.lab,money(Math.abs(x.net))]),total:[u?"Total Net Underpayment":"Total Net Premium Refund",money(Math.abs(CG.reduce((a,x)=>a+x.net,0)))]})}CG=[]}if(autoOn)autoSpiel(G2);G2=[]}}
  if(anc&&s===anc){ph=B.length;B.push(Pb(""))}
  });
  if(multi&&S.sum){
@@ -2586,7 +2586,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.247";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.248";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
