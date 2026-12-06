@@ -798,7 +798,7 @@ body.lk #pcApp{display:none!important}
 <input id="cvf" type="file" accept=".pdf,application/pdf,image/*" multiple hidden>
 <ul id="cvList"></ul>
 <h2>Options</h2>
-<div class="cv-g"><div><label for="cvOcr">OCR</label><select id="cvOcr"><option value="auto">Auto (only pages without text)</option><option value="always">Always (every page)</option><option value="off">Off</option></select></div><div><label for="cvLang">Language</label><select id="cvLang"><option value="eng">English</option><option value="fil">Filipino</option><option value="eng+fil">English + Filipino</option></select></div><div><label for="cvQ">Quality</label><select id="cvQ"><option value="2">Standard (faster)</option><option value="3" selected>High (more accurate)</option><option value="4">Maximum (slow)</option></select></div><div><label for="cvPs">PDF page size</label><select id="cvPs"><option value="img">Match image</option><option value="a4">A4</option><option value="letter">Letter</option></select></div><div><label for="cvWm">Word output</label><select id="cvWm"><option value="edit" selected>Editable text + pictures (logo / header copied)</option><option value="img">Exact copy (page picture, not editable)</option><option value="txt">Plain text only (no layout)</option></select></div></div>
+<div class="cv-g"><div><label for="cvOcr">OCR</label><select id="cvOcr"><option value="auto">Auto (only pages without text)</option><option value="always">Always (every page)</option><option value="off">Off</option></select></div><div><label for="cvLang">Language</label><select id="cvLang"><option value="eng">English</option><option value="fil">Filipino</option><option value="eng+fil">English + Filipino</option></select></div><div><label for="cvQ">Quality</label><select id="cvQ"><option value="2">Standard (faster)</option><option value="3" selected>High (more accurate)</option><option value="4">Maximum (slow)</option></select></div><div><label for="cvPs">PDF page size</label><select id="cvPs"><option value="img">Match image</option><option value="a4">A4</option><option value="letter">Letter</option></select></div><div><label for="cvFont">Font for scanned pages</label><select id="cvFont"><option value="Times New Roman" selected>Times New Roman</option><option value="Arial">Arial</option><option value="Calibri">Calibri</option><option value="Century Gothic">Century Gothic</option><option value="Cambria">Cambria</option></select></div><div><label for="cvWm">Word output</label><select id="cvWm"><option value="edit" selected>Editable text + pictures (logo / header copied)</option><option value="img">Exact copy (page picture, not editable)</option><option value="txt">Plain text only (no layout)</option></select></div></div>
 <label class="cv-chk"><input type="checkbox" id="cvEnh" checked> Clean up scans (grayscale, contrast)</label>
 <label class="cv-chk"><input type="checkbox" id="cvBrd" checked> Draw table borders (Word) and cell borders (Excel)</label>
 <label class="cv-chk"><input type="checkbox" id="cvNum" checked> Excel: turn amounts and numbers into real numbers (codes with a leading zero stay text)</label>
@@ -944,7 +944,7 @@ const nrm=(k,v)=>{if(v==null||v==="")return"";const t=String(v).trim();if(!t)ret
  if(TXK.has(k)){let x=textFix(t);if(k=="sr"||k=="af"||k=="reason")x=x.replace(/(\b(?:sum insured|coverage|premium|amount|php)\s*[:=]?\s*₱?\s*)(\d{4,}(?:\.\d{1,2})?)(?![\d,])/gi,(m,a,n)=>a+money(parseFloat(n)));return x}
  return t};
 const c2=x=>Math.round((x+(x<0?-1e-9:1e-9))*100)/100;
-const val=(r,k)=>c2(k=="_g"?num(r.due)-num(r.paid):k=="_u"?num(r.correct)-num(r.paid):num(r.paid)-num(r.correct));
+const val=(r,k)=>c2(k=="_g"?num(r.due)-num(r.paid):k=="_u"?Math.abs(num(r.correct)-num(r.paid)):num(r.paid)-num(r.correct));
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmtDate=d=>{if(!d)return"";const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})};
 const GRPR=()=>`Please remit the underpayment within fifteen (15) days from receipt of this letter to avoid inconvenience in your future claims. If ${S.co} will not receive any reply or comment, the insurance coverage of the following members will be “held in abeyance” due to non-payment of the underpayment.`;
@@ -1032,7 +1032,7 @@ function build(){if(S.type=="fme")return buildFME();if(S.type=="sc")return build
  if(multi&&S.sum){
   const sa=secs.filter(s=>KD[s.k].amt&&!KD[s.k].pf),sg=s=>KD[s.k].u?-1:1,total=sa.reduce((a,s)=>a+sg(s)*s.net,0),un=sa.filter(s=>KD[s.k].u);
   if(un.length&&total>=0)B.push(Pb(`The underpayment${un.length>1?"s":""} above (Annex ${un.map(s=>s.lab.slice(0,-1)).join(", ")}) ${un.length>1?"have":"has"} been offset against the refund for this remittance. No further payment is required.`,{i:1}));
-  B.push({t:"sum",title:"Summary of Net Premium Refund",rows:sa.map((s,i)=>[(i==0?(sg(s)<0?"Less: ":""):sg(s)>0?"Add: ":"Less: ")+s.lab,money(Math.abs(s.net))]),total:[total>=0?"Total Net Premium Refund":"Total Net Amount Due",money(Math.abs(total))]});
+  B.push({t:"sum",title:"Summary of Net Premium Refund",rows:[...sa.filter(s=>sg(s)>0),...sa.filter(s=>sg(s)<0)].map((s,i)=>[(i==0?(sg(s)<0?"Less: ":""):sg(s)>0?"Add: ":"Less: ")+s.lab,money(Math.abs(s.net))]),total:[total>=0?"Total Net Premium Refund":"Total Net Amount Due",money(Math.abs(total))]});
  }
  const refTot=Math.round(secs.filter(s=>KD[s.k].amt&&!KD[s.k].pf).reduce((a,s)=>a+(KD[s.k].u?-1:1)*(s.net||0),0)*100)/100;S._rtot=refTot;
  const tail=[];
@@ -1442,7 +1442,7 @@ async function pdfLetter(){
  await uwnPdfSave(String(w).replace(/\.docx$/i,"")+".pdf",async()=>{
   await uwnPdfLibs();const pdf=new window.jspdf.jsPDF({unit:"pt",format:[612,792],orientation:"portrait",compress:true});
   for(let i=0;i<sheets.length;i++){const cv=await uwnShot(sheets[i]);if(i)pdf.addPage([612,792]);pdf.addImage(cv.toDataURL("image/jpeg",.92),"JPEG",0,0,612,792)}
-  const atd=document.querySelector("#rq .atd");   /* v3.0.259: the Authorization to Deduct page of a notice goes into the same PDF */
+  const atd=document.querySelector("#rq .atd");   /* v3.0.261: the Authorization to Deduct page of a notice goes into the same PDF */
   if(atd&&atd.innerText.trim()){const cv=await uwnShot(atd),c=document.createElement("canvas");c.width=1632;c.height=2112;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(cv,0,0,cv.width,Math.min(cv.height,2112),0,0,cv.width,Math.min(cv.height,2112));pdf.addPage([612,792]);pdf.addImage(c.toDataURL("image/jpeg",.92),"JPEG",0,0,612,792)}
   return pdf.output("blob")})}
 async function pdfForm(){
@@ -2690,7 +2690,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.259";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.261";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3987,7 +3987,7 @@ const agM=window.uwnMem("uwn_ag",()=>{const o={eff:eff.value,bd:bd.value,fr:fr.v
 age();rng();})();
 </script>
 <script>
-/* ===== PDF / Image Converter (v3.0.240) ===== */
+/* ===== PDF / Image Converter (v3.0.261) ===== */
 (function(){
 const app=document.getElementById("cvApp");if(!app)return;
 const $=s=>app.querySelector(s),CDN="https://cdn.jsdelivr.net/";
@@ -4018,7 +4018,7 @@ async function getWorker(lang){
  if(worker&&workerLang===lang)return worker;if(worker){await worker.terminate();worker=null}
  say("Loading OCR engine and language data (first use only)…");
  worker=await Tesseract.createWorker(lang,1,{langPath:CDN+"gh/naptha/tessdata@gh-pages/4.0.0_best",gzip:true,logger:m=>{if(m.status==="recognizing text")prog((cur+m.progress)/total)}});
- workerLang=lang;return worker}
+ await worker.setParameters({tessedit_pageseg_mode:"3",preserve_interword_spaces:"1"});workerLang=lang;return worker}
 
 async function listPages(){const out=[];
  for(const f of files){if(isPdf(f)){const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,enableXfa:false}).promise;
@@ -4228,6 +4228,78 @@ function findPictures(c,words,k){const g=Math.max(4,Math.round(c.width/220)),gw=
   const bw=(x1-x0+1)*g/k,bh=(y1-y0+1)*g/k,dens=n/((x1-x0+1)*(y1-y0+1)),cxp=(x0+x1+1)/2*g/k,cyp=(y0+y1+1)/2*g/k,inG=gds.some(q=>cxp>=q.x0-3&&cxp<=q.x1+3&&cyp>=q.y0-3&&cyp<=q.y1+3&&(bw*bh>=.35*(q.x1-q.x0)*(q.y1-q.y0)||bw>=.9*(q.x1-q.x0)));
   if(!inG&&bw>=W*.04&&bh>=H*.022&&Math.min(bw,bh)>=W*.02&&dens>=.3&&!(bw>=W*.9&&bh>=H*.9))out.push({x:Math.max(0,x0*g/k-2),y:Math.max(0,y0*g/k-2),w:Math.min(W,bw+4),h:Math.min(H,bh+4)})}
  return{pics:out,lines:lnz}}
+/* v3.0.260 scan clean-up: shadow removal, straightening, logo / signature finder, bold + italic from pixels */
+function cvNorm(a,w,h){const n=w*h,g=new Uint8Array(n);for(let i=0,j=0;i<n;i++,j+=4)g[i]=(a[j]*77+a[j+1]*151+a[j+2]*28)>>8;
+ const B=Math.max(16,Math.round(Math.max(w,h)/64)),gw=Math.ceil(w/B),gh=Math.ceil(h/B),m=new Float32Array(gw*gh),hs=new Uint32Array(256);
+ for(let by=0;by<gh;by++)for(let bx=0;bx<gw;bx++){hs.fill(0);let c=0;const ye=Math.min(h,by*B+B),xe=Math.min(w,bx*B+B);
+  for(let y=by*B;y<ye;y++)for(let x=bx*B;x<xe;x++){hs[g[y*w+x]]++;c++}
+  let s=0,v=255;for(let k=0;k<256;k++){s+=hs[k];if(s>=c*.75){v=k;break}}m[by*gw+bx]=v}
+ const mx=new Float32Array(gw*gh),sm=new Float32Array(gw*gh);
+ for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){let v=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy>=0&&yy<gh&&xx>=0&&xx<gw&&m[yy*gw+xx]>v)v=m[yy*gw+xx]}mx[y*gw+x]=v}
+ for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){let v=0,c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy>=0&&yy<gh&&xx>=0&&xx<gw){v+=mx[yy*gw+xx];c++}}sm[y*gw+x]=v/c}
+ for(let y=0;y<h;y++){const fy=Math.min(gh-1,Math.max(0,(y+.5)/B-.5)),y0=fy|0,y1=Math.min(gh-1,y0+1),ty=fy-y0;
+  for(let x=0;x<w;x++){const fx=Math.min(gw-1,Math.max(0,(x+.5)/B-.5)),x0=fx|0,x1=Math.min(gw-1,x0+1),tx=fx-x0,
+    bg=(sm[y0*gw+x0]*(1-tx)+sm[y0*gw+x1]*tx)*(1-ty)+(sm[y1*gw+x0]*(1-tx)+sm[y1*gw+x1]*tx)*ty,f=255/(Math.max(60,bg)*.93),i=y*w+x,j=i*4;
+   a[j]=Math.min(255,a[j]*f);a[j+1]=Math.min(255,a[j+1]*f);a[j+2]=Math.min(255,a[j+2]*f);g[i]=Math.min(255,g[i]*f)}}
+ return g}
+/* angle (degrees) to rotate the picture by so that text lines are level; 0 when unsure */
+function cvSkew(g,w,h){const s=Math.max(1,Math.round(w/640)),sw=(w/s)|0,sh=(h/s)|0,X=[],Y=[];
+ for(let y=0;y<sh;y++)for(let x=0;x<sw;x++)if(g[(y*s+(s>>1))*w+x*s+(s>>1)]<140){X.push(x-sw/2);Y.push(y-sh/2)}
+ if(X.length<200)return 0;const hist=new Float64Array(sw+sh+8);
+ const sc=a=>{const r=a*Math.PI/180,sn=Math.sin(r),cs=Math.cos(r),off=(sw+sh)/2+2;hist.fill(0);for(let i=0;i<X.length;i++)hist[Math.round(X[i]*sn+Y[i]*cs+off)]++;let t=0;for(let i=0;i<hist.length;i++)t+=hist[i]*hist[i];return t};
+ let b=0,bs=sc(0);const s0=bs;for(let a=-6;a<=6.01;a+=.5){const v=sc(a);if(v>bs){bs=v;b=a}}
+ let c=b;for(let a=b-.5;a<=b+.51;a+=.1){const v=sc(a);if(v>bs){bs=v;c=a}}
+ return(Math.abs(c)>=.3&&bs>s0*1.02)?c:0}
+/* logos, stamps and signatures: big ink shapes that are not text and not ruled lines. Returns boxes in pixels */
+function cvPics(g,w,h,dbg){const s=Math.max(1,Math.round(w/700)),sw=(w/s)|0,sh=(h/s)|0,N=sw*sh,ink=new Uint8Array(N);
+ for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){let t=0;for(let yy=0;yy<s;yy++)for(let xx=0;xx<s;xx++)t+=g[(y*s+yy)*w+x*s+xx];ink[y*sw+x]=t/(s*s)<150?1:0}
+ const HL=Math.max(24,(sw*.045)|0),VL=Math.max(24,(sh*.03)|0),rm=new Uint8Array(N);
+ for(let y=0;y<sh;y++){let x=0;while(x<sw){if(!ink[y*sw+x]){x++;continue}let e=x;while(e<sw&&ink[y*sw+e])e++;if(e-x>=HL){let t=0;for(let k=x;k<e;k++){if(y>=3&&ink[(y-3)*sw+k])t++;if(y+3<sh&&ink[(y+3)*sw+k])t++}if(t<e-x)for(let k=x;k<e;k++)rm[y*sw+k]=1}x=e}}
+ for(let x=0;x<sw;x++){let y=0;while(y<sh){if(!ink[y*sw+x]){y++;continue}let e=y;while(e<sh&&ink[e*sw+x])e++;if(e-y>=VL){let t=0;for(let k=y;k<e;k++){if(x>=3&&ink[k*sw+x-3])t++;if(x+3<sw&&ink[k*sw+x+3])t++}if(t<e-y)for(let k=y;k<e;k++)rm[k*sw+x]=1}y=e}}
+ for(let i=0;i<N;i++)if(rm[i])ink[i]=0;
+ const lab=(map)=>{const L=new Int32Array(N),cs=[];let id=0;for(let i=0;i<N;i++){if(!map[i]||L[i])continue;id++;const st=[i];L[i]=id;let x0=sw,y0=sh,x1=0,y1=0,n=0;
+   while(st.length){const p=st.pop(),px=p%sw,py=(p/sw)|0;n++;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=px+dx,ny=py+dy;if(nx<0||ny<0||nx>=sw||ny>=sh)continue;const q=ny*sw+nx;if(map[q]&&!L[q]){L[q]=id;st.push(q)}}}
+   cs.push({id,x0,y0,x1,y1,n,bw:x1-x0+1,bh:y1-y0+1})}return{L,cs}};
+ const raw=lab(ink),hs=raw.cs.filter(c=>c.n>=6).map(c=>c.bh).sort((p,q)=>p-q),gh=hs.length?hs[hs.length>>1]:8,bigMin=Math.max(5*gh,sw*.035),big=new Set();
+ raw.cs.forEach(c=>{if(c.n>=60&&Math.max(c.bw,c.bh)>=bigMin&&c.bw<sw*.6&&c.bh<sh*.6)big.add(c.id)});
+ if(!big.size)return[];
+ const r=Math.max(2,Math.round(sw/260)),dil=new Uint8Array(N);
+ for(let y=0;y<sh;y++)for(let x=0;x<sw;x++)if(ink[y*sw+x])for(let dy=-r;dy<=r;dy++){const yy=y+dy;if(yy<0||yy>=sh)continue;for(let dx=-r;dx<=r;dx++){const xx=x+dx;if(xx>=0&&xx<sw)dil[yy*sw+xx]=1}}
+ const mg=lab(dil),out=[];
+ mg.cs.forEach(c=>{let has=false,n=0;for(let y=c.y0;y<=c.y1&&!has;y++)for(let x=c.x0;x<=c.x1;x++){const i=y*sw+x;if(ink[i]){n++;if(big.has(raw.L[i])){has=true;break}}}
+  if(!has)return;let cnt=0,bi=0;for(let y=c.y0;y<=c.y1;y++)for(let x=c.x0;x<=c.x1;x++){const i=y*sw+x;if(ink[i]){cnt++;if(big.has(raw.L[i]))bi++}}
+  const bw=c.bw-2*r,bh=c.bh-2*r,asp=bw/Math.max(1,bh),dens=cnt/Math.max(1,bw*bh),br=bi/Math.max(1,cnt);
+  if(dbg)dbg.push({x:c.x0*s,y:c.y0*s,w:c.bw*s,h:c.bh*s,asp:+asp.toFixed(2),dens:+dens.toFixed(2),br:+br.toFixed(2)});
+  if((c.y0+r)*s>=10&&(c.y1-r+1)*s<=h-10&&bw>=sw*.045&&bh>=sh*.02&&asp>=.2&&asp<=3.6&&bw*bh<=sw*sh*.25&&dens>=.1&&br>=.3)out.push({x:Math.max(0,(c.x0+r)*s-4),y:Math.max(0,(c.y0+r)*s-4),w:Math.min(w,bw*s+8),h:Math.min(h,bh*s+8)})});
+ return out}
+/* bold / italic from the pixels: ws=[{x0,y0,x1,y1,t,li}] (pixels) -> sets .b .i */
+function cvStyles(g,w,h,ws){const info=[];
+ ws.forEach(q=>{const x0=Math.max(0,Math.floor(q.x0)),x1=Math.min(w,Math.ceil(q.x1)),y0=Math.max(0,Math.floor(q.y0)),y1=Math.min(h,Math.ceil(q.y1)),bw=x1-x0,bh=y1-y0,al=(q.t.match(/[A-Za-z0-9]/g)||[]).length;
+  if(bw<4||bh<6||al<2){info.push(null);return}
+  let n=0,r=0;const ink=(x,y)=>g[y*w+x]<135;
+  for(let y=y0;y<y1;y++){let p=0;for(let x=x0;x<x1;x++){const v=ink(x,y);if(v){n++;if(!p)r++}p=v}}
+  const sh=a=>{const c=new Float64Array(bw+bh+2);for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(ink(x,y))c[Math.round(x-x0+a*(y1-y))]++;let t=0;for(let i=0;i<c.length;i++)t+=c[i]*c[i];return t};
+  const s0=sh(0),s1=sh(.2),s2=sh(-.2);
+  info.push({bold:r&&n/r/bh>=.19?1:0,it:(s2>s0*1.04&&s2>s1)?1:0,al,li:q.li})});
+ const lines={};info.forEach(o=>{if(o&&o.li!=null)(lines[o.li]=lines[o.li]||[]).push(o)});
+ Object.values(lines).forEach(L=>{if(L.length<3)return;const tot=L.reduce((p,o)=>p+o.al,0),b=L.reduce((p,o)=>p+(o.bold?o.al:0),0),it=L.reduce((p,o)=>p+(o.it?o.al:0),0);
+  const bv=b>=tot*.6?1:b<=tot*.25?0:null,iv=it>=tot*.6?1:it<=tot*.25?0:null;L.forEach(o=>{if(bv!==null)o.bold=bv;if(iv!==null)o.it=iv})});
+ ws.forEach((q,i)=>{const o=info[i];q.b=!!(o&&o.bold);q.i=!!(o&&o.it)})}
+
+const cvGray=(a,n)=>{const g=new Uint8Array(n);for(let i=0,j=0;i<n;i++,j+=4)g[i]=(a[j]*77+a[j+1]*151+a[j+2]*28)>>8;return g};
+/* v3.0.260: photo -> big, evenly lit, straight page; finds logos / signatures */
+async function prepImage(p,o){const bm=await createImageBitmap(p.f),L=Math.max(bm.width,bm.height),tg=o.scale>=4?3600:o.scale>=3?3000:2400,sc=Math.max(.6,Math.min(3,tg/L)),c=document.createElement("canvas");
+ c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";x.drawImage(bm,0,0,c.width,c.height);bm.close();return c}
+function prepScan(c){const w=c.width,h=c.height,ctx=c.getContext("2d"),id=ctx.getImageData(0,0,w,h),g=cvNorm(id.data,w,h),ang=cvSkew(g,w,h);ctx.putImageData(id,0,0);let gr=g;
+ if(ang){const t=document.createElement("canvas");t.width=w;t.height=h;const x=t.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.translate(w/2,h/2);x.rotate(ang*Math.PI/180);x.drawImage(c,-w/2,-h/2);ctx.drawImage(t,0,0);t.width=t.height=0;gr=cvGray(ctx.getImageData(0,0,w,h).data,w*h)}
+ const pics=cvPics(gr,w,h).map(b=>Object.assign(b,{logo:b.w/b.h>=.6&&b.w/b.h<=1.7&&b.w>=w*.09}));return{pics,gray:gr,ang}}
+/* picture used for OCR: ruled lines and logos erased so the engine only sees text */
+function ocrCopy(c0,pre,k,enh){const c=document.createElement("canvas");c.width=c0.width;c.height=c0.height;const x=c.getContext("2d");x.drawImage(c0,0,0);if(enh)enhance(c);
+ try{const ln=findLines(c0,k),hl=Math.max(2,Math.round(1.4*k));x.fillStyle="#fff";
+  ln.h.filter(l=>l.x1-l.x0>=36).forEach(l=>x.fillRect(Math.floor(l.x0*k)-1,Math.round(l.y*k)-hl,Math.ceil((l.x1-l.x0)*k)+2,2*hl+1));
+  ln.v.filter(l=>l.y1-l.y0>=24).forEach(l=>x.fillRect(Math.round(l.x*k)-hl,Math.floor(l.y0*k)-1,2*hl+1,Math.ceil((l.y1-l.y0)*k)+2))}catch(e){console.error(e)}
+ x.fillStyle="#fff";pre.pics.filter(b=>b.logo).forEach(b=>x.fillRect(b.x,b.y,b.w,b.h));return c}
 async function pageModel(p,o){let W,H,atoms=[],images=[],how="";
  if(p.doc){const pg=await p.doc.getPage(p.i),vp=pg.getViewport({scale:1});W=vp.width;H=vp.height;p.pt=vp;let items=[];
   if(o.mode!=="always"){const tc=await pg.getTextContent();items=tc.items.filter(i=>i.str&&i.str.trim())}
@@ -4245,26 +4317,35 @@ async function pageModel(p,o){let W,H,atoms=[],images=[],how="";
     c.width=c.height=0}
    how="PDF text"+(images.length?", "+images.length+" picture(s) copied":"")+(ln&&ln.h.length+ln.v.length?", "+(ln.h.length+ln.v.length)+" table line(s)":"");return{W,H,atoms,images,how,lines:ln}}
   if(o.mode==="off")return{W,H,atoms,images,how:"skipped (OCR is off)"}}
- const c0=await render(p,p.doc?o.scale:1,false);let k;
+ const c0=p.doc?await render(p,o.scale,false):await prepImage(p,o),pre=o.mode==="off"?{pics:[],gray:null}:prepScan(c0);let k;
  if(p.doc){k=c0.width/W}else{W=o.ps==="a4"?595.28:612;k=c0.width/W;H=c0.height/k;const hf=o.ps==="a4"?841.89:792;if(o.ps!=="img"&&H<hf)H=hf}
  if(o.mode==="off"){c0.width=c0.height=0;return{W,H,atoms,images,how:"skipped (OCR is off)"}}
- let c1=c0;if(o.enh){c1=document.createElement("canvas");c1.width=c0.width;c1.height=c0.height;c1.getContext("2d").drawImage(c0,0,0);enhance(c1)}
+ const c1=ocrCopy(c0,pre,k,o.enh);
  const w=await getWorker(o.lang);say(`OCR page ${cur+1} of ${total}: ${p.label}`);const {data}=await w.recognize(c1,{},{blocks:true,text:true});
  const lines=(data.blocks||[]).flatMap(b=>(b.paragraphs||[]).flatMap(pa=>pa.lines||[])),words=[];
- lines.forEach(l=>(l.words||[]).forEach(wd=>{if((wd.text||"").trim())words.push({wd,lh:(l.bbox.y1-l.bbox.y0)/k})}));
+ lines.forEach((l,li)=>(l.words||[]).forEach(wd=>{if((wd.text||"").trim())words.push({wd,lh:(l.bbox.y1-l.bbox.y0)/k,li})}));
+ const inB=(b,wd)=>{const x=(wd.bbox.x0+wd.bbox.x1)/2,y=(wd.bbox.y0+wd.bbox.y1)/2;return x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h},nA=t=>(t.match(/[A-Za-z0-9]/g)||[]).length;
+ let kept=words.filter(({wd})=>{const cf=wd.confidence,pb=pre.pics.find(b=>inB(b,wd));const cy=(wd.bbox.y0+wd.bbox.y1)/2;if(cy<c0.height*.025||cy>c0.height*.985)return false;if(pb)return!pb.logo&&cf>=50&&nA(wd.text)>=3;return cf>=30||(cf>=15&&nA(wd.text)>=3)});
+ words.length=0;kept.forEach(q=>words.push(q));
+ const sty=words.map(({wd,li})=>({x0:wd.bbox.x0,y0:wd.bbox.y0,x1:wd.bbox.x1,y1:wd.bbox.y1,t:wd.text,li}));if(pre.gray)cvStyles(pre.gray,c0.width,c0.height,sty);
  const mh=MED(lines.map(l=>(l.bbox.y1-l.bbox.y0)/k/.95).filter(x=>x>3));
- words.forEach(({wd,lh})=>{let s=lh/.95;if(mh&&Math.abs(s-mh)<mh*.22)s=mh;s=Math.max(5,Math.min(48,s));const b=wd.bbox;
-  atoms.push({x0:b.x0/k,x1:b.x1/k,yc:(b.y0+b.y1)/2/k,size:s,t:wd.text,b:!!wd.is_bold,i:!!wd.is_italic,f:""})});
- let lnS=null;if(o.needImg){const fp=findPictures(c0,words.map(x=>x.wd),k),boxes=fp.pics;lnS=fp.lines;if(boxes.length){images=await cropBoxes(c0,boxes,k);
-   atoms=atoms.filter(a=>!boxes.some(b=>(a.x0+a.x1)/2>b.x&&(a.x0+a.x1)/2<b.x+b.w&&a.yc>b.y&&a.yc<b.y+b.h))}}
- if(c1!==c0)c1.width=c1.height=0;c0.width=c0.height=0;
+ const lt={};words.forEach(q=>{lt[q.li]=(lt[q.li]||"")+q.wd.text});
+ words.forEach(({wd,lh,li},wi)=>{let s=lh/(/[a-z(),;gjpqy_|]/.test(lt[li])?.95:.74);if(mh)s=Math.max(mh*.75,Math.min(mh*1.6,s));if(mh&&Math.abs(s-mh)<mh*.22)s=mh;s=Math.max(5,Math.min(48,s));const b=wd.bbox;
+  atoms.push({x0:b.x0/k,x1:b.x1/k,yc:(b.y0+b.y1)/2/k,size:s,t:wd.text,b:sty[wi].b||!!wd.is_bold,i:sty[wi].i||!!wd.is_italic,f:""})});
+ let lnS=null;if(o.needImg){const fp=findPictures(c0,words.map(x=>x.wd),k);lnS=fp.lines;
+  const mine=pre.pics.map(b=>({x:b.x/k,y:b.y/k,w:b.w/k,h:b.h/k,logo:b.logo})),ov=(a,b)=>{const iw=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),ih=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);return iw>0&&ih>0&&iw*ih>.3*Math.min(a.w*a.h,b.w*b.h)},
+   boxes=[...mine,...fp.pics.filter(b=>!mine.some(m=>ov(m,b)))];
+  if(boxes.length){images=await cropBoxes(c0,boxes,k);const drop=boxes.filter(b=>!mine.includes(b)||b.logo);
+   atoms=atoms.filter(a=>!drop.some(b=>(a.x0+a.x1)/2>b.x&&(a.x0+a.x1)/2<b.x+b.w&&a.yc>b.y&&a.yc<b.y+b.h))}}
+ c1.width=c1.height=0;c0.width=c0.height=0;
  how=`OCR ${Math.round(data.confidence)}%`+(images.length?", "+images.length+" picture(s) copied":"")+(lnS&&lnS.h.length+lnS.v.length?", "+(lnS.h.length+lnS.v.length)+" table line(s)":"");return{W,H,atoms,images,how,lines:lnS}}
 async function runModel(kind){
  if(busy||!files.length)return;busy=true;draw();$("#cvLog").textContent="";prog(0);
  const o={mode:$("#cvOcr").value,lang:$("#cvLang").value,scale:+$("#cvQ").value,enh:$("#cvEnh").checked,ps:$("#cvPs").value,needImg:kind==="word"},borders=$("#cvBrd").checked,toXl=kind==="excel",
   name=(files[0].name.replace(/\.[^.]+$/,"")||"converted")+(files.length>1?"-merged":"");
  try{say("Loading…");await needLibs();say("Reading files…");const pages=await listPages();total=pages.length;const models=[];
-  for(cur=0;cur<total;cur++){const p=pages[cur];prog(cur/total);say(`Page ${cur+1} of ${total}: ${p.label}`);const m=await pageModel(p,o);if(!toXl&&m.lines){const gs=findGrids(m.lines),used=new Set();m.grids=gs.map(g=>{const at=m.atoms.filter(a=>{const cx=(a.x0+a.x1)/2;return cx>=g.x0-2&&cx<=g.x1+2&&a.yc>=g.y0-2&&a.yc<=g.y1+2});return buildGrid(g,at)}).filter(Boolean);m.grids.forEach(g=>g.placed.forEach(a=>used.add(a)));m.atoms=m.atoms.filter(a=>!used.has(a))}
+  for(cur=0;cur<total;cur++){const p=pages[cur];prog(cur/total);say(`Page ${cur+1} of ${total}: ${p.label}`);const m=await pageModel(p,o);if(!toXl&&m.lines){const scan=/^OCR/.test(m.how),LL=m.lines,inPic=g=>(m.images||[]).some(b=>{const cx=(g.x0+g.x1)/2,cy=(g.y0+g.y1)/2;return cx>=b.x&&cx<=b.x+b.w&&cy>=b.y&&cy<=b.y+b.h}),
+    gs=findGrids(LL).filter(g=>!((g.x1-g.x0)>m.W*.85&&(g.y1-g.y0)>m.H*.8)&&!(scan&&(inPic(g)||(g.x1-g.x0)*(g.y1-g.y0)<1800))),used=new Set();m.grids=gs.map(g=>{const at=m.atoms.filter(a=>{const cx=(a.x0+a.x1)/2;return cx>=g.x0-2&&cx<=g.x1+2&&a.yc>=g.y0-2&&a.yc<=g.y1+2});return buildGrid(g,at)}).filter(Boolean);m.grids.forEach(g=>g.placed.forEach(a=>used.add(a)));m.atoms=m.atoms.filter(a=>!used.has(a))}
    m.rows=buildRows(m.atoms,toXl?.7:.9);models.push(m);log(`${p.label}: ${m.how}, ${m.rows.length} line(s)`)}
   prog(1);
   if(toXl){if(!window.ExcelJS)throw new Error("The Excel library did not load");const wb=new ExcelJS.Workbook();wb.creator="Underwriting Processing Tool";const num=$("#cvNum").checked,one=$("#cvXs").value==="one";
@@ -4272,7 +4353,7 @@ async function runModel(kind){
    else{const same=models.filter(m=>tableRows(m.rows).length>=5),sb=same.length>1&&same.every(m=>Math.abs(m.W-same[0].W)<2)?bandsOf([].concat(...same.map(m=>tableRows(m.rows))),same[0].W):null;models.forEach((m,i)=>fillSheet(wb.addWorksheet((files.length>1?"P"+(i+1):"Page "+(i+1)).slice(0,31)),m.rows,m.W,{num,borders,bands:sb&&tableRows(m.rows).length>=5?sb:null}))}
    save(new Blob([await wb.xlsx.writeBuffer()],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),name+".xlsx")}
   else{const D=window.docx;if(!D)throw new Error("The Word library did not load");
-   const secs=models.map(m=>pageSection(D,m,{borders,font:"Calibri"}));save(await D.Packer.toBlob(new D.Document({creator:"Underwriting Processing Tool",sections:secs})),name+".docx")}
+   const secs=models.map(m=>pageSection(D,m,{borders,font:$("#cvFont").value||"Times New Roman"}));save(await D.Packer.toBlob(new D.Document({creator:"Underwriting Processing Tool",sections:secs})),name+".docx")}
   say("Done. Your file has been downloaded.","ok")}
  catch(e){console.error(e);say("Something went wrong: "+(e&&e.message||e),"er")}
  busy=false;draw()}
