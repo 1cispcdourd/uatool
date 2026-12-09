@@ -666,6 +666,7 @@ body.lk #pcApp{display:none!important}
 <div class="sr-card"><div class="sr-row">
 <label>Saved sheet<select id="srSrc"></select></label>
 <button type="button" class="sr-b" id="srRef">Refresh</button>
+<button type="button" class="sr-b" id="srXl" title="One Excel sheet with every UA tab of the saved sheet, in the same layout as the Google Sheet">Generate consolidated Excel</button>
 <label class="sr-mut" style="flex-direction:row;align-items:center;gap:6px;font-weight:400;white-space:nowrap"><input type="checkbox" id="srAuto" checked> Auto-refresh every 5 min</label>
 <button type="button" class="sr-b" id="srDel" hidden>Remove sheet</button></div>
 <p class="sr-mut" style="margin:8px 0 0">The Google Sheet links are saved by the Administrator.</p><div class="sr-row" style="margin-top:10px" hidden><label>Name (e.g. FICCO 2027)<input type="text" id="srNm" maxlength="40"></label><label>Google Sheet link<input type="text" id="srLk" class="sr-lk" placeholder="https://docs.google.com/spreadsheets/d/..."></label><button type="button" class="sr-b" id="srAdd">Save sheet</button></div>
@@ -1442,7 +1443,7 @@ async function pdfLetter(){
  await uwnPdfSave(String(w).replace(/\.docx$/i,"")+".pdf",async()=>{
   await uwnPdfLibs();const pdf=new window.jspdf.jsPDF({unit:"pt",format:[612,792],orientation:"portrait",compress:true});
   for(let i=0;i<sheets.length;i++){const cv=await uwnShot(sheets[i]);if(i)pdf.addPage([612,792]);pdf.addImage(cv.toDataURL("image/jpeg",.92),"JPEG",0,0,612,792)}
-  const atd=document.querySelector("#rq .atd");   /* v3.0.261: the Authorization to Deduct page of a notice goes into the same PDF */
+  const atd=document.querySelector("#rq .atd");   /* v3.0.262: the Authorization to Deduct page of a notice goes into the same PDF */
   if(atd&&atd.innerText.trim()){const cv=await uwnShot(atd),c=document.createElement("canvas");c.width=1632;c.height=2112;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(cv,0,0,cv.width,Math.min(cv.height,2112),0,0,cv.width,Math.min(cv.height,2112));pdf.addPage([612,792]);pdf.addImage(c.toDataURL("image/jpeg",.92),"JPEG",0,0,612,792)}
   return pdf.output("blob")})}
 async function pdfForm(){
@@ -2690,7 +2691,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.261";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.262";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3987,7 +3988,7 @@ const agM=window.uwnMem("uwn_ag",()=>{const o={eff:eff.value,bd:bd.value,fr:fr.v
 age();rng();})();
 </script>
 <script>
-/* ===== PDF / Image Converter (v3.0.261) ===== */
+/* ===== PDF / Image Converter (v3.0.262) ===== */
 (function(){
 const app=document.getElementById("cvApp");if(!app)return;
 const $=s=>app.querySelector(s),CDN="https://cdn.jsdelivr.net/";
@@ -4159,7 +4160,7 @@ function pageSection(D,page,opt){const {W,H}=page;layoutPage.W=W;const grids=pag
   else{const rs=b.rows,bands=bandsOf(rs,W);if(!bands.length)return;const r0=rs[0],gap=gapB(r0.yb,r0.size,lineH(r0.size));
    if(gap>.5)kids.push(new D.Paragraph({spacing:{before:0,after:0,line:Math.max(20,TW(gap)),lineRule:D.LineRuleType.EXACT},children:[]}));
    const bo=bands.map((bn,i)=>[i?(bands[i-1][1]+bn[0])/2:bn[0]-3,i<bands.length-1?(bands[i+1][0]+bn[1])/2:bn[1]+3]),widths=bo.map(x=>Math.max(200,TW(x[1]-x[0]))),indent=Math.max(0,TW(bo[0][0]-lay.L));
-   const colCells=bands.map(()=>[]),bs=opt.borders?{style:D.BorderStyle.SINGLE,size:4,color:"000000"}:{style:D.BorderStyle.NONE,size:0,color:"FFFFFF"},B={top:bs,bottom:bs,left:bs,right:bs};
+   const colCells=bands.map(()=>[]),bs=opt.borders&&!/^OCR/.test(page.how||"")?{style:D.BorderStyle.SINGLE,size:4,color:"000000"}:{style:D.BorderStyle.NONE,size:0,color:"FFFFFF"},B={top:bs,bottom:bs,left:bs,right:bs};
    const trs=rs.map(r=>{const place=r.segs.map(s=>{const a=colOf(bands,s);let z=a;bands.forEach((bn,i)=>{const o=Math.min(bn[1],s.x1)-Math.max(bn[0],s.x0);if(i>z&&o>(bn[1]-bn[0])*.5)z=i});return{s,a,z}}),cells=[];
     place.forEach(p=>{if(p.a===p.z)colCells[p.a].push(p.s)});
     for(let i=0;i<bands.length;){const p=place.find(q=>q.a===i);if(p){const sp=Math.max(1,p.z-p.a+1);cells.push({p,span:sp,col:i});i+=sp}else{cells.push({p:null,span:1,col:i});i++}}
@@ -4235,11 +4236,11 @@ function cvNorm(a,w,h){const n=w*h,g=new Uint8Array(n);for(let i=0,j=0;i<n;i++,j
   for(let y=by*B;y<ye;y++)for(let x=bx*B;x<xe;x++){hs[g[y*w+x]]++;c++}
   let s=0,v=255;for(let k=0;k<256;k++){s+=hs[k];if(s>=c*.75){v=k;break}}m[by*gw+bx]=v}
  const mx=new Float32Array(gw*gh),sm=new Float32Array(gw*gh);
- for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){let v=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy>=0&&yy<gh&&xx>=0&&xx<gw&&m[yy*gw+xx]>v)v=m[yy*gw+xx]}mx[y*gw+x]=v}
+ for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){let v=m[y*gw+x];mx[y*gw+x]=v}
  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){let v=0,c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const yy=y+dy,xx=x+dx;if(yy>=0&&yy<gh&&xx>=0&&xx<gw){v+=mx[yy*gw+xx];c++}}sm[y*gw+x]=v/c}
  for(let y=0;y<h;y++){const fy=Math.min(gh-1,Math.max(0,(y+.5)/B-.5)),y0=fy|0,y1=Math.min(gh-1,y0+1),ty=fy-y0;
   for(let x=0;x<w;x++){const fx=Math.min(gw-1,Math.max(0,(x+.5)/B-.5)),x0=fx|0,x1=Math.min(gw-1,x0+1),tx=fx-x0,
-    bg=(sm[y0*gw+x0]*(1-tx)+sm[y0*gw+x1]*tx)*(1-ty)+(sm[y1*gw+x0]*(1-tx)+sm[y1*gw+x1]*tx)*ty,f=255/(Math.max(60,bg)*.93),i=y*w+x,j=i*4;
+    bg=(sm[y0*gw+x0]*(1-tx)+sm[y0*gw+x1]*tx)*(1-ty)+(sm[y1*gw+x0]*(1-tx)+sm[y1*gw+x1]*tx)*ty,f=255/(Math.max(60,bg)*.86),i=y*w+x,j=i*4;
    a[j]=Math.min(255,a[j]*f);a[j+1]=Math.min(255,a[j+1]*f);a[j+2]=Math.min(255,a[j+2]*f);g[i]=Math.min(255,g[i]*f)}}
  return g}
 /* angle (degrees) to rotate the picture by so that text lines are level; 0 when unsure */
@@ -4271,34 +4272,47 @@ function cvPics(g,w,h,dbg){const s=Math.max(1,Math.round(w/700)),sw=(w/s)|0,sh=(
   if(!has)return;let cnt=0,bi=0;for(let y=c.y0;y<=c.y1;y++)for(let x=c.x0;x<=c.x1;x++){const i=y*sw+x;if(ink[i]){cnt++;if(big.has(raw.L[i]))bi++}}
   const bw=c.bw-2*r,bh=c.bh-2*r,asp=bw/Math.max(1,bh),dens=cnt/Math.max(1,bw*bh),br=bi/Math.max(1,cnt);
   if(dbg)dbg.push({x:c.x0*s,y:c.y0*s,w:c.bw*s,h:c.bh*s,asp:+asp.toFixed(2),dens:+dens.toFixed(2),br:+br.toFixed(2)});
-  if((c.y0+r)*s>=10&&(c.y1-r+1)*s<=h-10&&bw>=sw*.045&&bh>=sh*.02&&asp>=.2&&asp<=3.6&&bw*bh<=sw*sh*.25&&dens>=.1&&br>=.3)out.push({x:Math.max(0,(c.x0+r)*s-4),y:Math.max(0,(c.y0+r)*s-4),w:Math.min(w,bw*s+8),h:Math.min(h,bh*s+8)})});
+  if((c.y0+r)*s>=10&&(c.y1-r+1)*s<=h-10&&bw>=sw*.045&&bh>=sh*.02&&asp>=.2&&asp<=3.6&&bw*bh<=sw*sh*.25&&dens>=.1&&br>=.18)out.push({x:Math.max(0,(c.x0+r)*s-4),y:Math.max(0,(c.y0+r)*s-4),w:Math.min(w,bw*s+8),h:Math.min(h,bh*s+8)})});
  return out}
 /* bold / italic from the pixels: ws=[{x0,y0,x1,y1,t,li}] (pixels) -> sets .b .i */
-function cvStyles(g,w,h,ws){const info=[];
+function cvStyles(g,w,h,ws){const info=[],LHm={},LH={};
+ ws.forEach(q=>{(LHm[q.li]=LHm[q.li]||[]).push(q.y1-q.y0)});
+ Object.keys(LHm).forEach(k=>{const a=LHm[k].sort((p,q)=>p-q),md=a[a.length>>1];LH[k]=Math.max(...a.filter(v=>v<=md*1.35))});
  ws.forEach(q=>{const x0=Math.max(0,Math.floor(q.x0)),x1=Math.min(w,Math.ceil(q.x1)),y0=Math.max(0,Math.floor(q.y0)),y1=Math.min(h,Math.ceil(q.y1)),bw=x1-x0,bh=y1-y0,al=(q.t.match(/[A-Za-z0-9]/g)||[]).length;
   if(bw<4||bh<6||al<2){info.push(null);return}
   let n=0,r=0;const ink=(x,y)=>g[y*w+x]<135;
   for(let y=y0;y<y1;y++){let p=0;for(let x=x0;x<x1;x++){const v=ink(x,y);if(v){n++;if(!p)r++}p=v}}
   const sh=a=>{const c=new Float64Array(bw+bh+2);for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(ink(x,y))c[Math.round(x-x0+a*(y1-y))]++;let t=0;for(let i=0;i<c.length;i++)t+=c[i]*c[i];return t};
-  const s0=sh(0),s1=sh(.2),s2=sh(-.2);
-  info.push({bold:r&&n/r/bh>=.19?1:0,it:(s2>s0*1.04&&s2>s1)?1:0,al,li:q.li})});
- const lines={};info.forEach(o=>{if(o&&o.li!=null)(lines[o.li]=lines[o.li]||[]).push(o)});
- Object.values(lines).forEach(L=>{if(L.length<3)return;const tot=L.reduce((p,o)=>p+o.al,0),b=L.reduce((p,o)=>p+(o.bold?o.al:0),0),it=L.reduce((p,o)=>p+(o.it?o.al:0),0);
-  const bv=b>=tot*.6?1:b<=tot*.25?0:null,iv=it>=tot*.6?1:it<=tot*.25?0:null;L.forEach(o=>{if(bv!==null)o.bold=bv;if(iv!==null)o.it=iv})});
+  info.push({bold:r&&n/r/Math.max(bh,LH[q.li]||0)>=.19?1:0,s0:sh(0),s1:sh(.2),s2:sh(-.2),al,li:q.li,it:0})});
+ const lines={};info.forEach(o=>{if(o)(lines[o.li]=lines[o.li]||[]).push(o)});
+ Object.values(lines).forEach(L=>{const base=L.filter(o=>o.al>=4);if(!base.length)return;
+  const tot=base.reduce((p,o)=>p+o.al,0),b=base.reduce((p,o)=>p+(o.bold?o.al:0),0);let bv=null;
+  if(base.length<=2)bv=base.reduce((p,o)=>o.al>p.al?o:p,base[0]).bold;else bv=b>=tot*.8?1:b===0?0:null;
+  const S0=base.reduce((p,o)=>p+o.s0,0),S1=base.reduce((p,o)=>p+o.s1,0),S2=base.reduce((p,o)=>p+o.s2,0),iv=(S2>S0*1.04&&S2>S1)?1:0;
+  L.forEach((o,i)=>{o.it=iv;if(bv!==null)o.bold=bv;else if(o.al<4){const nb=[L[i-1],L[i+1]].filter(x=>x&&x.al>=4);o.bold=nb.length&&nb.every(x=>x.bold)?1:0}})});
  ws.forEach((q,i)=>{const o=info[i];q.b=!!(o&&o.bold);q.i=!!(o&&o.it)})}
-
 const cvGray=(a,n)=>{const g=new Uint8Array(n);for(let i=0,j=0;i<n;i++,j+=4)g[i]=(a[j]*77+a[j+1]*151+a[j+2]*28)>>8;return g};
 /* v3.0.260: photo -> big, evenly lit, straight page; finds logos / signatures */
 async function prepImage(p,o){const bm=await createImageBitmap(p.f),L=Math.max(bm.width,bm.height),tg=o.scale>=4?3600:o.scale>=3?3000:2400,sc=Math.max(.6,Math.min(3,tg/L)),c=document.createElement("canvas");
  c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";x.drawImage(bm,0,0,c.width,c.height);bm.close();return c}
-function prepScan(c){const w=c.width,h=c.height,ctx=c.getContext("2d"),id=ctx.getImageData(0,0,w,h),g=cvNorm(id.data,w,h),ang=cvSkew(g,w,h);ctx.putImageData(id,0,0);let gr=g;
+function cvCrop(g,w,h){const rs=new Uint32Array(h),cs=new Uint32Array(w);for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(g[y*w+x]<140){rs[y]++;cs[x]++}
+ const span=(a,n,mc)=>{const gap=Math.round(n*.015);let best=null,cur=null;for(let i=0;i<n;i++){if(a[i]<mc)continue;if(cur&&i-cur[1]<=gap)cur[1]=i;else cur=[i,i];if(!best||cur[1]-cur[0]>best[1]-best[0])best=cur.slice()}return best};
+ let yy=span(rs,h,Math.max(3,w*.004)),xx=span(cs,w,Math.max(3,h*.004));if(!yy||!xx)return null;
+ const win=(a,n,i,k)=>{let t=0;for(let j=i;j<Math.min(n,i+k);j++)t+=a[j];return t};let ft=-1,fb=-1,fl=-1,fr=-1;
+ let bt=0,bb=0,cl=[],lastI=-99;for(let i=0;i<h*.12;i++){if(win(rs,h,i,7)>=w*.6){if(i-lastI>12)cl.push(i);lastI=i}}if(cl.length>1||(cl.length===1&&cl[0]<h*.05))ft=cl[cl.length-1];for(let i=h-8;i>h*.7;i--){const v=win(rs,h,i,7);if(v>=w*.6&&v>bb){bb=v;fb=i+7}}
+ for(let i=0;i<w*.3;i++)if(win(cs,w,i,7)>=h*.55){fl=i;break}for(let i=w-8;i>w*.7;i--)if(win(cs,w,i,7)>=h*.55){fr=i+7;break}
+ if(ft>=0)yy=[ft,yy[1]];if(fb>=0)yy=[yy[0],Math.max(fb,Math.min(yy[1],fb+Math.round(h*.08)))];if(fl>=0)xx=[fl,xx[1]];if(fr>=0)xx=[xx[0],fr];const px=Math.round(w*.015),py=Math.round(h*.015),x0=Math.max(0,xx[0]-px),x1=Math.min(w,xx[1]+px),y0=Math.max(0,yy[0]-py),y1=Math.min(h,yy[1]+py);
+ return(x1-x0)*(y1-y0)>=w*h*.5&&(x1-x0)*(y1-y0)<=w*h*.97?{x:x0,y:y0,w:x1-x0,h:y1-y0}:null}
+function prepScan(c,crop){const w=c.width,h=c.height,ctx=c.getContext("2d"),id=ctx.getImageData(0,0,w,h),g=cvNorm(id.data,w,h),ang=cvSkew(g,w,h);ctx.putImageData(id,0,0);let gr=g;
  if(ang){const t=document.createElement("canvas");t.width=w;t.height=h;const x=t.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.translate(w/2,h/2);x.rotate(ang*Math.PI/180);x.drawImage(c,-w/2,-h/2);ctx.drawImage(t,0,0);t.width=t.height=0;gr=cvGray(ctx.getImageData(0,0,w,h).data,w*h)}
- const pics=cvPics(gr,w,h).map(b=>Object.assign(b,{logo:b.w/b.h>=.6&&b.w/b.h<=1.7&&b.w>=w*.09}));return{pics,gray:gr,ang}}
+let out=null;if(crop){const bb=cvCrop(gr,w,h);if(bb){out=document.createElement("canvas");out.width=bb.w;out.height=bb.h;out.getContext("2d").drawImage(c,bb.x,bb.y,bb.w,bb.h,0,0,bb.w,bb.h);const id3=out.getContext("2d").getImageData(0,0,bb.w,bb.h);gr=cvGray(id3.data,bb.w*bb.h);c=out}}
+ const w2=c.width,h2=c.height,pics=cvPics(gr,w2,h2).map(b=>Object.assign(b,{logo:b.w/b.h>=.6&&b.w/b.h<=1.7&&b.w>=w2*.09}));return{pics,gray:gr,ang,c:out}}
 /* picture used for OCR: ruled lines and logos erased so the engine only sees text */
 function ocrCopy(c0,pre,k,enh){const c=document.createElement("canvas");c.width=c0.width;c.height=c0.height;const x=c.getContext("2d");x.drawImage(c0,0,0);if(enh)enhance(c);
  try{const ln=findLines(c0,k),hl=Math.max(2,Math.round(1.4*k));x.fillStyle="#fff";
-  ln.h.filter(l=>l.x1-l.x0>=36).forEach(l=>x.fillRect(Math.floor(l.x0*k)-1,Math.round(l.y*k)-hl,Math.ceil((l.x1-l.x0)*k)+2,2*hl+1));
-  ln.v.filter(l=>l.y1-l.y0>=24).forEach(l=>x.fillRect(Math.round(l.x*k)-hl,Math.floor(l.y0*k)-1,2*hl+1,Math.ceil((l.y1-l.y0)*k)+2))}catch(e){console.error(e)}
+  const G=pre.gray,W0=c.width,solid=(x0,y0,x1,y1)=>{let t=0,d=0;const st=Math.max(1,Math.floor(Math.max(x1-x0,y1-y0)/60));for(let y=y0;y<=y1;y+=Math.max(1,y1-y0>3?st:1))for(let x=x0;x<=x1;x+=Math.max(1,x1-x0>3?st:1)){t++;let m=255;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const yy=y+dy,xx=x+dx;if(yy>=0&&yy<c.height&&xx>=0&&xx<W0&&G[yy*W0+xx]<m)m=G[yy*W0+xx]}if(m<150)d++}return !G||d>=t*.8};
+  ln.h.filter(l=>l.x1-l.x0>=36&&solid(Math.floor(l.x0*k),Math.round(l.y*k),Math.ceil(l.x1*k),Math.round(l.y*k))).forEach(l=>x.fillRect(Math.floor(l.x0*k)-1,Math.round(l.y*k)-hl,Math.ceil((l.x1-l.x0)*k)+2,2*hl+1));
+  ln.v.filter(l=>l.y1-l.y0>=24&&solid(Math.round(l.x*k),Math.floor(l.y0*k),Math.round(l.x*k),Math.ceil(l.y1*k))).forEach(l=>x.fillRect(Math.round(l.x*k)-hl,Math.floor(l.y0*k)-1,2*hl+1,Math.ceil((l.y1-l.y0)*k)+2))}catch(e){console.error(e)}
  x.fillStyle="#fff";pre.pics.filter(b=>b.logo).forEach(b=>x.fillRect(b.x,b.y,b.w,b.h));return c}
 async function pageModel(p,o){let W,H,atoms=[],images=[],how="";
  if(p.doc){const pg=await p.doc.getPage(p.i),vp=pg.getViewport({scale:1});W=vp.width;H=vp.height;p.pt=vp;let items=[];
@@ -4317,20 +4331,25 @@ async function pageModel(p,o){let W,H,atoms=[],images=[],how="";
     c.width=c.height=0}
    how="PDF text"+(images.length?", "+images.length+" picture(s) copied":"")+(ln&&ln.h.length+ln.v.length?", "+(ln.h.length+ln.v.length)+" table line(s)":"");return{W,H,atoms,images,how,lines:ln}}
   if(o.mode==="off")return{W,H,atoms,images,how:"skipped (OCR is off)"}}
- const c0=p.doc?await render(p,o.scale,false):await prepImage(p,o),pre=o.mode==="off"?{pics:[],gray:null}:prepScan(c0);let k;
+ let c0=p.doc?await render(p,o.scale,false):await prepImage(p,o);const pre=o.mode==="off"?{pics:[],gray:null}:prepScan(c0,!p.doc);if(pre.c)c0=pre.c;let k;
  if(p.doc){k=c0.width/W}else{W=o.ps==="a4"?595.28:612;k=c0.width/W;H=c0.height/k;const hf=o.ps==="a4"?841.89:792;if(o.ps!=="img"&&H<hf)H=hf}
  if(o.mode==="off"){c0.width=c0.height=0;return{W,H,atoms,images,how:"skipped (OCR is off)"}}
  const c1=ocrCopy(c0,pre,k,o.enh);
  const w=await getWorker(o.lang);say(`OCR page ${cur+1} of ${total}: ${p.label}`);const {data}=await w.recognize(c1,{},{blocks:true,text:true});
  const lines=(data.blocks||[]).flatMap(b=>(b.paragraphs||[]).flatMap(pa=>pa.lines||[])),words=[];
- lines.forEach((l,li)=>(l.words||[]).forEach(wd=>{if((wd.text||"").trim())words.push({wd,lh:(l.bbox.y1-l.bbox.y0)/k,li})}));
+ const LH=l=>{const hs=(l.words||[]).filter(q=>(q.text||"").replace(/[^A-Za-z0-9]/g,"").length>=2).map(q=>q.bbox.y1-q.bbox.y0).sort((a,b)=>a-b);if(!hs.length)return(l.bbox.y1-l.bbox.y0)/k;const md=hs[hs.length>>1];return Math.max(...hs.filter(h=>h<=md*1.35))/k};
+ lines.forEach((l,li)=>(l.words||[]).forEach(wd=>{if((wd.text||"").trim())words.push({wd,lh:LH(l),li})}));
  const inB=(b,wd)=>{const x=(wd.bbox.x0+wd.bbox.x1)/2,y=(wd.bbox.y0+wd.bbox.y1)/2;return x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h},nA=t=>(t.match(/[A-Za-z0-9]/g)||[]).length;
- let kept=words.filter(({wd})=>{const cf=wd.confidence,pb=pre.pics.find(b=>inB(b,wd));const cy=(wd.bbox.y0+wd.bbox.y1)/2;if(cy<c0.height*.025||cy>c0.height*.985)return false;if(pb)return!pb.logo&&cf>=50&&nA(wd.text)>=3;return cf>=30||(cf>=15&&nA(wd.text)>=3)});
+ let kept=words.filter(({wd})=>{const cf=wd.confidence,pb=pre.pics.find(b=>inB(b,wd));const cy=(wd.bbox.y0+wd.bbox.y1)/2;if(cy<c0.height*.025||cy>c0.height*.985)return false;if(nA(wd.text)===1&&cf<90&&!/\d/.test(wd.text)&&(lines.find(l=>(l.words||[]).includes(wd))||{words:[0,0]}).words.length<2)return false;if(pb)return!pb.logo&&cf>=50&&nA(wd.text)>=3;return cf>=30||(cf>=5&&nA(wd.text)>=3)});
+ pre.pics.forEach(b=>{if(b.logo)return;const G=pre.gray,W0=c0.width,lh0=Math.max(12,Math.round((kept.map(q=>q.wd.bbox.y1-q.wd.bbox.y0).sort((x,y)=>x-y)[kept.length>>1]||30)*1.15));let ex=0,blank=0;
+  for(let y=b.y+b.h;y<Math.min(c0.height-1,b.y+b.h+Math.round(lh0*1.8));y++){let c=0;for(let x=Math.max(0,b.x-8);x<Math.min(W0,b.x+b.w+8);x++)if(G[y*W0+x]<140)c++;if(c>1){ex=y-(b.y+b.h)+1;blank=0}else if(++blank>lh0*.45)break}
+  b.h+=ex+2;
+  for(let i=kept.length-1;i>=0;i--){const q=kept[i].wd.bbox,iw=Math.min(q.x1,b.x+b.w)-Math.max(q.x0,b.x),ih=Math.min(q.y1,b.y+b.h)-Math.max(q.y0,b.y);if(iw>0&&ih>0&&iw*ih>.3*(q.x1-q.x0)*(q.y1-q.y0)&&(q.y0+q.y1)/2>b.y+b.h*.45)kept.splice(i,1)}});
  words.length=0;kept.forEach(q=>words.push(q));
  const sty=words.map(({wd,li})=>({x0:wd.bbox.x0,y0:wd.bbox.y0,x1:wd.bbox.x1,y1:wd.bbox.y1,t:wd.text,li}));if(pre.gray)cvStyles(pre.gray,c0.width,c0.height,sty);
  const mh=MED(lines.map(l=>(l.bbox.y1-l.bbox.y0)/k/.95).filter(x=>x>3));
  const lt={};words.forEach(q=>{lt[q.li]=(lt[q.li]||"")+q.wd.text});
- words.forEach(({wd,lh,li},wi)=>{let s=lh/(/[a-z(),;gjpqy_|]/.test(lt[li])?.95:.74);if(mh)s=Math.max(mh*.75,Math.min(mh*1.6,s));if(mh&&Math.abs(s-mh)<mh*.22)s=mh;s=Math.max(5,Math.min(48,s));const b=wd.bbox;
+ words.forEach(({wd,lh,li},wi)=>{let s=lh/(/[a-z(),;gjpqy_|]/.test(lt[li])?.95:.74);if(mh)s=Math.max(mh*.8,Math.min(mh*1.3,s));if(mh&&Math.abs(s-mh)<mh*.3)s=mh;s=Math.max(5,Math.min(48,s));const b=wd.bbox;
   atoms.push({x0:b.x0/k,x1:b.x1/k,yc:(b.y0+b.y1)/2/k,size:s,t:wd.text,b:sty[wi].b||!!wd.is_bold,i:sty[wi].i||!!wd.is_italic,f:""})});
  let lnS=null;if(o.needImg){const fp=findPictures(c0,words.map(x=>x.wd),k);lnS=fp.lines;
   const mine=pre.pics.map(b=>({x:b.x/k,y:b.y/k,w:b.w/k,h:b.h/k,logo:b.logo})),ov=(a,b)=>{const iw=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),ih=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);return iw>0&&ih>0&&iw*ih>.3*Math.min(a.w*a.h,b.w*b.h)},
@@ -4368,7 +4387,7 @@ async function run(kind){
   for(cur=0;cur<total;cur++){
    const p=pages[cur];prog(cur/total);say(`Page ${cur+1} of ${total}: ${p.label}`);
    let paras=null,canvas=null,words=[];
-   if(exact){const c=await render(p,p.doc?scale:1,false),b=await new Promise(r=>c.toBlob(r,"image/jpeg",.9));res.push({img:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height});c.width=c.height=0;log(p.label+": page copied as image");continue}
+   if(exact){let c=p.doc?await render(p,scale,false):await prepImage(p,{scale});if(!p.doc){const pr=prepScan(c,true);if(pr.c)c=pr.c}const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.9));res.push({img:new Uint8Array(await b.arrayBuffer()),w:c.width,h:c.height});c.width=c.height=0;log(p.label+": page copied as image");continue}
    if(toWord&&p.doc&&mode!=="always"){const t=await pdfParas(p);if(t.chars>=20||mode==="off"){paras=t.text;log(p.label+": used existing text")}}
    if(!toWord||paras===null){
     if(mode==="off"&&toWord){paras=[];log(p.label+": skipped (OCR is off)")}
@@ -4481,6 +4500,22 @@ async function open(id,force){if(!id)return;say("Loading from Google Sheets…")
 const cmpOpts=()=>opts($("#srCmp"),[["","No comparison"]].concat(SRC.filter(s=>s.id!==$("#srSrc").value).map(s=>[s.id,s.label])),1);
 async function start(){if(started||!logged())return;started=true;const had=restore();if(had)say("Showing the last saved data, updating\u2026");const keepId=had?$("#srSrc").value:"";if(!await loadSrc()){started=false;return}if(SRC.length){$("#srSrc").value=SRC.some(s=>s.id===keepId)?keepId:SRC[SRC.length-1].id;await open($("#srSrc").value,had)}
  clearInterval(timer);timer=setInterval(()=>{if($("#srAuto").checked&&!app.classList.contains("tool-off")&&document.visibilityState==="visible"&&logged())open($("#srSrc").value,true)},300000)}
+/* v3.0.262: every UA tab of the saved sheet stacked into ONE Excel sheet, same columns as the Google Sheet */
+async function xlAll(){const id=$("#srSrc").value;if(!id)return;if(!window.ExcelJS){say("The Excel library did not load. Check the internet connection and reload the page.",1);return}
+ const bt=$("#srXl");bt.disabled=true;say("Reading every UA tab from Google Sheets…");const r=await call("ficcoraw",{id});bt.disabled=false;
+ if(!r||!r.ok||!Array.isArray(r.tabs)){say(!r?"No answer from Google Apps Script (slow or blocked). Try again.":r.error==="action"?"Update the Google Apps Script to v3.0.262 and deploy a new version.":r.error==="sheet"?"The script cannot read this Google Sheet. "+(r.detail||""):"Could not read the sheet ("+(r.error||"error")+").",1);return}
+ if(!r.tabs.length){say("No UA tabs with data were found in this sheet.",1);return}
+ try{const T=r.tabs,H=4,N=Math.max(...T.map(t=>t.n)),dt=v=>{const m=typeof v==="string"&&/^\u0001(\d{4})-(\d\d)-(\d\d)$/.exec(v);return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):null};
+  const rows=T[0].rows.slice(0,H).map(x=>x.slice());T.forEach(t=>t.rows.slice(H).forEach(x=>{if(x[0]&&String(x[2]||"").trim())rows.push(x)}));
+  const fm=[];for(let c=0;c<N;c++){let dec=false,num=false;for(let i=H;i<rows.length;i++){const v=rows[i][c];if(typeof v==="number"){num=true;if(!Number.isInteger(v))dec=true}}const off=c>=3?(c-3)%23:-1;fm[c]=!num?null:(off===19||off===21)?"0":dec?"#,##0.00":"#,##0"}
+  const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Consolidated",{views:[{state:"frozen",xSplit:3,ySplit:H}]});
+  rows.forEach((x,ri)=>{const row=ws.getRow(ri+1);for(let c=0;c<N;c++){let v=x[c];if(v===""||v==null)continue;const d=dt(v);if(d)v=d;const cell=row.getCell(c+1);cell.value=v;if(v instanceof Date)cell.numFmt=ri===0?"mmm yyyy":"mm/dd/yyyy";else if(typeof v==="number"&&fm[c])cell.numFmt=fm[c]}});
+  (T[0].merges||[]).forEach(m=>{try{ws.mergeCells(m[0],m[1],m[0]+m[2]-1,m[1]+m[3]-1)}catch(e){}});
+  const hb={style:"thin",color:{argb:"FFB8C4DC"}};for(let ri=1;ri<=H;ri++){const row=ws.getRow(ri);for(let c=1;c<=N;c++){const cell=row.getCell(c);cell.font={bold:true,color:{argb:"FF14265E"}};cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFE6ECF8"}};cell.alignment={horizontal:"center",vertical:"middle",wrapText:true};cell.border={top:hb,bottom:hb,left:hb,right:hb}}}
+  for(let c=1;c<=N;c++)ws.getColumn(c).width=c===1?10:c===2?24:c===3?20:14;
+  const buf=await wb.xlsx.writeBuffer(),blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),a=document.createElement("a"),nm=(lab(id)+" - consolidated UAs").replace(/[\\/:*?"<>|]+/g,"-")+".xlsx";
+  a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+  say("Downloaded "+nm+": "+T.map(t=>t.name).join(", ")+" ("+(rows.length-H)+" rows in one sheet).")}catch(e){say("Could not build the Excel file ("+(e&&e.message||e)+").",1)}}
 async function saveSrc(list,pick){const r=await call("ficcosrcset",{sources:list});if(r&&r.ok){SRC=r.sources;opts($("#srSrc"),SRC.map(s=>[s.id,s.label]));$("#srSrc").value=pick||SRC[SRC.length-1].id;await open($("#srSrc").value);return true}
  say(r&&r.error==="action"?"Update the Google Apps Script to v3.0.153 and deploy a new version.":"Could not save. Check the name and link.",1);return false}
 const dd=document.getElementById("srDd"),nav=document.getElementById("srNav"),REPORTS=[{id:"ficco",label:"FICCO"},{id:"oc",label:"Other Coops"}];let rep="ficco";window.srRep="ficco";
@@ -4494,7 +4529,7 @@ document.addEventListener("click",e=>{if(!dd.contains(e.target))shut()},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!nav.hidden){shut();btn.focus()}});
 nav.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.rep===rep));
 $("#srSrc").addEventListener("change",()=>open($("#srSrc").value));
-$("#srRef").addEventListener("click",()=>open($("#srSrc").value,true));
+$("#srRef").addEventListener("click",()=>open($("#srSrc").value,true));$("#srXl").addEventListener("click",xlAll);
 $("#srYr").addEventListener("change",()=>{const a=$("#srSrc");a.value=$("#srYr").value;a.dispatchEvent(new Event("change"))});
 $("#srMo2").addEventListener("change",()=>{const m=$("#srMon");m.value=$("#srMo2").value;m.dispatchEvent(new Event("change"))});
 ["#srView","#srUA","#srPlan","#srMon","#srSt","#srBr"].forEach(s=>$(s).addEventListener("change",render));

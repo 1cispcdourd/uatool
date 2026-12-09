@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.261
+**Current version:** v3.0.262
 
 ## Tools
 
@@ -45,7 +45,9 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
 
-**v3.0.261:** PDF / Image Converter rebuilt for photos and scans: the picture is enlarged, evenly lit (shadows removed) and straightened before reading; logos, stamps and signatures are copied as pictures instead of being read as text; bold and italic are detected from the pixels; page borders no longer become a table; new **Font for scanned pages** choice (default Times New Roman). In letters, the **Under Payment** column never shows a minus sign, and the offset summary lists the refund first, then deducts each underpayment from it.
+**v3.0.262:** Summary Report (FICCO): new **Generate consolidated Excel** button next to Refresh. It reads every UA tab of the selected saved sheet and puts all UAs in **one** Excel sheet with the same columns as the Google Sheet (the four header rows once, with the merged month headers, then the rows of every UA one after the other; dates and numbers are real Excel dates and numbers). It covers the whole sheet, all months, and ignores the filters on the page. **Needs Google Apps Script v3.0.262** (paste `directory-apps-script.gs`, then Deploy > Manage deployments > New version): it adds the read-only `ficcoraw` action.
+
+**v3.0.261:** PDF / Image Converter rebuilt for photos and scans: the picture is enlarged, evenly lit (shadows removed) and straightened before reading; logos, stamps and signatures are copied as pictures instead of being read as text; bold and italic are detected from the pixels; page borders no longer become a table; new **Font for scanned pages** choice (default Times New Roman). **Exact copy** now cleans photos the same way (shadows removed, straightened, cropped to the page border) before putting the page picture in Word. In letters, the **Under Payment** column never shows a minus sign, and the offset summary lists the refund first, then deducts each underpayment from it.
 
 **v3.0.259:** The Administrator panel's Directory tab now has an **Edit** button on each entry (cooperative, branch, addressee, role, address). Saving updates the shared sheet through the admin-only `admdirsave` action, refuses a name that duplicates another entry, and is logged as ADMIN (Activity log action **Edited**). Redeploy `directory-apps-script.gs` as a new version.
 
