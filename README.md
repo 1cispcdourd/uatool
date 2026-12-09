@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.262
+**Current version:** v3.0.263
 
 ## Tools
 
@@ -44,6 +44,8 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Values are shown exactly as the Google Sheet displays them (percent signs, dates). Empty cells are left out. Header labels come from the sheet, so new columns appear without changing the page. Columns are matched by the header row (NAME OF COOPERATIVE) of each tab, so a new plan tab is picked up too; hidden tabs are ignored.
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+
+**v3.0.263:** Consolidated Excel (Summary Report, FICCO): the filter / totals row of the sheet (row 4, which only added up the first UA) is left out; the header is rows 1 to 3 and the UA rows start right under it. Columns are sized to their longest entry so large amounts never show as ####. The Google Apps Script is unchanged (still v3.0.262).
 
 **v3.0.262:** Summary Report (FICCO): new **Generate consolidated Excel** button next to Refresh. It reads every UA tab of the selected saved sheet and puts all UAs in **one** Excel sheet with the same columns as the Google Sheet (the four header rows once, with the merged month headers, then the rows of every UA one after the other; dates and numbers are real Excel dates and numbers). It covers the whole sheet, all months, and ignores the filters on the page. **Needs Google Apps Script v3.0.262** (paste `directory-apps-script.gs`, then Deploy > Manage deployments > New version): it adds the read-only `ficcoraw` action.
 

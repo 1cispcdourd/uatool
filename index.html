@@ -1443,7 +1443,7 @@ async function pdfLetter(){
  await uwnPdfSave(String(w).replace(/\.docx$/i,"")+".pdf",async()=>{
   await uwnPdfLibs();const pdf=new window.jspdf.jsPDF({unit:"pt",format:[612,792],orientation:"portrait",compress:true});
   for(let i=0;i<sheets.length;i++){const cv=await uwnShot(sheets[i]);if(i)pdf.addPage([612,792]);pdf.addImage(cv.toDataURL("image/jpeg",.92),"JPEG",0,0,612,792)}
-  const atd=document.querySelector("#rq .atd");   /* v3.0.262: the Authorization to Deduct page of a notice goes into the same PDF */
+  const atd=document.querySelector("#rq .atd");   /* v3.0.259: the Authorization to Deduct page of a notice goes into the same PDF */
   if(atd&&atd.innerText.trim()){const cv=await uwnShot(atd),c=document.createElement("canvas");c.width=1632;c.height=2112;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(cv,0,0,cv.width,Math.min(cv.height,2112),0,0,cv.width,Math.min(cv.height,2112));pdf.addPage([612,792]);pdf.addImage(c.toDataURL("image/jpeg",.92),"JPEG",0,0,612,792)}
   return pdf.output("blob")})}
 async function pdfForm(){
@@ -2691,7 +2691,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.262";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.263";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3988,7 +3988,7 @@ const agM=window.uwnMem("uwn_ag",()=>{const o={eff:eff.value,bd:bd.value,fr:fr.v
 age();rng();})();
 </script>
 <script>
-/* ===== PDF / Image Converter (v3.0.262) ===== */
+/* ===== PDF / Image Converter (v3.0.263) ===== */
 (function(){
 const app=document.getElementById("cvApp");if(!app)return;
 const $=s=>app.querySelector(s),CDN="https://cdn.jsdelivr.net/";
@@ -4505,14 +4505,14 @@ async function xlAll(){const id=$("#srSrc").value;if(!id)return;if(!window.Excel
  const bt=$("#srXl");bt.disabled=true;say("Reading every UA tab from Google Sheets…");const r=await call("ficcoraw",{id});bt.disabled=false;
  if(!r||!r.ok||!Array.isArray(r.tabs)){say(!r?"No answer from Google Apps Script (slow or blocked). Try again.":r.error==="action"?"Update the Google Apps Script to v3.0.262 and deploy a new version.":r.error==="sheet"?"The script cannot read this Google Sheet. "+(r.detail||""):"Could not read the sheet ("+(r.error||"error")+").",1);return}
  if(!r.tabs.length){say("No UA tabs with data were found in this sheet.",1);return}
- try{const T=r.tabs,H=4,N=Math.max(...T.map(t=>t.n)),dt=v=>{const m=typeof v==="string"&&/^\u0001(\d{4})-(\d\d)-(\d\d)$/.exec(v);return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):null};
-  const rows=T[0].rows.slice(0,H).map(x=>x.slice());T.forEach(t=>t.rows.slice(H).forEach(x=>{if(x[0]&&String(x[2]||"").trim())rows.push(x)}));
+ try{const T=r.tabs,H=3,N=Math.max(...T.map(t=>t.n)),dt=v=>{const m=typeof v==="string"&&/^\u0001(\d{4})-(\d\d)-(\d\d)$/.exec(v);return m?new Date(Date.UTC(+m[1],+m[2]-1,+m[3])):null};
+  const rows=T[0].rows.slice(0,H).map(x=>x.slice());T.forEach(t=>t.rows.slice(4).forEach(x=>{if(x[0]&&String(x[2]||"").trim())rows.push(x)}));
   const fm=[];for(let c=0;c<N;c++){let dec=false,num=false;for(let i=H;i<rows.length;i++){const v=rows[i][c];if(typeof v==="number"){num=true;if(!Number.isInteger(v))dec=true}}const off=c>=3?(c-3)%23:-1;fm[c]=!num?null:(off===19||off===21)?"0":dec?"#,##0.00":"#,##0"}
   const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Consolidated",{views:[{state:"frozen",xSplit:3,ySplit:H}]});
   rows.forEach((x,ri)=>{const row=ws.getRow(ri+1);for(let c=0;c<N;c++){let v=x[c];if(v===""||v==null)continue;const d=dt(v);if(d)v=d;const cell=row.getCell(c+1);cell.value=v;if(v instanceof Date)cell.numFmt=ri===0?"mmm yyyy":"mm/dd/yyyy";else if(typeof v==="number"&&fm[c])cell.numFmt=fm[c]}});
-  (T[0].merges||[]).forEach(m=>{try{ws.mergeCells(m[0],m[1],m[0]+m[2]-1,m[1]+m[3]-1)}catch(e){}});
+  (T[0].merges||[]).forEach(m=>{if(m[0]>H)return;const r2=Math.min(m[0]+m[2]-1,H),c2=m[1]+m[3]-1;if(r2===m[0]&&c2===m[1])return;try{ws.mergeCells(m[0],m[1],r2,c2)}catch(e){}});
   const hb={style:"thin",color:{argb:"FFB8C4DC"}};for(let ri=1;ri<=H;ri++){const row=ws.getRow(ri);for(let c=1;c<=N;c++){const cell=row.getCell(c);cell.font={bold:true,color:{argb:"FF14265E"}};cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFE6ECF8"}};cell.alignment={horizontal:"center",vertical:"middle",wrapText:true};cell.border={top:hb,bottom:hb,left:hb,right:hb}}}
-  for(let c=1;c<=N;c++)ws.getColumn(c).width=c===1?10:c===2?24:c===3?20:14;
+  for(let c=1;c<=N;c++){let mx=0;for(let i=H;i<rows.length;i++){const v=rows[i][c-1];const t=typeof v==="number"?(fm[c-1]==="#,##0.00"?v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):fm[c-1]==="#,##0"?v.toLocaleString("en-US"):String(v)):String(v==null?"":v);if(t.length>mx)mx=t.length}ws.getColumn(c).width=Math.min(34,Math.max(c===1?10:12,mx+3))}
   const buf=await wb.xlsx.writeBuffer(),blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),a=document.createElement("a"),nm=(lab(id)+" - consolidated UAs").replace(/[\\/:*?"<>|]+/g,"-")+".xlsx";
   a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
   say("Downloaded "+nm+": "+T.map(t=>t.name).join(", ")+" ("+(rows.length-H)+" rows in one sheet).")}catch(e){say("Could not build the Excel file ("+(e&&e.message||e)+").",1)}}
