@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.266
+**Current version:** v3.0.267
 
 ## Tools
 
@@ -44,6 +44,8 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Values are shown exactly as the Google Sheet displays them (percent signs, dates). Empty cells are left out. Header labels come from the sheet, so new columns appear without changing the page. Columns are matched by the header row (NAME OF COOPERATIVE) of each tab, so a new plan tab is picked up too; hidden tabs are ignored.
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+
+**v3.0.267:** Blue loading block removed; the plain loading note is back.
 
 **v3.0.266:** Unused Premium Refund letter: when the unused premium is **above ₱1,000** (the amount is returned to the cooperative) the first paragraph no longer says "you may deduct". It now reads "…the unused premium amounting to [amount] is eligible for refund, as shown in the table below." (various members: "…the corresponding unused premium amounts indicated below are eligible for refund."). The table ending (Total Unused Premium to be Refunded) and the 15-day return sentence stay for these amounts. The ₱1,000-or-less wording from v3.0.264 is unchanged.
 
@@ -236,7 +238,7 @@ Letter Generator (v3.0.179): on screens wider than 1280 px the form takes half t
 Premium calculator (v3.0.180): on screens wider than 1100 px the boxes sit side by side (Rates and settings next to Summary).
 Letter form (v3.0.181): on screens wider than 1280 px the single-field boxes sit in two columns; checkboxes, text areas and sections stay full width, and an odd field out takes the full row.
 
-- **Loading block:** while the page waits for Google Sheets, a blue block with a moving fill and a percentage ("Loading from Google Sheets… 45%") shows where the loading note used to be: in the two Summary Reports (FICCO and Other Coops), in the Matrix of Commission (loading the plan tabs, refreshing, and reading a cooperative), in the Premium calculator's commission matrix line, and in the Administrator panel while it loads or saves. Google gives no real progress, so the percentage is worked out from the requests that are finished and the time the running ones have taken; it never goes back and reaches 100% when the last one is done. Nothing shows at the top of the page.
+- **Loading note:** while the page waits for Google Sheets, a plain text note ("Loading from Google Sheets…") shows in the Summary Reports, Matrix of Commission, Premium calculator and Administrator panel. Nothing shows at the top of the page.
 
 **v3.0.232:** Late remittance tables: last header is always "A.R." (S.I. only in the first column).
 
