@@ -5,7 +5,7 @@
   © 2026 Daigo. All rights reserved.
   Copying, redistributing or presenting this work as your own, in whole or in part, is not permitted without the written permission of Daigo.
 -->
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.268</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.271</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#5d6670;--bd:#d5d9df;--ac:#1f5fa8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -713,12 +713,15 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
   <button id="ncrep" type="button" disabled>Download check report</button>
   <button class="p" id="ncgoall" type="button" hidden>Download all checked lists</button>
   <button id="ncrepall" type="button" hidden>Download all check reports</button>
+  <button id="ncclr" type="button" hidden>Clear all</button>
 </div>
 <details>
   <summary>How names are checked</summary>
   <ul>
     <li>A name matches when the words are the same, ignoring capital letters, commas, dots and extra spaces (for example &ldquo;Abad, Danica P.&rdquo; and &ldquo;ABAD DANICA P&rdquo; are the same name).</li>
-    <li><b>Renewal:</b> the name is in a previous list. The Status is set to Renewal and the Effectivity date becomes the previous effectivity date with the year changed to the year of coverage. If the name is in more than one previous list, the latest previous effectivity date is used.</li>
+    <li><b>Renewal:</b> the name is in a previous list. The Status is set to Renewal and the Effectivity date becomes the previous effectivity date with the year changed to the year of coverage. If the name is in more than one previous list, the latest previous coverage is used (its effectivity date).</li>
+    <li><b>Reinstated:</b> the member is not in the previous year's list but only in an older one (a lapse of a year or more, by the effectivity year of the latest coverage), so it is not a Renewal. The Status is set to Reinstated and the Effectivity date is not changed.</li>
+    <li><b>Still New:</b> if the latest previous coverage was under 12 months (Expiry or Term column of the previous list), the member is still New. A previous list without an Expiry or Term column is read as a 12-month coverage.</li>
     <li><b>New:</b> the name is in no previous list. The Status is set to New and its Effectivity date is not changed (unless you tick the option above).</li>
     <li>Rows whose Status is something else (Denied, Reinstated and so on) are left alone, and Denied members in a previous list do not count as previous coverage.</li>
     <li><b>Checked like a person would:</b> names that are not written exactly the same are still compared with the birthdate. The same person is recognized when the middle name is an initial or missing, the extension (Jr., Sr., III) is missing in one list, the surname and first name are interchanged, a word has a spelling slip (for example Rhyl and Ryl), &ldquo;Ma.&rdquo; is written for Maria, &ldquo;Dela Cruz&rdquo; is written together or apart, or a married member&rsquo;s surname changed (her old surname is now her middle name, or the same first name has the same birthdate). A birthdate with a typing slip (one digit off, two digits swapped, day and month swapped) still counts as the same birthdate.</li>
@@ -2670,7 +2673,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.268";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.271";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -2973,8 +2976,9 @@ function readRows(s){
     const eff=dateOf(ws.findCell(r,cfg.eff));if(!eff)continue;
     const key=norm(raw);if(!key)continue;
     const sxv=cfg.sx?(strOf(ws.findCell(r,cfg.sx))||"").trim().toUpperCase():"",sex=/^(M|MALE|LALAKI)\b/.test(sxv)?"Male":/^(F|FEMALE|BABAE)\b/.test(sxv)?"Female":sxv;
+    const ex=cfg.exp?dateOf(ws.findCell(r,cfg.exp)):null;let tm=0;if(cfg.term){const c=ws.findCell(r,cfg.term);let v=c&&c.value;if(v&&typeof v==="object"&&"result" in v)v=v.result;const x=typeof v==="number"?v:parseFloat(String(v==null?"":v).replace(/[^0-9.]/g,""));tm=x>0?x:0}
     const bd=cfg.bd?dateOf(ws.findCell(r,cfg.bd)):null,st=cfg.st?(strOf(ws.findCell(r,cfg.st))||"").trim():"",tt=key.split(" ");
-    s.rows.push({r,raw:raw.trim(),key,tk:tt.slice().sort().join(" "),fk:tt.slice(0,2).join(" "),toks:new Set(tt),arr:tt,eff,bd,bdk:dk(bd),st,sex});
+    s.rows.push({r,raw:raw.trim(),key,tk:tt.slice().sort().join(" "),fk:tt.slice(0,2).join(" "),toks:new Set(tt),arr:tt,eff,bd,bdk:dk(bd),st,sex,exp:ex,tm});
   }
 }
 function setSheet(s,i){
@@ -2998,7 +3002,7 @@ const idbOpen=()=>new Promise((ok,no)=>{const r=indexedDB.open("uwn_nc",1);r.onu
 const idbPut=async v=>{const d=await idbOpen();return new Promise((ok,no)=>{const t=d.transaction("f","readwrite");t.objectStore("f").put(v,"cur");t.oncomplete=()=>{d.close();ok()};t.onerror=()=>{d.close();no(t.error)};t.onabort=()=>{d.close();no(t.error)}})};
 const idbGet=async()=>{const d=await idbOpen();return new Promise((ok,no)=>{const q=d.transaction("f").objectStore("f").get("cur");q.onsuccess=()=>{d.close();ok(q.result)};q.onerror=()=>{d.close();no(q.error)}})};
 const all=()=>NEWS.concat(PREV);
-const mem=window.uwnMem("uwn_nc",()=>tok&&all().length?{tok,cur,year,auto:yearAuto,fix:fixNew,acc:[...acc],rej:[...rej],sel:all().map(s=>({a:s.role==="n"?[...s.acc]:void 0,r:s.role==="n"?[...s.rej]:void 0,sh:s.sheet,n:s.cfg.name,e:s.cfg.eff,t:s.cfg.st,b:s.cfg.bd,g:s.cfg.sx}))}:null);
+const mem=window.uwnMem("uwn_nc",()=>tok&&all().length?{tok,cur,year,auto:yearAuto,fix:fixNew,acc:[...acc],rej:[...rej],sel:all().map(s=>({a:s.role==="n"?[...s.acc]:void 0,r:s.role==="n"?[...s.rej]:void 0,sh:s.sheet,n:s.cfg.name,e:s.cfg.eff,t:s.cfg.st,b:s.cfg.bd,g:s.cfg.sx,x:s.cfg.exp,tm:s.cfg.term}))}:null);
 function persist(){
   if(!window.indexedDB||!all().length){tok="";mem.now();return}
   tok=Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -3095,22 +3099,30 @@ function matchRows(newRows,pool,acc,rej,fmtD){
 /* ===== ENGINE END ===== */
 
 /* ---- the check ---- */
+/* v3.0.268: a previous coverage under 12 months does not make a Renewal; a coverage that ended before the previous year (lapsed) makes the member Reinstated */
+const addM=(d,n)=>{const dim=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n+1,0)).getUTCDate();return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n,Math.min(d.getUTCDate(),dim)))};
+const prevMonths=p=>p.exp&&p.exp>p.eff?Math.round((p.exp-p.eff)/864e5/(365/12)):(p.tm?p.tm:null);
+function classify(p){
+  const mo=prevMonths(p);if(mo!==null&&mo<12)return"short";
+  return year-p.eff.getUTCFullYear()<=1?"renew":"lapsed"}
 function compute(){
   R=null;
   if(!NEW||!PREV.length)return;
   if(!year)year=new Date().getFullYear();
   const pool=[];PREV.forEach((s,i)=>s.rows.forEach(p=>{p.src=i;if(/denied/i.test(p.st))return;pool.push(p)}));
   const mr=matchRows(NEW.rows,pool,acc,rej,fmt),rows=mr.rows,skipped=mr.skipped,usedK=mr.usedK;
-  let ren=0,nw=0,chg=0;const yf=[];
+  let ren=0,nw=0,chg=0,rein=0;const yf=[];
   for(const n of rows){
-    if(n.m){n.status="Renewal";n.newEff=withYear(n.m.eff,year);ren++}
-    else{n.status="New";n.newEff=null;nw++;if(n.eff.getUTCFullYear()!==year){yf.push(n);if(fixNew)n.newEff=withYear(n.eff,year)}}
+    n.note="";const kd=n.m?classify(n.m):"";
+    if(n.m&&kd==="renew"){n.status="Renewal";n.newEff=withYear(n.m.eff,year);ren++}
+    else if(n.m&&kd==="lapsed"){n.status="Reinstated";n.newEff=null;rein++;n.note="Lapsed: not in the previous year ("+(year-1)+"), last coverage "+fmt(n.m.eff)}
+    else{if(kd==="short")n.note="Previous coverage "+fmt(n.m.eff)+" was under 12 months";n.status="New";n.newEff=null;nw++;if(n.eff.getUTCFullYear()!==year){yf.push(n);if(fixNew)n.newEff=withYear(n.eff,year)}}
     n.chg=!!n.newEff&&dk(n.newEff)!==dk(n.eff);if(n.chg)chg++;
   }
   const g=new Map();rows.forEach(n=>addTo(g,n.key,n));
   const dups=[...g.values()].filter(a=>a.length>1);
   const nin=[];PREV.forEach(s=>s.rows.forEach(p=>{if(!/denied/i.test(p.st)&&!usedK.has(p.key))nin.push(p)}));
-  R={rows,skipped,ren,nw,chg,dups,nin,yf,poss:rows.filter(n=>n.how!=="Exact name"&&n.cands.length),auto:rows.filter(n=>n.m&&n.sim)};
+  R={rows,skipped,ren,nw,rein,chg,dups,nin,yf,poss:rows.filter(n=>n.how!=="Exact name"&&n.cands.length),auto:rows.filter(n=>n.m&&n.sim)};
 }
 function autoYear(){
   if(!yearAuto||!NEW)return;
@@ -3126,7 +3138,7 @@ function card(s,id){
   const sh=wsl.length>1?'<label class="nc-f"><span>Sheet</span><select data-s="'+id+'" data-k="sheet">'+wsl.map((w,i)=>'<option value="'+i+'"'+(i===s.sheet?" selected":"")+">"+esc(w.name)+"</option>").join("")+"</select></label>":"";
   const bad=!s.cfg.name||!s.cfg.eff;
   return '<div class="nc-file"><div class="nc-fh"><span><b>'+esc(s.name)+'</b> <span class="nc-mut">&middot; '+s.rows.length.toLocaleString()+' member'+(s.rows.length===1?"":"s")+' found</span></span><button type="button" data-rm="'+id+'">Remove</button></div>'
-   +(s.cfg.parts&&s.cfg.parts[0]===s.cfg.name&&s.cfg.parts.length>1?'<div class="nc-mut" style="margin-top:6px">Name read from columns '+s.cfg.parts.map(colLetter).join(", ")+" (last name, first name, middle name"+(s.cfg.parts.length>3?", suffix":"")+"). Matching ignores a middle name written as an initial.</div>":"")+'<div class="nc-cols">'+sh+f("name","Name column",s.cfg.name,"Choose…")+f("eff","Effectivity column",s.cfg.eff,"Choose…")+f("bd","Birthdate column (optional)",s.cfg.bd,"(none)")+f("sx","Gender column (optional)",s.cfg.sx,"(none)")+(s.role==="n"?f("st","Status column",s.cfg.st,"(add a new column)"):"")+"</div>"
+   +(s.cfg.parts&&s.cfg.parts[0]===s.cfg.name&&s.cfg.parts.length>1?'<div class="nc-mut" style="margin-top:6px">Name read from columns '+s.cfg.parts.map(colLetter).join(", ")+" (last name, first name, middle name"+(s.cfg.parts.length>3?", suffix":"")+"). Matching ignores a middle name written as an initial.</div>":"")+'<div class="nc-cols">'+sh+f("name","Name column",s.cfg.name,"Choose…")+f("eff","Effectivity column",s.cfg.eff,"Choose…")+f("bd","Birthdate column (optional)",s.cfg.bd,"(none)")+f("sx","Gender column (optional)",s.cfg.sx,"(none)")+(s.role==="n"?f("st","Status column",s.cfg.st,"(add a new column)"):f("exp","Expiry column (optional)",s.cfg.exp,"(none)")+f("term","Term column (optional)",s.cfg.term,"(none)"))+"</div>"
    +(bad?'<div class="nc-warn">Choose the Name column and the Effectivity column to find the members.</div>':(!s.rows.length?'<div class="nc-warn">No member with a name and an effectivity date was found on this sheet.</div>':""))+"</div>";
 }
 const tbl=(head,body)=>'<div class="nc-wrap"><table><tr>'+head.map(h=>"<th>"+h+"</th>").join("")+"</tr>"+body+"</table></div>";
@@ -3141,7 +3153,7 @@ function render(){
   else if(!PREV.length)h='<p class="nc-mut">Now add the previous coverage list(s).</p>';
   else if(!R)h='<p class="nc-mut">Choose the Name column and the Effectivity column of each file.</p>';
   else{
-    h='<h2>Result</h2><div class="nc-sum"><div><b>'+R.rows.length.toLocaleString()+"</b><span>Members checked</span></div><div><b class=\"nc-ren\">"+R.ren.toLocaleString()+"</b><span>Renewal</span></div><div><b class=\"nc-new\">"+R.nw.toLocaleString()+"</b><span>New</span></div><div><b>"+R.chg.toLocaleString()+"</b><span>Effectivity dates changed</span></div>"+(R.skipped.length?"<div><b>"+R.skipped.length.toLocaleString()+"</b><span>Rows left unchanged</span></div>":"")+"</div>";
+    h='<h2>Result</h2><div class="nc-sum"><div><b>'+R.rows.length.toLocaleString()+"</b><span>Members checked</span></div><div><b class=\"nc-ren\">"+R.ren.toLocaleString()+"</b><span>Renewal</span></div><div><b class=\"nc-new\">"+R.nw.toLocaleString()+"</b><span>New</span></div>"+(R.rein?"<div><b>"+R.rein.toLocaleString()+"</b><span>Reinstated</span></div>":"")+"<div><b>"+R.chg.toLocaleString()+"</b><span>Effectivity dates changed</span></div>"+(R.skipped.length?"<div><b>"+R.skipped.length.toLocaleString()+"</b><span>Rows left unchanged</span></div>":"")+"</div>";
     if(R.skipped.length)h+='<p class="nc-mut">Rows left unchanged have another Status (for example Denied or Reinstated).</p>';
     const ps=R.poss;
     if(ps.length){
@@ -3159,6 +3171,7 @@ function render(){
   }
   if(NEWS.length>1)h='<label class="nc-f" style="margin-top:14px"><span>Show the result for</span><select data-cur="1">'+NEWS.map((s,i)=>'<option value="'+i+'"'+(i===cur?" selected":"")+">"+esc(s.name)+"</option>").join("")+"</select></label>"+h;
   $("#ncres").innerHTML=h;
+  $("#ncclr").hidden=!(NEWS.length||PREV.length);
   {const ga=$("#ncgoall"),ra=$("#ncrepall");ga.hidden=ra.hidden=NEWS.length<2;ga.disabled=ra.disabled=!PREV.length}
   $("#ncgo").disabled=!R||!R.rows.length;$("#ncrep").disabled=!R||!R.rows.length;
   mem.later();
@@ -3184,7 +3197,7 @@ async function addFiles(files,role){
     }catch(err){status("Couldn’t open "+f.name+". Check that it is a valid Excel workbook (.xlsx).",1);return}
   }
   refresh(true);
-  status(R?(NEWS.length>1?"Showing "+NEW.name+". ":"")+"Checked "+R.rows.length.toLocaleString()+" members: "+R.ren.toLocaleString()+" Renewal, "+R.nw.toLocaleString()+" New.":"Opened. Add the other list to run the check.");
+  status(R?(NEWS.length>1?"Showing "+NEW.name+". ":"")+"Checked "+R.rows.length.toLocaleString()+" members: "+R.ren.toLocaleString()+" Renewal, "+R.nw.toLocaleString()+" New"+(R.rein?", "+R.rein.toLocaleString()+" Reinstated":"")+".":"Opened. Add the other list to run the check.");
 }
 $("#ncpn").onclick=()=>$("#ncfn").click();
 $("#ncpp").onclick=()=>$("#ncfp").click();
@@ -3253,7 +3266,7 @@ async function dlChecked(){
     }
     wb.calcProperties=Object.assign(wb.calcProperties||{},{fullCalcOnLoad:true});
     const buf=await wb.xlsx.writeBuffer();
-    await send(s.base+"_CHECKED.xlsx",new Blob([buf],{type:XT}),": "+R.ren.toLocaleString()+" Renewal, "+R.nw.toLocaleString()+" New, "+R.chg.toLocaleString()+" effectivity dates changed."+(typed?" Age, Expiry or Term are typed values (not formulas) on "+typed.toLocaleString()+" changed row"+(typed===1?"":"s")+", so they were not recalculated.":""));
+    await send(s.base+"_CHECKED.xlsx",new Blob([buf],{type:XT}),": "+R.ren.toLocaleString()+" Renewal, "+R.nw.toLocaleString()+" New, "+(R.rein?R.rein.toLocaleString()+" Reinstated, ":"")+R.chg.toLocaleString()+" effectivity dates changed."+(typed?" Age, Expiry or Term are typed values (not formulas) on "+typed.toLocaleString()+" changed row"+(typed===1?"":"s")+", so they were not recalculated.":""));
   }catch(err){status("Couldn’t build the download. The workbook may be too large for this browser.",1)}
 }
 const mf=s=>/^male$/i.test(s||"")?"M":/^female$/i.test(s||"")?"F":(s||"");
@@ -3262,7 +3275,7 @@ async function dlReport(){
   try{
     const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Check report");
     ws.columns=[["NO",6],["MEMBER NAME",36],["BIRTHDATE",12],["GENDER",9],["ROW IN NEW LIST",10],["STATUS",11],["EFFECTIVITY IN NEW LIST",14],["PREVIOUS EFFECTIVITY",14],["EFFECTIVITY RESULT",14],["PREVIOUS LIST",22],["MATCH",26]].map(a=>({header:a[0],width:a[1]}));
-    R.rows.forEach((n,i)=>ws.addRow([i+1,n.raw,n.bd||null,mf(n.sex||(n.m&&n.m.sex)||""),n.r,n.status,n.eff,n.m?n.m.eff:null,n.newEff||n.eff,n.m?arOf(PREV[n.m.src].name):"",n.how||"Not in a previous list"]));
+    R.rows.forEach((n,i)=>ws.addRow([i+1,n.raw,n.bd||null,mf(n.sex||(n.m&&n.m.sex)||""),n.r,n.status,n.eff,n.m?n.m.eff:null,n.newEff||n.eff,n.m?arOf(PREV[n.m.src].name):"",(n.how||"Not in a previous list")+(n.note?" | "+n.note:"")]));
     [3,7,8,9].forEach(c=>{ws.getColumn(c).numFmt="mm/dd/yyyy"});
     ws.getRow(1).font={bold:true};ws.views=[{state:"frozen",ySplit:1}];
     const rv=wb.addWorksheet("Review");
@@ -3277,6 +3290,13 @@ async function dlReport(){
     await send(NEW.base+"_CHECK_REPORT.xlsx",new Blob([buf],{type:XT}),": "+R.rows.length.toLocaleString()+" members.");
   }catch(err){status("Couldn’t build the report.",1)}
 }
+/* v3.0.270: Clear all (asks to click twice) to start another batch */
+{const b=$("#ncclr");let tm=0;const back=()=>{clearTimeout(tm);tm=0;b.textContent="Clear all";b.classList.remove("p")};
+ b.onclick=()=>{
+  if(!tm){b.textContent="Click again to clear all";b.classList.add("p");tm=setTimeout(back,4000);return}
+  back();NEWS.length=0;PREV.length=0;pick(0);clr();year=0;yearAuto=true;
+  refresh(true);status("All lists cleared. Ready for the next batch.");
+ }}
 async function dlAll(kind){
   const keep=cur,btn=$(kind==="r"?"#ncrepall":"#ncgoall");btn.disabled=true;let n=0;
   for(let i=0;i<NEWS.length;i++){
@@ -3306,7 +3326,7 @@ render();
     if(s.role==="n"){s.acc=ss("a" in v?v.a:(s===NEWS[0]?m.acc:[]));s.rej=ss("r" in v?v.r:(s===NEWS[0]?m.rej:[]))}
     if(Number.isInteger(v.sh)&&v.sh>=0&&v.sh<s.wb.worksheets.length&&v.sh!==s.sheet)setSheet(s,v.sh);
     const ok=n=>Number.isInteger(n)&&n>=0&&n<=s.cfg.labels.length;
-    if(ok(v.n))s.cfg.name=v.n;if(ok(v.e))s.cfg.eff=v.e;if(ok(v.b))s.cfg.bd=v.b;if(ok(v.t))s.cfg.st=v.t;if(ok(v.g))s.cfg.sx=v.g;
+    if(ok(v.n))s.cfg.name=v.n;if(ok(v.e))s.cfg.eff=v.e;if(ok(v.b))s.cfg.bd=v.b;if(ok(v.t))s.cfg.st=v.t;if(ok(v.g))s.cfg.sx=v.g;if(ok(v.x))s.cfg.exp=v.x;if(ok(v.tm))s.cfg.term=v.tm;
     readRows(s)});
   pick(Number.isInteger(m.cur)?m.cur:0);refresh(false);status("Restored the opened files after the page refresh.");
 }catch(e){}})();
