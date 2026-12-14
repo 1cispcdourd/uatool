@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.263
+**Current version:** v3.0.264
 
 ## Tools
 
@@ -44,6 +44,8 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Values are shown exactly as the Google Sheet displays them (percent signs, dates). Empty cells are left out. Header labels come from the sheet, so new columns appear without changing the page. Columns are matched by the header row (NAME OF COOPERATIVE) of each tab, so a new plan tab is picked up too; hidden tabs are ignored.
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+
+**v3.0.264:** Unused Premium Refund letter (FICCO, 1 member / various members): when the unused premium is ₱1,000 or less (the "deduct" case, including ₱0.00) the first paragraph now says the cooperative **is allowed to deduct** the amount, the table ends with **Total Net Premium to be Deducted** (the various-members summary reads "Summary of Net Unused Premium to be Deducted" / "Total Net Premium to be Deducted"), and the sentence "The Total Net Premium Refund will be returned to your office within fifteen (15) days." is no longer printed. Between ₱0.01 and ₱1,000 the existing "Please deduct the … refund on your next remittance…" sentence stays. Above ₱1,000 nothing changed.
 
 **v3.0.263:** Consolidated Excel (Summary Report, FICCO): the filter / totals row of the sheet (row 4, which only added up the first UA) is left out; the header is rows 1 to 3 and the UA rows start right under it. Columns are sized to their longest entry so large amounts never show as ####. The Google Apps Script is unchanged (still v3.0.262).
 

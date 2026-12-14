@@ -1967,23 +1967,23 @@ const upx=()=>{if(!S.up)S.up=upNew(S.type=="rfN"?"N":"I");if(S.up.cls!="N")S.up.
 const upRows=c=>c.cls=="I"?c.rows.slice(0,1):c.rows;
 const upAmt=m=>{if(String(m.unused||"").trim())return num(m.unused);if(String(m.paid||"").trim()&&String(m.due||"").trim())return Math.round((num(m.paid)-num(m.due))*100)/100;return 0};
 const upTot=c=>Math.round(upRows(c).reduce((a,m)=>a+upAmt(m),0)*100)/100;
-const upEnd=(c,t)=>{const f=String(c.fend||"").trim();if(f)return f;if(t>0&&t<=1000)return smallRefund(t);return "The Total Net Premium Refund will be returned to your office within fifteen (15) days."};
-function buildUP(){const c=upx(),I=c.cls=="I",rs=upRows(c),B=[],hs=x=>({x,b:1,sh:1}),tot=upTot(c),mv=v=>{const t=String(v||"").trim();return t===""?"":isNaN(num(t))?t:money(num(t))},dt=d=>d?mdy(d):"";
+const upDed=t=>t<=1000,upEnd=(c,t)=>{const f=String(c.fend||"").trim();if(f)return f;if(t>0&&t<=1000)return smallRefund(t);if(t<=0)return "";return "The Total Net Premium Refund will be returned to your office within fifteen (15) days."};
+function buildUP(){const c=upx(),I=c.cls=="I",rs=upRows(c),B=[],hs=x=>({x,b:1,sh:1}),tot=upTot(c),ded=upDed(tot),mv=v=>{const t=String(v||"").trim();return t===""?"":isNaN(num(t))?t:money(num(t))},dt=d=>d?mdy(d):"";
  B.push(Pb("Cooperative Greetings!"));
  if(I){const m=rs[0]||upMem(),w=pesoW(tot).replace(/ only$/," Only");
   B.push(Pb(`This is in reference to your email regarding the insurance loan of ${String(m.name||"").trim()||"the member"}, whose loan was fully paid prior to its maturity date. Consequently, a request for a refund of the excess premium under the Loan Payment Protection (LPP) Plan was submitted.`),
-   Pb(["After a thorough review of the documents provided, please be informed that you may deduct the unused premium amounting to ",{b:w+" (\u20B1"+money(tot)+")"}," and attach this letter upon submission of your next remittance."]))}
+   Pb(["After a thorough review of the documents provided, please be informed that you "+(ded?"are allowed to":"may")+" deduct the unused premium amounting to ",{b:w+" (\u20B1"+money(tot)+")"}," and attach this letter upon submission of your next remittance."]))}
  else B.push(Pb(["This is in reference to your email regarding the insurance loans of the members listed below whose loans were fully paid prior to their maturity dates. Consequently, requests for refunds of excess premiums under the ",{b:"Loan Payment Protection (LPP) Plan"}," were submitted."]),
-   Pb("After a thorough review of the documents provided, please be informed that you may deduct the corresponding unused premium amounts indicated below and attach this letter upon submission of your next remittance."),
+   Pb("After a thorough review of the documents provided, please be informed that you "+(ded?"are allowed to":"may")+" deduct the corresponding unused premium amounts indicated below and attach this letter upon submission of your next remittance."),
    Pb("For your reference, below are the details of the members\u2019 insurance coverage and their respective unused premiums:"));
  rs.forEach((m,i)=>{const u=upAmt(m),rt=UPRT.includes(m.rt)?m.rt:"S.I.";
   B.push({t:"h",x:String.fromCharCode(65+i)+". UNUSED PREMIUM OF "+pcase(m.name)},
    {t:"grid",w:[11,11,11,11,12,12,11,10,11],rows:[[{x:"Reference "+upRtL(rt)+" No. "+String(m.ref||"").trim()+(m.rdate?" dated "+dt(m.rdate):""),cs:9,b:1,sh:1}],
     [hs("Loan Amount"),hs("Encumbrance"),hs("Sum Insured"),hs("Effective Date"),hs("New Expiry Date\n(Fully Paid)"),hs("Actual Loan Term"),hs("Premium Paid"),hs("Premium Due"),hs("Unused Premium")],
     [{x:mv(m.loan)},{x:mv(m.enc)},{x:mv(m.si)},{x:dt(m.eff)},{x:dt(m.exp)},{x:String(m.term||"")+(String(m.termD||"").trim()?"\n"+String(m.termD).trim():"")},{x:mv(m.paid)},{x:mv(m.due)},{x:money(u),b:1}],
-    [{x:"",cs:4,nb:1},{x:"Total Unused Premium to be Refunded",cs:4,b:1},{x:money(u),b:1}]]})});
- if(!I)B.push({t:"sum",title:"Summary of Net Unused Premium Refund",rows:rs.map((m,i)=>[String(i+1),money(upAmt(m))]),total:["Total Net Refund","\u20B1"+money(tot)]});
- B.push(Pb(mk(upEnd(c,tot))),Pb("We will be glad if you can attach this letter together with the remittance report."),Pb(`If we may assist you with anything else, please feel free to contact us through our ${c.mcr}, ${c.mc} at ${c.mcn}.`),Pb("Thank you for your patronage."));
+    [{x:"",cs:4,nb:1},{x:ded?"Total Net Premium to be Deducted":"Total Unused Premium to be Refunded",cs:4,b:1},{x:money(u),b:1}]]})});
+ if(!I)B.push({t:"sum",title:ded?"Summary of Net Unused Premium to be Deducted":"Summary of Net Unused Premium Refund",rows:rs.map((m,i)=>[String(i+1),money(upAmt(m))]),total:[ded?"Total Net Premium to be Deducted":"Total Net Refund","\u20B1"+money(tot)]});
+ const ue=upEnd(c,tot);if(ue)B.push(Pb(mk(ue)));B.push(Pb("We will be glad if you can attach this letter together with the remittance report."),Pb(`If we may assist you with anything else, please feel free to contact us through our ${c.mcr}, ${c.mc} at ${c.mcn}.`),Pb("Thank you for your patronage."));
  const to=[[S.to,1],[S.role],[orgFull()],[S.addr]];if(c.thruOn&&(String(c.thruN||"").trim()||String(c.thruT||"").trim())){to.push(["Thru:"]);if(String(c.thruN||"").trim())to.push([c.thruN]);if(String(c.thruT||"").trim())to.push([c.thruT])}
  S._rtot=tot;
  const m0=rs[0]||upMem(),og=String(S.org||"").replace(/[^\w\s-]/g," ").trim().replace(/\s+/g," ").toUpperCase().slice(0,40);
@@ -2007,7 +2007,7 @@ function upForm(){const c=upx(),I=c.cls=="I",rs=upRows(c),tot=upTot(c);
  ${rs.map(mem).join("")}${I?"":`<button type="button" data-upb="add">+ Add member</button>`}
  <div style="margin:6px 0;font-weight:600">Total net refund: \u20B1 ${money(tot)}</div>
  <h2>Marketing coordinator (contact)</h2><div class="g2">${upI("mc","Name",c.mc)}${upI("mcr","Title",c.mcr)}</div>${upI("mcn","Contact number",c.mcn)}
- <label>Edit ending sentence manually (blank = automatic)<textarea rows="3" data-up="fend" placeholder="${esc(upEnd({fend:""},tot).replace(/\*\*/g,""))}">${esc(c.fend||"")}</textarea></label>
+ <label>Edit ending sentence manually (blank = automatic)<textarea rows="3" data-up="fend" placeholder="${esc(upEnd({fend:""},tot).replace(/\*\*/g,"")||"(none: the amount is deducted from the next remittance)")}">${esc(c.fend||"")}</textarea></label>
  ${upI("clc","Closing",c.clc)}${prForm()}`}
 function upSurgery(){const f=document.getElementById("f"),k=[...f.children],a=k.findIndex(e=>e.tagName=="H2"&&e.textContent=="Reference"),z=k.findIndex(e=>e.tagName=="H2"&&e.textContent=="Underwriting Analyst");
  if(a<0||z<0)return;for(let i=a;i<z;i++)k[i].remove();k[z].insertAdjacentHTML("beforebegin",upForm());
@@ -2691,7 +2691,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.263";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.264";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
