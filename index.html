@@ -1972,9 +1972,9 @@ function buildUP(){const c=upx(),I=c.cls=="I",rs=upRows(c),B=[],hs=x=>({x,b:1,sh
  B.push(Pb("Cooperative Greetings!"));
  if(I){const m=rs[0]||upMem(),w=pesoW(tot).replace(/ only$/," Only");
   B.push(Pb(`This is in reference to your email regarding the insurance loan of ${String(m.name||"").trim()||"the member"}, whose loan was fully paid prior to its maturity date. Consequently, a request for a refund of the excess premium under the Loan Payment Protection (LPP) Plan was submitted.`),
-   Pb(["After a thorough review of the documents provided, please be informed that you "+(ded?"are allowed to":"may")+" deduct the unused premium amounting to ",{b:w+" (\u20B1"+money(tot)+")"}," and attach this letter upon submission of your next remittance."]))}
+   Pb(ded?["After a thorough review of the documents provided, please be informed that you are allowed to deduct the unused premium amounting to ",{b:w+" (\u20B1"+money(tot)+")"}," and attach this letter upon submission of your next remittance."]:["After a thorough review of the documents provided, please be informed that the unused premium amounting to ",{b:w+" (\u20B1"+money(tot)+")"}," is eligible for refund, as shown in the table below."]))}
  else B.push(Pb(["This is in reference to your email regarding the insurance loans of the members listed below whose loans were fully paid prior to their maturity dates. Consequently, requests for refunds of excess premiums under the ",{b:"Loan Payment Protection (LPP) Plan"}," were submitted."]),
-   Pb("After a thorough review of the documents provided, please be informed that you "+(ded?"are allowed to":"may")+" deduct the corresponding unused premium amounts indicated below and attach this letter upon submission of your next remittance."),
+   Pb(ded?"After a thorough review of the documents provided, please be informed that you are allowed to deduct the corresponding unused premium amounts indicated below and attach this letter upon submission of your next remittance.":"After a thorough review of the documents provided, please be informed that the corresponding unused premium amounts indicated below are eligible for refund."),
    Pb("For your reference, below are the details of the members\u2019 insurance coverage and their respective unused premiums:"));
  rs.forEach((m,i)=>{const u=upAmt(m),rt=UPRT.includes(m.rt)?m.rt:"S.I.";
   B.push({t:"h",x:String.fromCharCode(65+i)+". UNUSED PREMIUM OF "+pcase(m.name)},
@@ -2691,7 +2691,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.265";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.266";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
