@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.267
+**Current version:** v3.0.268
 
 ## Tools
 
@@ -32,7 +32,7 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - **Number of days:** `Date to - Date from`
    - **Number of months:** `ROUND((Date to - Date from) / (365 / 12), 0)`
    - A warning shows when the birth date is later than the effectivity date, or Date to is earlier than Date from.
-4. **Name Checker (v3.0.223, split names and middle initials v3.0.225):** compares the new coverage list with the previous coverage list(s) of the same cooperative. Upload the new list (`.xlsx`, `.xlsm`) and one or more previous lists. A name found in a previous list becomes **Renewal** and its Effectivity date is the previous effectivity date with the year changed to the **year of coverage** (the newest effectivity year in the new list; it can be changed). A name not found becomes **New** and keeps its Effectivity date. Download the checked list (`_CHECKED.xlsx`, a copy of the new list with the Status and Effectivity columns filled; Age, Expiry and Term follow when they are formulas) and a check report (every member with the match found, plus the review lists). It runs in the browser; the files never leave the computer. Old `.xls` files must be saved as `.xlsx` first.
+4. **Name Checker (v3.0.223, split names and middle initials v3.0.225):** compares the new coverage list with the previous coverage list(s) of the same cooperative. You can add **several current lists**; pick which result to show, and use **Download all checked lists** / **Download all check reports** for every list at once. Upload the new list (`.xlsx`, `.xlsm`) and one or more previous lists. A name found in a previous list becomes **Renewal** and its Effectivity date is the previous effectivity date with the year changed to the **year of coverage** (the newest effectivity year in the new list; it can be changed). A name not found becomes **New** and keeps its Effectivity date. Download the checked list (`_CHECKED.xlsx`, a copy of the new list with the Status and Effectivity columns filled; Age, Expiry and Term follow when they are formulas) and a check report (every member with the match found, plus the review lists). It runs in the browser; the files never leave the computer. Old `.xls` files must be saved as `.xlsx` first.
    - Names match ignoring capitals, commas, dots and extra spaces. If a name is in more than one previous list, the latest previous effectivity date is used. Rows whose Status is something else (Denied, Reinstated) are left alone; Denied members of a previous list do not count.
    - The header row, Name, Effectivity, Birthdate and Status columns are found by their header names and can be changed in the file boxes.
    - **Review lists:** possible matches (same birthdate and similar name, same words in another order, or same surname and first name with another middle name; tick the ones that are the same person to make them Renewal), names listed more than once in the new list, New members whose effectivity year is not the year of coverage (optional tick to change the year), and previous members not in the new list.
@@ -44,6 +44,8 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Values are shown exactly as the Google Sheet displays them (percent signs, dates). Empty cells are left out. Header labels come from the sheet, so new columns appear without changing the page. Columns are matched by the header row (NAME OF COOPERATIVE) of each tab, so a new plan tab is picked up too; hidden tabs are ignored.
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+
+**v3.0.268:** Name Checker takes several current lists.
 
 **v3.0.267:** Blue loading block removed; the plain loading note is back.
 

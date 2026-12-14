@@ -5,7 +5,7 @@
   © 2026 Daigo. All rights reserved.
   Copying, redistributing or presenting this work as your own, in whole or in part, is not permitted without the written permission of Daigo.
 -->
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.267</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.268</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#5d6670;--bd:#d5d9df;--ac:#1f5fa8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -683,13 +683,13 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 <div id="ncApp" class="tool-off" aria-label="Name checker">
 <div class="nc-in">
 <h1>Name Checker</h1>
-<p>Checks the names in the new coverage list against the previous coverage list(s). A member found in a previous list becomes <b>Renewal</b> and gets the previous effectivity date with the year changed to the year of coverage. A member not found stays <b>New</b>. The files are processed in your browser and never leave your computer. A page refresh keeps the opened files; they are cleared when you log out or close the tab.</p>
+<p>Checks the names in the current coverage list(s) against the previous coverage list(s). A member found in a previous list becomes <b>Renewal</b> and gets the previous effectivity date with the year changed to the year of coverage. A member not found stays <b>New</b>. The files are processed in your browser and never leave your computer. A page refresh keeps the opened files; they are cleared when you log out or close the tab.</p>
 <div class="nc-grid">
   <div class="nc-drop" id="ncdn">
-    <h2>1. New coverage list</h2>
-    <p class="nc-mut">The list of insured members to check (.xlsx or .xlsm), with its Status and Effectivity columns.</p>
-    <input type="file" id="ncfn" accept=".xlsx,.xlsm" hidden>
-    <button class="p" id="ncpn" type="button">Choose new list</button>
+    <h2>1. Current coverage list(s)</h2>
+    <p class="nc-mut">One or more lists of insured members to check (.xlsx or .xlsm), each with its Status and Effectivity columns. You can add several files; each one is checked against the previous list(s).</p>
+    <input type="file" id="ncfn" accept=".xlsx,.xlsm" multiple hidden>
+    <button class="p" id="ncpn" type="button">Add current list</button>
     <div id="ncnew"></div>
   </div>
   <div class="nc-drop" id="ncdp">
@@ -711,6 +711,8 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 <div class="nc-bar">
   <button class="p" id="ncgo" type="button" disabled>Download checked list</button>
   <button id="ncrep" type="button" disabled>Download check report</button>
+  <button class="p" id="ncgoall" type="button" hidden>Download all checked lists</button>
+  <button id="ncrepall" type="button" hidden>Download all check reports</button>
 </div>
 <details>
   <summary>How names are checked</summary>
@@ -2668,7 +2670,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.267";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.268";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -2896,8 +2898,11 @@ dz.addEventListener('drop',e=>{if(e.dataTransfer.files[0])load(e.dataTransfer.fi
 /* ===== Name Checker (v3.0.223, v3.0.225 split names + middle initial, v3.0.226 middle name missing, v3.0.227 human-like matching): previous list vs new list -> Renewal / New + effectivity year ===== */
 (function(){
 const $=s=>document.querySelector("#ncApp "+s),esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let NEW=null,PREV=[],year=0,yearAuto=true,fixNew=false,acc=new Set(),rej=new Set(),R=null,tok="";
+let NEW=null,NEWS=[],cur=0,PREV=[],year=0,yearAuto=true,fixNew=false,acc=new Set(),rej=new Set(),R=null,tok="";
 const CAP=300;
+/* v3.0.268: several current lists; NEW is the one shown, each list keeps its own accepted / rejected matches */
+const pick=i=>{cur=NEWS.length?Math.max(0,Math.min(i,NEWS.length-1)):0;NEW=NEWS[cur]||null;acc=NEW?NEW.acc:new Set();rej=NEW?NEW.rej:new Set()};
+const clr=()=>{NEWS.forEach(s=>{s.acc.clear();s.rej.clear()})};
 const strOf=c=>{if(!c)return null;const v=c.value;if(v==null)return null;if(typeof v==="string")return v;if(typeof v!=="object"||v instanceof Date)return null;if(Array.isArray(v.richText))return v.richText.map(x=>x.text).join("");if(typeof v.result==="string")return v.result;if(typeof v.text==="string")return v.text;return null};
 const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 const mkD=(y,m,d)=>{if(!(y>=1900&&y<=2200&&m>=1&&m<=12&&d>=1&&d<=31))return null;const t=new Date(Date.UTC(y,m-1,d));return t.getUTCMonth()===m-1?t:null};
@@ -2992,8 +2997,8 @@ async function mkSource(name,buf,role){
 const idbOpen=()=>new Promise((ok,no)=>{const r=indexedDB.open("uwn_nc",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const idbPut=async v=>{const d=await idbOpen();return new Promise((ok,no)=>{const t=d.transaction("f","readwrite");t.objectStore("f").put(v,"cur");t.oncomplete=()=>{d.close();ok()};t.onerror=()=>{d.close();no(t.error)};t.onabort=()=>{d.close();no(t.error)}})};
 const idbGet=async()=>{const d=await idbOpen();return new Promise((ok,no)=>{const q=d.transaction("f").objectStore("f").get("cur");q.onsuccess=()=>{d.close();ok(q.result)};q.onerror=()=>{d.close();no(q.error)}})};
-const all=()=>[NEW].concat(PREV).filter(Boolean);
-const mem=window.uwnMem("uwn_nc",()=>tok&&all().length?{tok,year,auto:yearAuto,fix:fixNew,acc:[...acc],rej:[...rej],sel:all().map(s=>({sh:s.sheet,n:s.cfg.name,e:s.cfg.eff,t:s.cfg.st,b:s.cfg.bd,g:s.cfg.sx}))}:null);
+const all=()=>NEWS.concat(PREV);
+const mem=window.uwnMem("uwn_nc",()=>tok&&all().length?{tok,cur,year,auto:yearAuto,fix:fixNew,acc:[...acc],rej:[...rej],sel:all().map(s=>({a:s.role==="n"?[...s.acc]:void 0,r:s.role==="n"?[...s.rej]:void 0,sh:s.sheet,n:s.cfg.name,e:s.cfg.eff,t:s.cfg.st,b:s.cfg.bd,g:s.cfg.sx}))}:null);
 function persist(){
   if(!window.indexedDB||!all().length){tok="";mem.now();return}
   tok=Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -3127,7 +3132,7 @@ function card(s,id){
 const tbl=(head,body)=>'<div class="nc-wrap"><table><tr>'+head.map(h=>"<th>"+h+"</th>").join("")+"</tr>"+body+"</table></div>";
 const more=(n)=>n>CAP?'<p class="nc-mut" style="margin-top:8px">Showing the first '+CAP+" of "+n.toLocaleString()+". The check report lists all of them.</p>":"";
 function render(){
-  $("#ncnew").innerHTML=NEW?card(NEW,"n"):"";
+  $("#ncnew").innerHTML=NEWS.map((s,i)=>card(s,"n"+i)).join("");
   $("#ncprev").innerHTML=PREV.map((s,i)=>card(s,String(i))).join("");
   $("#ncyear").value=year||"";$("#ncfix").checked=fixNew;
   $("#ncyh").textContent=NEW&&yearAuto&&year?"The year of coverage is the newest effectivity year in the new list. Change it if the coverage is for another year.":"";
@@ -3152,7 +3157,9 @@ function render(){
     if(R.yf.length)h+='<details><summary>New members whose effectivity year is not '+year+' ('+R.yf.length.toLocaleString()+')</summary><p class="nc-mut" style="margin-top:8px">'+(fixNew?"The year is changed to "+year+" in the downloaded list.":"They are not changed. Tick the option under Settings to change their year to "+year+".")+"</p>"+tbl(["Row","Name","Effectivity",fixNew?"Becomes":""],R.yf.slice(0,CAP).map(n=>"<tr><td>"+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.eff)+"</td><td>"+(fixNew?fmt(n.newEff):"")+"</td></tr>").join(""))+more(R.yf.length)+"</details>";
     if(R.nin.length)h+='<details><summary>Members of the previous list(s) not in the new list ('+R.nin.length.toLocaleString()+')</summary>'+tbl(["Name","Previous list","Effectivity"],R.nin.slice(0,CAP).map(p=>"<tr><td>"+esc(p.raw)+"</td><td>"+esc(arOf(PREV[p.src].name))+"</td><td>"+fmt(p.eff)+"</td></tr>").join(""))+more(R.nin.length)+"</details>";
   }
+  if(NEWS.length>1)h='<label class="nc-f" style="margin-top:14px"><span>Show the result for</span><select data-cur="1">'+NEWS.map((s,i)=>'<option value="'+i+'"'+(i===cur?" selected":"")+">"+esc(s.name)+"</option>").join("")+"</select></label>"+h;
   $("#ncres").innerHTML=h;
+  {const ga=$("#ncgoall"),ra=$("#ncrepall");ga.hidden=ra.hidden=NEWS.length<2;ga.disabled=ra.disabled=!PREV.length}
   $("#ncgo").disabled=!R||!R.rows.length;$("#ncrep").disabled=!R||!R.rows.length;
   mem.later();
 }
@@ -3173,30 +3180,31 @@ async function addFiles(files,role){
     try{
       const buf=await f.arrayBuffer(),keep=buf.slice(0),s=await mkSource(f.name,buf,role);
       s.buf=keep;
-      if(role==="n"){NEW=s;yearAuto=true;acc.clear();rej.clear()}else{PREV.push(s);acc.clear();rej.clear()}
+      if(role==="n"){s.acc=new Set();s.rej=new Set();NEWS.push(s);pick(NEWS.length-1);yearAuto=true;clr()}else{PREV.push(s);clr()}
     }catch(err){status("Couldn’t open "+f.name+". Check that it is a valid Excel workbook (.xlsx).",1);return}
   }
   refresh(true);
-  status(R?"Checked "+R.rows.length.toLocaleString()+" members: "+R.ren.toLocaleString()+" Renewal, "+R.nw.toLocaleString()+" New.":"Opened. Add the other list to run the check.");
+  status(R?(NEWS.length>1?"Showing "+NEW.name+". ":"")+"Checked "+R.rows.length.toLocaleString()+" members: "+R.ren.toLocaleString()+" Renewal, "+R.nw.toLocaleString()+" New.":"Opened. Add the other list to run the check.");
 }
 $("#ncpn").onclick=()=>$("#ncfn").click();
 $("#ncpp").onclick=()=>$("#ncfp").click();
-$("#ncfn").onchange=e=>{const f=[...e.target.files];e.target.value="";addFiles(f.slice(0,1),"n")};
+$("#ncfn").onchange=e=>{const f=[...e.target.files];e.target.value="";addFiles(f,"n")};
 $("#ncfp").onchange=e=>{const f=[...e.target.files];e.target.value="";addFiles(f,"p")};
 [["#ncdn","n"],["#ncdp","p"]].forEach(([id,role])=>{
   const z=$(id);
   ["dragover","dragenter"].forEach(v=>z.addEventListener(v,e=>{e.preventDefault();z.classList.add("over")}));
   ["dragleave","drop"].forEach(v=>z.addEventListener(v,e=>{e.preventDefault();z.classList.remove("over")}));
-  z.addEventListener("drop",e=>{const f=[...e.dataTransfer.files];if(f.length)addFiles(role==="n"?f.slice(0,1):f,role)});
+  z.addEventListener("drop",e=>{const f=[...e.dataTransfer.files];if(f.length)addFiles(f,role)});
 });
 
 /* ---- changes on the screen ---- */
 document.getElementById("ncApp").addEventListener("change",e=>{
   const t=e.target;
+  if(t.dataset.cur){pick(+t.value);yearAuto=true;refresh(false);return}
   if(t.dataset.k){
-    const s=t.dataset.s==="n"?NEW:PREV[+t.dataset.s];if(!s)return;
+    const s=t.dataset.s[0]==="n"?NEWS[+t.dataset.s.slice(1)]:PREV[+t.dataset.s];if(!s)return;
     if(t.dataset.k==="sheet")setSheet(s,+t.value);else{s.cfg[t.dataset.k]=+t.value;readRows(s)}
-    acc.clear();rej.clear();refresh(false);return;
+    clr();refresh(false);return;
   }
   if(t.dataset.ra){if(t.checked)rej.delete(t.dataset.ra);else rej.add(t.dataset.ra);compute();render();return}
   if(t.dataset.pa){
@@ -3208,8 +3216,8 @@ document.getElementById("ncApp").addEventListener("change",e=>{
 });
 document.getElementById("ncApp").addEventListener("click",e=>{
   const b=e.target.closest("[data-rm]");if(!b)return;
-  if(b.dataset.rm==="n")NEW=null;else PREV.splice(+b.dataset.rm,1);
-  acc.clear();rej.clear();refresh(true);status(NEW||PREV.length?"File removed.":"");
+  if(b.dataset.rm[0]==="n"){NEWS.splice(+b.dataset.rm.slice(1),1);pick(cur)}else PREV.splice(+b.dataset.rm,1);
+  clr();refresh(true);status(NEWS.length||PREV.length?"File removed.":"");
 });
 
 /* ---- downloads ---- */
@@ -3269,6 +3277,19 @@ async function dlReport(){
     await send(NEW.base+"_CHECK_REPORT.xlsx",new Blob([buf],{type:XT}),": "+R.rows.length.toLocaleString()+" members.");
   }catch(err){status("Couldn’t build the report.",1)}
 }
+async function dlAll(kind){
+  const keep=cur,btn=$(kind==="r"?"#ncrepall":"#ncgoall");btn.disabled=true;let n=0;
+  for(let i=0;i<NEWS.length;i++){
+    pick(i);yearAuto=true;autoYear();compute();
+    if(!R||!R.rows.length)continue;
+    status("Building "+(i+1)+" of "+NEWS.length+": "+NEW.name+"…");await new Promise(r=>setTimeout(r,30));
+    await(kind==="r"?dlReport():dlChecked());n++;
+  }
+  pick(keep);yearAuto=true;refresh(false);btn.disabled=!PREV.length;
+  status(n?"Done: "+n+" "+(kind==="r"?"check report":"checked list")+(n===1?"":"s")+" downloaded.":"Nothing to download yet. Add the previous list(s) and choose the columns.",!n)
+}
+$("#ncgoall").onclick=()=>dlAll("c");
+$("#ncrepall").onclick=()=>dlAll("r");
 $("#ncgo").onclick=async()=>{$("#ncgo").disabled=true;status("Building the checked list…");await new Promise(r=>setTimeout(r,30));await dlChecked();$("#ncgo").disabled=!R||!R.rows.length};
 $("#ncrep").onclick=async()=>{$("#ncrep").disabled=true;status("Building the check report…");await new Promise(r=>setTimeout(r,30));await dlReport();$("#ncrep").disabled=!R||!R.rows.length};
 
@@ -3278,15 +3299,16 @@ render();
   if(!window.indexedDB||!window.ExcelJS)return;
   const m=window.uwnMemLoad("uwn_nc");if(!m||!m.tok)return;
   const r=await idbGet();if(!r||r.tok!==m.tok||!Array.isArray(r.files)||!r.files.length)return;
-  for(const f of r.files){const s=await mkSource(f.name,f.buf.slice(0),f.role);s.buf=f.buf;if(f.role==="n")NEW=s;else PREV.push(s)}
+  for(const f of r.files){const s=await mkSource(f.name,f.buf.slice(0),f.role);s.buf=f.buf;if(f.role==="n"){s.acc=new Set();s.rej=new Set();NEWS.push(s)}else PREV.push(s)}
   tok=m.tok;year=+m.year||0;yearAuto=m.auto!==false;fixNew=!!m.fix;
-  acc=new Set(Array.isArray(m.acc)?m.acc.filter(x=>typeof x==="string"):[]);rej=new Set(Array.isArray(m.rej)?m.rej.filter(x=>typeof x==="string"):[]);
+  const ss=a=>new Set(Array.isArray(a)?a.filter(x=>typeof x==="string"):[]);
   all().forEach((s,i)=>{const v=Array.isArray(m.sel)?m.sel[i]:null;if(!v)return;
+    if(s.role==="n"){s.acc=ss("a" in v?v.a:(s===NEWS[0]?m.acc:[]));s.rej=ss("r" in v?v.r:(s===NEWS[0]?m.rej:[]))}
     if(Number.isInteger(v.sh)&&v.sh>=0&&v.sh<s.wb.worksheets.length&&v.sh!==s.sheet)setSheet(s,v.sh);
     const ok=n=>Number.isInteger(n)&&n>=0&&n<=s.cfg.labels.length;
     if(ok(v.n))s.cfg.name=v.n;if(ok(v.e))s.cfg.eff=v.e;if(ok(v.b))s.cfg.bd=v.b;if(ok(v.t))s.cfg.st=v.t;if(ok(v.g))s.cfg.sx=v.g;
     readRows(s)});
-  refresh(false);status("Restored the opened files after the page refresh.");
+  pick(Number.isInteger(m.cur)?m.cur:0);refresh(false);status("Restored the opened files after the page refresh.");
 }catch(e){}})();
 })();
 </script>
