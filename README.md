@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.275
+**Current version:** v3.0.276
 
 ## Tools
 
@@ -44,6 +44,8 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Values are shown exactly as the Google Sheet displays them (percent signs, dates). Empty cells are left out. Header labels come from the sheet, so new columns appear without changing the page. Columns are matched by the header row (NAME OF COOPERATIVE) of each tab, so a new plan tab is picked up too; hidden tabs are ignored.
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+
+**v3.0.276:** "Print / PDF" button renamed Print all.
 
 **v3.0.275:** Print PR only button has an icon.
 
@@ -178,7 +180,7 @@ The **Summary Report** button at the top (next to Underwriting Tools) opens a li
 
 - **Letter types by category:** Confirmation of Coverage (CL), I-CARD, Underpayment, Premium Refund, Deficiency, Request for FME, Payment for Underpayment (Approval), Late Remittance, Certificate of No Previous Coverage, Renewal Notice, Authority to Deduct (ATD), Transmittal, Cancellation, Multiple Discrepancies (combined sections), and Customized Letter (a blank letter with your own title, text, optional reference and tables with any number of rows and columns).
 - **Live letter preview** that paginates like the printed letter. The preview stays blank until a letter type is chosen. Names of insured in the letter tables are shown in proper case.
-- **Downloads:** Word (`.docx`), Save letter as PDF, Excel request form (`.xlsx`), Save request form as PDF, and Print / PDF, Print letter only, and Print PR only (the request for payment form). In the request for payment form, the Reason and Particulars of each member can be typed freely. Its reference line shows the letter's A.R. / S.I. / C.R. number and date; if the letter was filled in with the 1CISP invoice number and date instead, those are shown.
+- **Downloads:** Word (`.docx`), Save letter as PDF, Excel request form (`.xlsx`), Save request form as PDF, and Print all, Print letter only, and Print PR only (the request for payment form). In the request for payment form, the Reason and Particulars of each member can be typed freely. Its reference line shows the letter's A.R. / S.I. / C.R. number and date; if the letter was filled in with the 1CISP invoice number and date instead, those are shown.
 - **Underpayment amounts** are rounded to 2 decimals per member, so the total, service fee and net add up.
 - **Refund sentence in combined letters (v3.0.222):** in Multiple Discrepancies and the report-style combined letter, with the closing sentence set to Refund, the sentence (for example *The Total Net Premium Refund will be returned to your office within fifteen (15) days.*) now sits right after the last refund table (and its summary), before the other sections such as Late Remittance. It stays at the end only when every section is refund-related.
 - **Refund ending sentence:** with *Returned to your office (15 days)* selected, a net refund of ₱1,000 or less says *Please deduct ... refund on your next remittance* instead; the grey text in the manual box shows the wording the letter really uses. Choose *Always returned to your office (15 days)* to keep the 15-day wording for any amount, or type your own sentence in the box.
