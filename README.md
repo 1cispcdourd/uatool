@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.281
+**Current version:** v3.0.282
 
 ## Tools
 
@@ -48,6 +48,8 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Values are shown exactly as the Google Sheet displays them (percent signs, dates). Empty cells are left out. Header labels come from the sheet, so new columns appear without changing the page. Columns are matched by the header row (NAME OF COOPERATIVE) of each tab, so a new plan tab is picked up too; hidden tabs are ignored.
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+
+**v3.0.282:** FICCO SRRS matches the WAO JCTA table. Single and joint sheets of any plan are added together (SII PREFERRED, LPPI GC). Adjustments also come from the SUMMARY BREAKDOWN total of each plan when the sheet footer has none. A blank or "Others" gender counts as Female unless the first name is one clear male name. Upgraded members keep the status written in the sheet. Empty numbered sheets (TRINITY) give no warning.
 
 **v3.0.281:** FICCO SRRS matches the DAVAO JCTA table. Premium is the net premium per gender (the CISP / net column that adds up to the sheet footer), and the adjustment is filled (Adjust. column, copied with the block). KOOPAMILYA adds MBA and MBA UPGRADED (upgraded members count as Renewal). Gender "Others" or blank counts as Female; a new tick box switches on the guess from the first name. Status: blank or R = Renewal, N or any other word = New. The Status of Coverage column is found even when a Marital Status column is first.
 
