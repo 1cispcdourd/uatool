@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.279
+**Current version:** v3.0.280
 
 ## Tools
 
@@ -48,6 +48,8 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Values are shown exactly as the Google Sheet displays them (percent signs, dates). Empty cells are left out. Header labels come from the sheet, so new columns appear without changing the page. Columns are matched by the header row (NAME OF COOPERATIVE) of each tab, so a new plan tab is picked up too; hidden tabs are ignored.
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+
+**v3.0.280:** FICCO SRRS always finds a gender from the name when the sheet has none (known names, a first name stuck to the middle name, then word endings); weak guesses are listed first for checking. Status: R = Renewal, N, blank or any other word / letter = New. Numbered rows without a name are skipped.
 
 **v3.0.279:** FICCO SRRS reads sheets without a summary block above the list (DAVAO). Members, sum insured and premium are counted from the list; the net premium comes from the sheet footer. Whole files are read, not just the first 90 rows. Status N / R is read correctly. SII and LPPI single + joint sheets are added together.
 

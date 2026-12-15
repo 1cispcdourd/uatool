@@ -5,7 +5,7 @@
   © 2026 Daigo. All rights reserved.
   Copying, redistributing or presenting this work as your own, in whole or in part, is not permitted without the written permission of Daigo.
 -->
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.279</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.280</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#5d6670;--bd:#d5d9df;--ac:#1f5fa8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -298,7 +298,7 @@ body.lk #cvApp{display:none!important}
 #cvApp #cvSt{min-height:1.5em;margin:8px 0 0;font-size:13px;color:var(--mu)}#cvApp #cvSt.er{color:var(--ns-err);font-weight:600}#cvApp #cvSt.ok{color:var(--ns-f);font-weight:600}
 #cvApp #cvLog{font-size:12px;color:var(--mu);max-height:150px;overflow:auto;margin-top:6px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace}
 @media print{#nsApp,#cvApp,#ncApp,#rsApp,#pcApp,#faqApp,#agApp,#srApp,.top .tl,.top #srDd{display:none!important}}
-/* ===== FICCO SRRS - FICCO Smart Remittance Review System (v3.0.279) ===== */
+/* ===== FICCO SRRS - FICCO Smart Remittance Review System (v3.0.280) ===== */
 #rsApp{padding:16px}
 #rsApp .rs-in{max-width:1100px;margin:0 auto}
 #rsApp h1{font-size:clamp(22px,4vw,30px);line-height:1.15;margin:0 0 4px;font-weight:700}
@@ -2740,7 +2740,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.279";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.280";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -4836,7 +4836,7 @@ const ok=e.tagName==="LABEL"&&!e.querySelector("textarea,input[type=checkbox],in
 const later=()=>{clearTimeout(t);t=setTimeout(lay,30)};
 new MutationObserver(later).observe(f,{childList:true});f.addEventListener("change",later);f.addEventListener("click",later);later()})();
 </script><script>
-/* ===== FICCO SRRS - FICCO Smart Remittance Review System (v3.0.279) ===== */
+/* ===== FICCO SRRS - FICCO Smart Remittance Review System (v3.0.280) ===== */
 (function(){
 'use strict';
 const MON={};
@@ -4890,7 +4890,7 @@ const MON={};
       }
     }
     if (hr < 0) return null;
-    // the member number column ("No.") is column A on most sheets, column B on some (v3.0.279)
+    // the member number column ("No.") is column A on most sheets, column B on some (v3.0.280)
     let nc = 0; (rows[hr] || []).forEach((v, c) => { if (!nc && /^no\.?$/i.test(txt(v).trim())) nc = c; });
     const isMem = row => { const a = (row || [])[nc]; return (isNum(a) && a >= 1) || (typeof a === 'string' && /^\d+$/.test(a.trim())); };
     const blocks = [];
@@ -5006,7 +5006,7 @@ const MON={};
     for (const plan of Object.keys(cand)) {
       const list = cand[plan].filter(x => x.parsed && x.parsed.last);
       if (!list.length) {
-        // no summary block above the list (totals at the bottom, or none): count from the member list itself (v3.0.279)
+        // no summary block above the list (totals at the bottom, or none): count from the member list itself (v3.0.280)
         const fb = cand[plan].filter(x => x.parsed && x.parsed.members);
         if (!fb.length) continue;
         let use = fb;
@@ -5063,10 +5063,26 @@ function sgGuess(fn){
  if(/(a|ie|ette|elle|ine|lyn|lynn|ann|anne|een|ia|ica)$/.test(w))return"F";
  if(/(o|ito|ardo|ando|ero|ino|ric|rick|ard|ert|vin|win|ton|son|don|ldo)$/.test(w))return"M";
  return""}
+/* always gives M or F (v3.0.280): known names first, then a name stuck to the middle name (ChasieMelicor), then word endings; low = a weak guess */
+const SGX_M=new Set("jesus jerald jory joe mc jacob dewey zephaniah jaelen kalix hendrick florian yhohan aquiles renvir ian kim angelo aaron abner allan alvin amado andres angelito arnel arturo benjie bong boy bryan carl cj clark clyde dennis dexter dionisio edgar eduardo elmer emmanuel erwin eric ernesto felix fernando francis frederick gabriel gerald gerry glenn gregorio harold henry herbert isaac ivan jacinto jake jerry jessie joemar jomar jonel jovan joven julius kevin kenneth lawrence leo leonardo lloyd marvin melvin nathaniel neil nelson nestor nilo noli norman oscar pablo patrick paul peter philip raymond reynante richard rico rodel rodrigo roel rogelio roland rommel ronald rowel rudy russell sammy samuel santiago sergio shane stephen teodoro tomas vicente victor vincent virgilio wilfredo william zaldy".split(" "));
+const SGX_F=new Set("tiffany lorelyn marilou aleyah kariah jillian abish precious princess eunice jasmin jaz jazel hazel fe grace joy joyce kate kristine kristel lyn lyka lorna lorena maricel marites marilyn merlita mercy michelle mildred nenita nora ofelia pacita pamela rachel rebecca regina rhea rosalie rosario rowena ruby ruth sheila shiela sharon sherly shirley sofia sonia teresita tessie trinidad vanessa venus vilma wilma yolanda zenaida zeny floramie fritchie bernadeth analyn".split(" "));
+function sgGuessAuto(raw){
+ let t=String(raw||"").toLowerCase().replace(/\bitf\b.*$/,"").replace(/joint.*$/,"").replace(/[\/].*$/,"").replace(/[^a-zñ ]/g," ").replace(/\s+/g," ").trim();
+ if(!t)return{g:"F",low:true};
+ const g0=sgGuess(t);if(g0)return{g:g0};
+ const tk=t.split(" ").filter(w=>w.length>1);let m=0,f=0;
+ const fin=w=>{if(SGU.has(w))return;if(SGX_M.has(w)||SGM.has(w))m++;else if(SGX_F.has(w)||SGF.has(w))f++;else{let best="",bg="";
+   const ps=[SGM,SGX_M,SGF,SGX_F];for(let i=0;i<4;i++)for(const n of ps[i])if(n.length>=4&&n.length<w.length&&w.startsWith(n)&&n.length>best.length&&!SGU.has(n)){best=n;bg=i<2?"M":"F"}
+   if(bg==="M")m++;else if(bg==="F")f++}};
+ tk.forEach(fin);if(m!==f)return{g:m>f?"M":"F"};
+ const w=tk[0]||"";
+ if(/(a|ie|ette|elle|ine|lyn|lynn|ann|anne|een|ia|ica|lou|ah|ina|ita|ela|ola|ana|ena|ice|ess|ley|ey)$/.test(w))return{g:"F",low:true};
+ if(/(o|ito|ardo|ando|ero|ino|ric|rick|ard|ert|vin|win|ton|son|don|ldo|es|us|el|an|on|er|ng|ph|ck|th|ro|io|eo)$/.test(w))return{g:"M",low:true};
+ return{g:"F",low:true}}
 function sgNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^a-z]/g,"");return /^(m|male)$/.test(t)?"M":/^(f|female)$/.test(t)?"F":""}
 
-  /* ---- member list: auto gender and status (v3.0.279) ---- */
-  const stOf = v => { const t = txt(v).toLowerCase().replace(/[^a-z]/g, ''); return (t === 'n' || /^new/.test(t)) ? 'New' : /^reinst/.test(t) ? 'Reinstated' : 'Renewal'; };
+  /* ---- member list: auto gender and status (v3.0.280) ---- */
+  const stOf = v => { const t = txt(v).toLowerCase().replace(/[^a-z]/g, ''); return (t === 'r' || /^ren/.test(t)) ? 'Renewal' : /^reinst/.test(t) ? 'Reinstated' : 'New'; };   // R / Renewal = Renewal, N / New, blank or any other word or letter = New (v3.0.280)
   /* amount columns found by their header words (used when the sheet has no summary block above the list) */
   const SI_RE = [/sum\s*insured/i, /amount\s*of\s*coverage/i, /coverage\s*amount/i];
   const PR_RE = [/net\s*prem/i, /premium\s*due/i, /premium\s*paid/i, /gross\s*prem/i, /^\s*premium\s*$/i];
@@ -5093,7 +5109,9 @@ function sgNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^
       if (fn < 0 && first.includes(',')) first = first.split(',').slice(1).join(' ');
       const typed = sgNorm(row[g]);
       const name = ((ln >= 0 ? txt(row[ln]) + ', ' : '') + (fn >= 0 ? txt(row[fn]) : txt(row[nm]))).trim();
-      list.push({ r: r + 1, name, typed, g: typed || sgGuess(first), auto: !typed, st: sc >= 0 ? stOf(row[sc]) : 'Renewal', row });
+      if (!name.replace(/[,\s]/g, '')) continue;   // numbered row without a name (empty joint sheet rows)
+      const ga = typed ? { g: typed } : sgGuessAuto(first);
+      list.push({ r: r + 1, name, typed, g: ga.g, low: !!ga.low, auto: !typed, st: sc >= 0 ? stOf(row[sc]) : 'Renewal', row });
     }
     if (!list.length) return null;
     const maxC = Math.min(60, Math.max.apply(null, list.map(m => m.row.length)));
@@ -5256,22 +5274,22 @@ async function copy(text, what) {
   say('Copied ' + what + '. Click the cell in the Google Sheet and press Ctrl+V.');
 }
 
-/* member list check (v3.0.279): counts the members itself, identifies a missing gender from the first name, status blank or other = Renewal */
+/* member list check (v3.0.280): counts the members itself, identifies a missing gender from the first name, status R = Renewal, N or blank or any other = New */
 function memberCheck(b, r) {
   const rowsH = [], det = [];
   C.PLANS.forEach(pl => {
     const p = r.plans[pl]; if (!p || !p.list) return;
     const ml = p.list, t = C.tally(ml, k => ovr[b + '|' + pl + '|' + k]), same = t.mc === p.mc && t.fc === p.fc;
     rowsH.push('<tr><td>' + pl + '</td><td class="n">' + t.n + '</td><td class="n">' + t.mc + '</td><td class="n">' + t.fc + '</td><td class="n">' + (t.aM + t.aF) + '</td><td class="n">' + t.unk.length + '</td><td class="n">' + t.st.New + '</td><td class="n">' + t.st.Renewal + '</td><td class="n">' + t.st.Reinstated + '</td><td>'
-      + (same ? '<span class="rs-ok">file agrees</span>' : '<span class="rs-chk">file shows ' + (p.mc || 0) + ' M / ' + (p.fc || 0) + ' F</span>') + (ml.ok ? '' : ' <span class="rs-chk">amount columns not matched, file amounts kept</span>') + (ml.hasStatus ? '' : ' <span class="rs-chk">no Status column, all Renewal</span>') + '</td></tr>');
-    const rev = ml.rows.filter(m => m.auto).sort((x, y) => (x.g ? 1 : 0) - (y.g ? 1 : 0));
-    if (rev.length) det.push('<details><summary>' + pl + ': ' + rev.length + ' without M / F in the list (' + t.unk.length + ' not identified)</summary><div class="rs-wrap"><table><tbody>'
+      + (same ? '<span class="rs-ok">file agrees</span>' : '<span class="rs-chk">file shows ' + (p.mc || 0) + ' M / ' + (p.fc || 0) + ' F</span>') + (ml.ok ? '' : ' <span class="rs-chk">amount columns not matched, file amounts kept</span>') + (ml.hasStatus ? '' : ' <span class="rs-chk">no Status column, New not counted</span>') + '</td></tr>');
+    const rev = ml.rows.filter(m => m.auto).sort((x, y) => (y.low ? 1 : 0) - (x.low ? 1 : 0));
+    if (rev.length) det.push('<details><summary>' + pl + ': ' + rev.length + ' without M / F in the list (' + rev.filter(m => m.low).length + ' weak guesses, please check)</summary><div class="rs-wrap"><table><tbody>'
       + rev.slice(0, 80).map(m => { const k = b + '|' + pl + '|' + m.r, v = ovr[b + '|' + pl + '|' + m.r] || m.g;
-        return '<tr><td>row ' + (m.r % 100000) + '</td><td>' + esc(m.name) + '</td><td><select data-ov="' + esc(b + '|' + pl + '|' + m.r) + '" aria-label="Gender of ' + esc(m.name) + '"><option value=""' + (v ? '' : ' selected') + '>?</option><option' + (v === 'M' ? ' selected' : '') + '>M</option><option' + (v === 'F' ? ' selected' : '') + '>F</option></select></td></tr>'; }).join('')
+        return '<tr><td>row ' + (m.r % 100000) + (m.low ? ' (weak guess)' : '') + '</td><td>' + esc(m.name) + '</td><td><select data-ov="' + esc(b + '|' + pl + '|' + m.r) + '" aria-label="Gender of ' + esc(m.name) + '"><option value=""' + (v ? '' : ' selected') + '>?</option><option' + (v === 'M' ? ' selected' : '') + '>M</option><option' + (v === 'F' ? ' selected' : '') + '>F</option></select></td></tr>'; }).join('')
       + '</tbody></table></div>' + (rev.length > 80 ? '<p class="rs-mut">Showing the first 80.</p>' : '') + '</details>');
   });
   if (!rowsH.length) return '<p class="rs-mut">The member lists could not be read from these files, so the figures of the file summaries are used.</p>';
-  return '<h2>Member list check</h2><p><label><input type="checkbox" data-uselist="1"' + (useList ? ' checked' : '') + '> Count Male / Female, amounts and New from the member list (gender found from the first name when missing, blank or other status = Renewal)</label></p>'
+  return '<h2>Member list check</h2><p><label><input type="checkbox" data-uselist="1"' + (useList ? ' checked' : '') + '> Count Male / Female, amounts and New from the member list (gender found from the first name when missing; status R = Renewal, N, blank or any other = New)</label></p>'
     + '<div class="rs-wrap"><table><thead><tr><th>Plan</th><th class="n">Listed</th><th class="n">Male</th><th class="n">Female</th><th class="n">Gender found</th><th class="n">Not identified</th><th class="n">New</th><th class="n">Renewal</th><th class="n">Reinstated</th><th>Check</th></tr></thead><tbody>' + rowsH.join('') + '</tbody></table></div>' + det.join('');
 }
 
