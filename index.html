@@ -5,7 +5,7 @@
   © 2026 Daigo. All rights reserved.
   Copying, redistributing or presenting this work as your own, in whole or in part, is not permitted without the written permission of Daigo.
 -->
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.278</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.279</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#5d6670;--bd:#d5d9df;--ac:#1f5fa8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -298,7 +298,7 @@ body.lk #cvApp{display:none!important}
 #cvApp #cvSt{min-height:1.5em;margin:8px 0 0;font-size:13px;color:var(--mu)}#cvApp #cvSt.er{color:var(--ns-err);font-weight:600}#cvApp #cvSt.ok{color:var(--ns-f);font-weight:600}
 #cvApp #cvLog{font-size:12px;color:var(--mu);max-height:150px;overflow:auto;margin-top:6px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace}
 @media print{#nsApp,#cvApp,#ncApp,#rsApp,#pcApp,#faqApp,#agApp,#srApp,.top .tl,.top #srDd{display:none!important}}
-/* ===== FICCO SRRS - FICCO Smart Remittance Review System (v3.0.278) ===== */
+/* ===== FICCO SRRS - FICCO Smart Remittance Review System (v3.0.279) ===== */
 #rsApp{padding:16px}
 #rsApp .rs-in{max-width:1100px;margin:0 auto}
 #rsApp h1{font-size:clamp(22px,4vw,30px);line-height:1.15;margin:0 0 4px;font-weight:700}
@@ -2740,7 +2740,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.278";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.279";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -4836,7 +4836,7 @@ const ok=e.tagName==="LABEL"&&!e.querySelector("textarea,input[type=checkbox],in
 const later=()=>{clearTimeout(t);t=setTimeout(lay,30)};
 new MutationObserver(later).observe(f,{childList:true});f.addEventListener("change",later);f.addEventListener("click",later);later()})();
 </script><script>
-/* ===== FICCO SRRS - FICCO Smart Remittance Review System (v3.0.278) ===== */
+/* ===== FICCO SRRS - FICCO Smart Remittance Review System (v3.0.279) ===== */
 (function(){
 'use strict';
 const MON={};
@@ -4890,13 +4890,15 @@ const MON={};
       }
     }
     if (hr < 0) return null;
+    // the member number column ("No.") is column A on most sheets, column B on some (v3.0.279)
+    let nc = 0; (rows[hr] || []).forEach((v, c) => { if (!nc && /^no\.?$/i.test(txt(v).trim())) nc = c; });
+    const isMem = row => { const a = (row || [])[nc]; return (isNum(a) && a >= 1) || (typeof a === 'string' && /^\d+$/.test(a.trim())); };
     const blocks = [];
     let started = false, members = false;
     const labels = {};
     for (let r = hr + 1; r < Math.min(rows.length, hr + 14); r++) {
       const row = rows[r] || [];
-      const a = row[0];
-      if ((isNum(a) && a >= 1) || (typeof a === 'string' && /^\d+$/.test(a.trim()))) { members = true; break; }   // first member row
+      if (isMem(row)) { members = true; break; }   // first member row
       const at = i => (isNum(row[i]) ? row[i] : null);
       const hasM = at(g) !== null && at(g + 1) !== null;
       // the female block starts 3 columns after the male one, or 4 when a spacer column sits between them
@@ -4926,12 +4928,12 @@ const MON={};
         mc: validM ? at(g) : 0, msa: validM ? at(g + 1) : 0, mp: validM ? at(g + 2) || 0 : 0,
         fc: validF ? at(f) : 0, fsa: validF ? at(f + 1) : 0, fp: validF ? at(f + 2) : 0, extra });
     }
-    if (!members) for (let r = hr + 1; r < Math.min(rows.length, 60) && !members; r++) { const a = (rows[r] || [])[0]; if ((isNum(a) && a >= 1) || (typeof a === 'string' && /^\d+$/.test(a.trim()))) members = true; }
+    if (!members) for (let r = hr + 1; r < Math.min(rows.length, 60) && !members; r++) if (isMem(rows[r])) members = true;
     // a male-only row right after a row that has female cells is the totals row: drop it
     // the male-only row under the table (right after a row that has female cells) is a totals row: drop it (the last block only)
     const kept = blocks.filter((b, i) => !(i === blocks.length - 1 && i > 0 && b.hasM && !b.hasF && blocks[i - 1].hasF));
-    if (!kept.length) return { hr: hr + 1, g, kept: [], last: null, members, labels };
-    return { hr: hr + 1, g, kept, last: kept[kept.length - 1], members, labels };
+    if (!kept.length) return { hr: hr + 1, g, nc, kept: [], last: null, members, labels };
+    return { hr: hr + 1, g, nc, kept, last: kept[kept.length - 1], members, labels };
   }
 
   function visibleSheets(wb) {
@@ -5003,7 +5005,31 @@ const MON={};
     const plans = {};
     for (const plan of Object.keys(cand)) {
       const list = cand[plan].filter(x => x.parsed && x.parsed.last);
-      if (!list.length) { const m = cand[plan].find(x => x.parsed && x.parsed.members); if (m) notes.push(`${plan}: sheet "${m.sheet}" has members but no summary block, check it`); continue; }
+      if (!list.length) {
+        // no summary block above the list (totals at the bottom, or none): count from the member list itself (v3.0.279)
+        const fb = cand[plan].filter(x => x.parsed && x.parsed.members);
+        if (!fb.length) continue;
+        let use = fb;
+        if (!(['SII', 'LPPI'].includes(plan) && fb.every(x => /single|joint/i.test(x.sheet)))) {
+          fb.forEach(x => { x.ml = readMembers(x.rows, x.parsed, null, 0); });
+          use = [fb.filter(x => x.ml).sort((a, b) => b.ml.rows.length - a.ml.rows.length)[0]].filter(Boolean);
+          if (fb.length > 1 && use.length) notes.push(`${plan}: used "${use[0].sheet}" (most members); also found ${fb.filter(x => x !== use[0]).map(x => '"' + x.sheet + '"').join(', ')}`);
+        }
+        const rowsAll = []; let ok = true, hasStatus = false, scale = 1, netCol = false, srcs = [];
+        use.forEach((x, k) => { const ml = x.ml || readMembers(x.rows, x.parsed, null, k); if (!ml) return;
+          if (!ml.ok) ok = false; hasStatus = hasStatus || ml.hasStatus; netCol = netCol || ml.netCol;
+          rowsAll.push.apply(rowsAll, ml.rows); srcs.push(x.sheet.trim());
+          if (use.length === 1) { const f = footNet(x.rows, ml.last); const gross = ml.rows.reduce((q, m) => q + m.pr, 0);
+            if (f.comm && !ml.netCol && f.net !== null && gross > 0) scale = f.net / gross; } });
+        if (!rowsAll.length) { notes.push(`${plan}: sheet "${fb[0].sheet}" has members but no summary block, check it`); continue; }
+        const ml = { rows: rowsAll, hasStatus, ok, scale, netCol };
+        const t = tally(ml, () => '');
+        plans[plan] = { mc: t.mc, msa: t.msa, mp: t.mp, fc: t.fc, fsa: t.fsa, fp: t.fp, nw: hasStatus ? t.st.New : 0, src: `${srcs.join(' + ')}, counted from the member list`, list: ml, fromList: true };
+        if (!ok) notes.push(`${plan}: the amount columns of "${srcs[0]}" were not found, check the amounts`);
+        if (t.unk.length) notes.push(`${plan}: ${t.unk.length} member(s) without M / F were not counted, set them in the Member list check`);
+        if (scale !== 1) notes.push(`${plan}: the sheet lists the gross premium; the net premium of the footer is used (male / female split follows the gross premium)`);
+        continue;
+      }
       // sheets of one plan can nest (single, joint, total): take the one holding the biggest total
       list.sort((a, b) => (b.parsed.last.mc + b.parsed.last.fc) - (a.parsed.last.mc + a.parsed.last.fc));
       const best = list[0], L = best.parsed.last;
@@ -5039,19 +5065,30 @@ function sgGuess(fn){
  return""}
 function sgNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^a-z]/g,"");return /^(m|male)$/.test(t)?"M":/^(f|female)$/.test(t)?"F":""}
 
-  /* ---- member list: auto gender and status (v3.0.278) ---- */
-  const stOf = v => { const t = txt(v).toLowerCase().replace(/[^a-z]/g, ''); return /^new/.test(t) ? 'New' : /^reinst/.test(t) ? 'Reinstated' : 'Renewal'; };
-  function readMembers(rows, ps, L) {
-    const H = rows[ps.hr - 1] || [], g = ps.g;
+  /* ---- member list: auto gender and status (v3.0.279) ---- */
+  const stOf = v => { const t = txt(v).toLowerCase().replace(/[^a-z]/g, ''); return (t === 'n' || /^new/.test(t)) ? 'New' : /^reinst/.test(t) ? 'Reinstated' : 'Renewal'; };
+  /* amount columns found by their header words (used when the sheet has no summary block above the list) */
+  const SI_RE = [/sum\s*insured/i, /amount\s*of\s*coverage/i, /coverage\s*amount/i];
+  const PR_RE = [/net\s*prem/i, /premium\s*due/i, /premium\s*paid/i, /gross\s*prem/i, /^\s*premium\s*$/i];
+  function colByHeader(rows, ps, res) {
+    const hs = [rows[ps.hr - 1] || [], rows[ps.hr] || []];
+    for (const re of res) for (const H of hs) for (let c = 0; c < Math.min(H.length, 60); c++) if (typeof H[c] === 'string' && re.test(H[c])) return { c, net: /net/i.test(H[c]) };
+    return { c: -1, net: false };
+  }
+  function readMembers(rows, ps, L, tag) {
+    const H = rows[ps.hr - 1] || [], g = ps.g, nc = ps.nc || 0, H2 = rows[ps.hr] || [];
+    const isMem = row => { const a = (row || [])[nc]; return (isNum(a) && a >= 1) || (typeof a === 'string' && /^\d+$/.test(a.trim())); };
     let sc = -1, fn = -1, nm = -1, ln = -1;
     H.forEach((v, c) => { const t = txt(v).toLowerCase();
       if (/status/.test(t)) { if (sc < 0) sc = c; } else if (/first\s*name|given/.test(t)) { if (fn < 0) fn = c; }
       else if (/last\s*name|surname/.test(t)) { if (ln < 0) ln = c; }
       else if (/name|member/.test(t) && !/middle/.test(t)) { if (nm < 0) nm = c; } });
-    const list = [];
+    if (!isMem(H2)) H2.forEach((v, c) => { const t = txt(v).toLowerCase().trim(); if (/^first/.test(t) && fn < 0) fn = c; else if (/^last/.test(t) && ln < 0) ln = c; });
+    const list = []; let gap = 0, started = false;
     for (let r = ps.hr; r < rows.length; r++) {
-      const row = rows[r] || [], a = row[0];
-      if (!((isNum(a) && a >= 1) || (typeof a === 'string' && /^\d+$/.test(a.trim())))) continue;
+      const row = rows[r] || [];
+      if (!isMem(row)) { if (started && ++gap > 8) break; continue; }
+      gap = 0; started = true;
       let first = fn >= 0 ? txt(row[fn]) : txt(row[nm]);
       if (fn < 0 && first.includes(',')) first = first.split(',').slice(1).join(' ');
       const typed = sgNorm(row[g]);
@@ -5059,14 +5096,34 @@ function sgNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^
       list.push({ r: r + 1, name, typed, g: typed || sgGuess(first), auto: !typed, st: sc >= 0 ? stOf(row[sc]) : 'Renewal', row });
     }
     if (!list.length) return null;
-    const maxC = Math.max.apply(null, list.map(m => m.row.length)), sums = {};
-    for (let c = 0; c < maxC; c++) { let sM = 0, sF = 0, n = 0;
-      for (const m of list) { const v = m.row[c]; if (isNum(v)) { n++; if (m.typed === 'M') sM += v; else if (m.typed === 'F') sF += v; } }
-      if (n) sums[c] = [sM, sF]; }
-    const pick = (tm, tf) => { if (!(tm || tf)) return -1; for (const c of Object.keys(sums)) if (Math.abs(sums[c][0] - tm) < 1 && Math.abs(sums[c][1] - tf) < 1) return +c; return -1; };
-    const si = pick(L.msa, L.fsa), pr = pick(L.mp, L.fp);
-    list.forEach(m => { m.si = si >= 0 && isNum(m.row[si]) ? m.row[si] : 0; m.pr = pr >= 0 && isNum(m.row[pr]) ? m.row[pr] : 0; delete m.row; });
-    return { rows: list, hasStatus: sc >= 0, ok: si >= 0 && pr >= 0 };
+    const maxC = Math.min(60, Math.max.apply(null, list.map(m => m.row.length)));
+    let si = -1, pr = -1, netCol = false;
+    if (L) {
+      const sums = {};
+      for (let c = 0; c < maxC; c++) { let sM = 0, sF = 0, n = 0;
+        for (const m of list) { const v = m.row[c]; if (isNum(v)) { n++; if (m.typed === 'M') sM += v; else if (m.typed === 'F') sF += v; } }
+        if (n) sums[c] = [sM, sF]; }
+      const pick = (tm, tf) => { if (!(tm || tf)) return -1; for (const c of Object.keys(sums)) if (Math.abs(sums[c][0] - tm) < 1 && Math.abs(sums[c][1] - tf) < 1) return +c; return -1; };
+      si = pick(L.msa, L.fsa); pr = pick(L.mp, L.fp);
+    } else {
+      si = colByHeader(rows, ps, SI_RE).c; const p = colByHeader(rows, ps, PR_RE); pr = p.c; netCol = p.net;
+    }
+    const off = (tag || 0) * 100000;
+    list.forEach(m => { m.si = si >= 0 && isNum(m.row[si]) ? m.row[si] : 0; m.pr = pr >= 0 && isNum(m.row[pr]) ? m.row[pr] : 0; m.r += off; delete m.row; });
+    return { rows: list, hasStatus: sc >= 0, ok: si >= 0 && pr >= 0, scale: 1, netCol, last: (list[list.length - 1].r % 100000) };
+  }
+  /* net premium of the sheet from its footer ("Total Net Premium Due", "NET REMITTANCE"), and whether the footer deducts a commission */
+  function footNet(rows, from) {
+    let net = null, comm = false;
+    const pats = [/total\s*net\s*prem/i, /net\s*remit/i];
+    const end = Math.min(rows.length, from + 40);
+    for (const re of pats) { if (net !== null) break;
+      for (let r = from; r < end && net === null; r++) { const row = rows[r] || [];
+        for (let c = 0; c < Math.min(row.length, 60); c++) if (typeof row[c] === 'string' && re.test(row[c]) && !/less/i.test(row[c])) {
+          for (let k = c + 1; k < Math.min(row.length, c + 8); k++) if (isNum(row[k])) { net = row[k]; break; }
+          if (net !== null) break; } } }
+    for (let r = from; r < end; r++) for (const v of (rows[r] || [])) if (typeof v === 'string' && /less\s*:?\s*commission/i.test(v)) comm = true;
+    return { net, comm };
   }
   function tally(ml, ov) {
     const t = { mc: 0, msa: 0, mp: 0, fc: 0, fsa: 0, fp: 0, aM: 0, aF: 0, unk: [], n: ml.rows.length, st: { New: 0, Renewal: 0, Reinstated: 0 } };
@@ -5076,7 +5133,8 @@ function sgNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^
       else if (g === 'F') { t.fc++; t.fsa += m.si; t.fp += m.pr; if (m.auto) t.aF++; }
       else t.unk.push(m);
     }
-    t.msa = r2(t.msa); t.mp = r2(t.mp); t.fsa = r2(t.fsa); t.fp = r2(t.fp);
+    const sc = ml.scale || 1;
+    t.msa = r2(t.msa); t.mp = r2(t.mp * sc); t.fsa = r2(t.fsa); t.fp = r2(t.fp * sc);
     return t;
   }
 
@@ -5153,7 +5211,7 @@ async function addFiles(list) {
       say('Reading ' + (i + 1) + ' of ' + arr.length + ': ' + f.name + '…');
       await new Promise(r => setTimeout(r, 20));
       try {
-        const wb = XL.read(await readBuf(f), { type: 'array', sheetRows: 90 });
+        const wb = XL.read(await readBuf(f), { type: 'array' });
         files.push({ id: nid++, name: f.name, wb, branch: C.detectBranch(XL, f.name, wb) });
         ok++;
       } catch (e) { say('Could not read ' + f.name + ': ' + (e && e.message || e), true); await new Promise(r => setTimeout(r, 900)); }
@@ -5198,7 +5256,7 @@ async function copy(text, what) {
   say('Copied ' + what + '. Click the cell in the Google Sheet and press Ctrl+V.');
 }
 
-/* member list check (v3.0.278): counts the members itself, identifies a missing gender from the first name, status blank or other = Renewal */
+/* member list check (v3.0.279): counts the members itself, identifies a missing gender from the first name, status blank or other = Renewal */
 function memberCheck(b, r) {
   const rowsH = [], det = [];
   C.PLANS.forEach(pl => {
@@ -5209,7 +5267,7 @@ function memberCheck(b, r) {
     const rev = ml.rows.filter(m => m.auto).sort((x, y) => (x.g ? 1 : 0) - (y.g ? 1 : 0));
     if (rev.length) det.push('<details><summary>' + pl + ': ' + rev.length + ' without M / F in the list (' + t.unk.length + ' not identified)</summary><div class="rs-wrap"><table><tbody>'
       + rev.slice(0, 80).map(m => { const k = b + '|' + pl + '|' + m.r, v = ovr[b + '|' + pl + '|' + m.r] || m.g;
-        return '<tr><td>row ' + m.r + '</td><td>' + esc(m.name) + '</td><td><select data-ov="' + esc(b + '|' + pl + '|' + m.r) + '" aria-label="Gender of ' + esc(m.name) + '"><option value=""' + (v ? '' : ' selected') + '>?</option><option' + (v === 'M' ? ' selected' : '') + '>M</option><option' + (v === 'F' ? ' selected' : '') + '>F</option></select></td></tr>'; }).join('')
+        return '<tr><td>row ' + (m.r % 100000) + '</td><td>' + esc(m.name) + '</td><td><select data-ov="' + esc(b + '|' + pl + '|' + m.r) + '" aria-label="Gender of ' + esc(m.name) + '"><option value=""' + (v ? '' : ' selected') + '>?</option><option' + (v === 'M' ? ' selected' : '') + '>M</option><option' + (v === 'F' ? ' selected' : '') + '>F</option></select></td></tr>'; }).join('')
       + '</tbody></table></div>' + (rev.length > 80 ? '<p class="rs-mut">Showing the first 80.</p>' : '') + '</details>');
   });
   if (!rowsH.length) return '<p class="rs-mut">The member lists could not be read from these files, so the figures of the file summaries are used.</p>';
