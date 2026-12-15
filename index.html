@@ -5,7 +5,7 @@
   © 2026 Daigo. All rights reserved.
   Copying, redistributing or presenting this work as your own, in whole or in part, is not permitted without the written permission of Daigo.
 -->
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.276</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.277</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#5d6670;--bd:#d5d9df;--ac:#1f5fa8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -297,7 +297,51 @@ body.lk #cvApp{display:none!important}
 #cvApp #cvBar i{display:block;height:100%;width:0;background:var(--ac);transition:width .15s}
 #cvApp #cvSt{min-height:1.5em;margin:8px 0 0;font-size:13px;color:var(--mu)}#cvApp #cvSt.er{color:var(--ns-err);font-weight:600}#cvApp #cvSt.ok{color:var(--ns-f);font-weight:600}
 #cvApp #cvLog{font-size:12px;color:var(--mu);max-height:150px;overflow:auto;margin-top:6px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace}
-@media print{#nsApp,#cvApp,#ncApp,#pcApp,#faqApp,#agApp,#srApp,.top .tl,.top #srDd{display:none!important}}
+@media print{#nsApp,#cvApp,#ncApp,#rsApp,#pcApp,#faqApp,#agApp,#srApp,.top .tl,.top #srDd{display:none!important}}
+/* ===== FICCO SRRS - FICCO Smart Remittance Review System (v3.0.277) ===== */
+#rsApp{padding:16px}
+#rsApp .rs-in{max-width:1100px;margin:0 auto}
+#rsApp h1{font-size:clamp(22px,4vw,30px);line-height:1.15;margin:0 0 4px;font-weight:700}
+#rsApp h2{font-size:17px;margin:22px 0 8px;font-weight:700}
+#rsApp p{margin:0 0 10px;max-width:72ch}
+#rsApp .rs-sub{color:var(--mu);font-size:13px;margin:0 0 12px}
+#rsApp .rs-mut{color:var(--mu);font-size:13px}
+#rsApp .rs-set{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px;margin:12px 0}
+#rsApp .rs-f{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mu);font-weight:600;margin:0}
+#rsApp .rs-f select,#rsApp .rs-f input{font-size:14px;padding:6px 8px;font-weight:400;color:var(--tx);width:auto;max-width:100%;min-width:0}
+#rsApp .rs-f input[type=number]{width:110px}
+#rsApp .rs-drop{border:2px dashed var(--bd);border-radius:12px;background:var(--card);padding:16px;transition:border-color .15s,background .15s}
+#rsApp .rs-drop.over{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card))}
+#rsApp .rs-drop h2{margin:0 0 6px}
+#rsApp button:disabled{opacity:.5;cursor:default}
+#rsApp #rsStatus{min-height:1.5em;margin:12px 0 0;font-size:13px;color:var(--mu);max-width:none}
+#rsApp #rsStatus.err{color:var(--ns-err);font-weight:600}
+#rsApp .rs-files{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+#rsApp .rs-file{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border:1px solid var(--bd);border-radius:10px;padding:8px 12px;background:var(--card)}
+#rsApp .rs-file b{flex:1 1 220px;word-break:break-all;font-weight:600;font-size:13px}
+#rsApp .rs-file select{font-size:13px;padding:4px 8px;width:auto;max-width:100%}
+#rsApp .rs-file button{padding:3px 10px;font-size:12px}
+#rsApp .rs-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;margin-top:10px;-webkit-overflow-scrolling:touch}
+#rsApp table{border-collapse:collapse;width:100%;font-size:13px}
+#rsApp th,#rsApp td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+#rsApp th{font-weight:600;color:var(--mu);background:color-mix(in srgb,var(--bd) 35%,var(--card))}
+#rsApp td.n,#rsApp th.n{text-align:right;font-variant-numeric:tabular-nums}
+#rsApp tr:last-child td{border-bottom:0}
+#rsApp tr.sel td{background:color-mix(in srgb,var(--ac) 10%,var(--card))}
+#rsApp tr[data-pick]{cursor:pointer}
+#rsApp .rs-ok{color:var(--ns-f);font-weight:600}
+#rsApp .rs-chk{color:var(--ns-warnfg);font-weight:600}
+#rsApp .rs-no{color:var(--mu)}
+#rsApp .rs-src{color:var(--mu);font-size:12px}
+#rsApp .rs-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;margin-top:14px}
+#rsApp .rs-cp{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+#rsApp .rs-cp small{color:var(--mu);font-size:12px}
+#rsApp .rs-warn{color:var(--ns-warnfg);background:var(--ns-warn);border-radius:6px;padding:6px 10px;font-size:12.5px;margin-top:8px}
+#rsApp details{margin-top:14px}
+#rsApp details summary{cursor:pointer;font-weight:600}
+#rsApp details ul{margin:10px 0 0;padding-left:20px}
+@media (max-width:600px){#rsApp{padding:12px}#rsApp .rs-f input[type=number]{width:100%}#rsApp .rs-set{gap:10px}#rsApp .rs-bar{flex-direction:column;align-items:stretch}#rsApp .rs-cp{align-items:stretch}#rsApp .rs-cp button{width:100%;min-height:40px}#rsApp th,#rsApp td{padding:6px 8px}}
+body.lk #rsApp{display:none!important}
 /* ===== Name Checker (v3.0.223) ===== */
 #ncApp{padding:16px}
 #ncApp .nc-in{max-width:980px;margin:0 auto}
@@ -793,6 +837,25 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 <p class="cv-mut" style="margin-top:14px">Word output: "Editable text + pictures" makes real Word text (paragraphs, bold, alignment, tables you can edit) and copies the logo, header and footer pictures into the Word file behind the text, in the same place. Tables are rebuilt from their ruled lines (merged cells, multi-line cells and borders), and page footers such as \"Page 1 of 1\" go into a real Word footer. The layout is close to the original, not identical; if a font is not installed on the computer, Word swaps it and lines can wrap differently. "Exact copy" puts each page in as one picture (not editable). "Plain text only" gives OCR paragraphs with no layout. Excel output: lines become rows and text in the same column position becomes cells, one sheet per page or all pages in one sheet; merged cells, colours and fonts are not copied. Scanned pages and images use OCR, which can misread blurry text, so check names and numbers. The searchable PDF keeps the original look and adds a hidden text layer. Files are cleared when you log out.</p>
 </div></div>
 <div id="pcApp" class="tool-off" aria-label="Premium calculator"><div class="pc-in" id="pcRoot"></div></div>
+<div id="rsApp" class="tool-off" aria-label="FICCO SRRS"><div class="rs-in">
+<h1>FICCO SRRS</h1>
+<p class="rs-sub">FICCO Smart Remittance Review System</p>
+<p>Reads the monthly Life and LPPI / SII report files of the FICCO branches and prepares the figures for the <b>JCTA</b> sheet of the URD FICCO monitoring. Check the preview, then copy a block and paste it into the Google Sheet yourself. Nothing is written to the sheet by this tool, and the files stay in your browser.</p>
+<div class="rs-set">
+  <label class="rs-f"><span>Month covered</span><select id="rsMonth"></select></label>
+  <label class="rs-f"><span>First row of the first branch (ALUBIJID)</span><input type="number" id="rsRow" min="1" value="5" inputmode="numeric"></label>
+</div>
+<div class="rs-drop" id="rsDrop">
+  <h2>Branch report files</h2>
+  <p class="rs-mut">Add all the Life reports and the LPPI / SII reports (.xlsx, .xlsm or .xls). The branch is found from the file, you can change it below.</p>
+  <input type="file" id="rsFile" accept=".xlsx,.xlsm,.xls" multiple hidden>
+  <button class="p" id="rsPick" type="button">Add report files</button>
+  <button id="rsClear" type="button" hidden>Clear all</button>
+  <div class="rs-files" id="rsFiles"></div>
+</div>
+<p id="rsStatus" role="status"></p>
+<div id="rsOut"></div>
+</div></div>
 <div id="faqApp" class="tool-off" aria-label="Underwriting FAQ"><div class="fq-in" id="faqRoot"></div></div>
 <div id="mcApp" class="tool-off" aria-label="Matrix of Commission"><div class="mc-in" id="mcRoot"></div></div>
 <div id="agApp" class="tool-off" aria-label="Age Calculator"><div class="ag-in">
@@ -2677,7 +2740,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.276";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.277";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -2687,6 +2750,7 @@ try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d
 const TOOLS=[
  {id:"letters",label:"Letter Generator",el:()=>document.querySelector(".app")},
  {id:"calc",label:"Premium Calculator",el:()=>document.getElementById("pcApp")},
+ {id:"srrs",label:"FICCO SRRS",el:()=>document.getElementById("rsApp")},
  {id:"age",label:"Age Calculator",el:()=>document.getElementById("agApp")},
  {id:"check",label:"Name Checker",el:()=>document.getElementById("ncApp")},
  {id:"split",label:"Name Splitter",el:()=>document.getElementById("nsApp")},
@@ -4771,4 +4835,400 @@ for(const e of f.children){if(e.tagName==="DATALIST")continue;if(getComputedStyl
 const ok=e.tagName==="LABEL"&&!e.querySelector("textarea,input[type=checkbox],input[type=radio],input[type=file]");e.classList.toggle("hf",ok);if(ok)run.push(e);else flush()}flush()}
 const later=()=>{clearTimeout(t);t=setTimeout(lay,30)};
 new MutationObserver(later).observe(f,{childList:true});f.addEventListener("change",later);f.addEventListener("click",later);later()})();
-</script></body></html>
+</script><script>
+/* ===== FICCO SRRS - FICCO Smart Remittance Review System (v3.0.277) ===== */
+(function(){
+'use strict';
+const MON={};
+/* Monitoring tool core: reads the summary block of each plan sheet in the branch report files. */
+(function (root) {
+  const BRANCHES = ['ALUBIJID','CARMEN','DAVAO','DIGOS','DINAGAT','KIBAWE','LANGIHAN','MALAYBALAY','MARANDING','MEDINA','PAGADIAN','PUERTO','TAGBILARAN','SAN FERNANDO','WAO','SALAY','TUBOD'];
+  const PLANS = ['MSCF 150','MSCF 460','MSCF 250','MSCF 350','MSCF 800','MSCF TRINITY','MAF I','MAF II','KOOPAMILYA','RS/IS','LPPI PCL','LPPI GC','LPPI','LPPI FICA','SII','SII PREFERRED','SII INFRA','SII LAB','SIP','IBLISS','GYRT MB','GYRT EMPLOYEES','GYRT OFFICERS/VOLUNTEERS','ICARD'];
+  const MONTHS = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+
+  const isNum = v => typeof v === 'number' && isFinite(v);
+  const r2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
+  const txt = v => (v == null ? '' : String(v));
+
+  /* sheet name -> plan key (null = not a plan we summarise) */
+  function planOf(name) {
+    const n = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!n || /^sheet\d*$/.test(n)) return null;
+    if (/^(mscf|plan)?(150|100)$/.test(n)) return 'MSCF 150';
+    if (/^(mscf|plan)?(460|365)$/.test(n)) return 'MSCF 460';
+    if (/250$/.test(n) && /(fortitude|layaway|mscf|plan)/.test(n)) return 'MSCF 250';
+    if (/350$/.test(n) && /(faith|mscf|plan)/.test(n)) return 'MSCF 350';
+    if (/^(mscf|plan)?800$/.test(n)) return 'MSCF 800';
+    if (/trinity/.test(n)) return 'MSCF TRINITY';
+    if (/^maf(option)?(1|i)$/.test(n)) return 'MAF I';
+    if (/^maf(option)?(2|ii)$/.test(n)) return 'MAF II';
+    if (/^(mba|koopamilya)/.test(n)) return 'KOOPAMILYA';
+    if (/^rs(is|plan)$/.test(n)) return 'RS/IS';
+    if (/ibliss/.test(n)) return 'IBLISS';
+    if (/^icard$|^icard/.test(n)) return 'ICARD';
+    if (/^lpp(ptcash|pcl)/.test(n)) return 'LPPI PCL';
+    if (/^lpp/.test(n) && /gc/.test(n)) return 'LPPI GC';
+    if (/^lpp/.test(n) && /(single|joint)/.test(n)) return 'LPPI';
+    if (/infra/.test(n)) return 'SII INFRA';
+    if (/^(sii|spp)/.test(n)) {
+      if (/lab/.test(n)) return 'SII LAB';
+      if (/pref/.test(n)) return 'SII PREFERRED';
+      return 'SII';
+    }
+    if (/^sip/.test(n)) return 'SIP';
+    return null;
+  }
+
+  /* find the header row (the one with "Gender") and read the summary rows under it */
+  function parseSheet(rows) {
+    let hr = -1, g = -1;
+    for (let r = 0; r < Math.min(rows.length, 50) && hr < 0; r++) {
+      const row = rows[r] || [];
+      const filled = row.filter(x => x != null && x !== '').length;
+      for (let c = 0; c < row.length; c++) {
+        if (typeof row[c] === 'string' && /gender/i.test(row[c]) && filled >= 6) { hr = r; g = c; break; }
+      }
+    }
+    if (hr < 0) return null;
+    const blocks = [];
+    let started = false, members = false;
+    const labels = {};
+    for (let r = hr + 1; r < Math.min(rows.length, hr + 14); r++) {
+      const row = rows[r] || [];
+      const a = row[0];
+      if ((isNum(a) && a >= 1) || (typeof a === 'string' && /^\d+$/.test(a.trim()))) { members = true; break; }   // first member row
+      const at = i => (isNum(row[i]) ? row[i] : null);
+      const hasM = at(g) !== null && at(g + 1) !== null;
+      // the female block starts 3 columns after the male one, or 4 when a spacer column sits between them
+      const okB = (c, sa) => c === null || c === 0 || (Number.isInteger(c) && sa !== null && sa / c >= 100);   // real members: whole counts, sensible sum insured
+      // the female block starts 3 columns after the male one, 4 with a spacer column, or further right on some sheets
+      let f = -1;
+      for (let c = g + 3; c < Math.min(row.length, g + 17); c++) if (at(c) !== null && at(c + 1) !== null && at(c + 2) !== null && okB(at(c), at(c + 1))) { f = c; break; }
+      const hasF = f >= 0;
+      const validM = hasM && okB(at(g), at(g + 1)), validF = hasF && okB(at(f), at(f + 1));
+      if (!validM && !validF) {
+        let lab = false;
+        for (let c = 0; c < row.length; c++) {
+          const m = /^\s*(LIFE|FICA|TOTAL)\s*:?\s*$/i.exec(txt(row[c]));
+          if (m) { lab = true; for (let k = c + 1; k < Math.min(row.length, c + 4); k++) if (isNum(row[k])) { labels[m[1].toUpperCase()] = row[k]; break; } }
+        }
+        if (started && !lab) break;
+        continue;
+      }
+      for (let c = 0; c < row.length; c++) {
+        const m = /^\s*(LIFE|FICA|TOTAL)\s*:?\s*$/i.exec(txt(row[c]));
+        if (m) for (let k = c + 1; k < Math.min(row.length, c + 4); k++) if (isNum(row[k])) { labels[m[1].toUpperCase()] = row[k]; break; }
+      }
+      started = true;
+      let extra = null;
+      for (let c = (hasF ? f + 3 : g + 3); c < Math.min(row.length, g + 20); c++) if (isNum(row[c])) { extra = row[c]; break; }
+      blocks.push({ r: r + 1, hasM: validM, hasF: validF, nw: at(g - 1) || 0,
+        mc: validM ? at(g) : 0, msa: validM ? at(g + 1) : 0, mp: validM ? at(g + 2) || 0 : 0,
+        fc: validF ? at(f) : 0, fsa: validF ? at(f + 1) : 0, fp: validF ? at(f + 2) : 0, extra });
+    }
+    if (!members) for (let r = hr + 1; r < Math.min(rows.length, 60) && !members; r++) { const a = (rows[r] || [])[0]; if ((isNum(a) && a >= 1) || (typeof a === 'string' && /^\d+$/.test(a.trim()))) members = true; }
+    // a male-only row right after a row that has female cells is the totals row: drop it
+    // the male-only row under the table (right after a row that has female cells) is a totals row: drop it (the last block only)
+    const kept = blocks.filter((b, i) => !(i === blocks.length - 1 && i > 0 && b.hasM && !b.hasF && blocks[i - 1].hasF));
+    if (!kept.length) return { hr: hr + 1, g, kept: [], last: null, members, labels };
+    return { hr: hr + 1, g, kept, last: kept[kept.length - 1], members, labels };
+  }
+
+  function visibleSheets(wb) {
+    const meta = (wb.Workbook && wb.Workbook.Sheets) || [];
+    return wb.SheetNames.filter((n, i) => !(meta[i] && meta[i].Hidden));
+  }
+
+  function sheetRowsOf(XLSX, ws) {
+    return XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true });
+  }
+
+  /* branch name from the file name, else from the "Branch :" cells */
+  function detectBranch(XLSX, fileName, wb) {
+    const up = fileName.toUpperCase().replace(/[_\-.]+/g, ' ');
+    const hit = BRANCHES.filter(b => up.includes(b));
+    if (hit.length === 1) return hit[0];
+    const score = {};
+    for (const sn of wb.SheetNames.slice(0, 8)) {
+      const rows = sheetRowsOf(XLSX, wb.Sheets[sn]).slice(0, 16);
+      for (const row of rows) {
+        for (let c = 0; c < row.length; c++) {
+          const v = txt(row[c]).toUpperCase();
+          if (!v) continue;
+          const lab = /^\s*BRANCH\s*:?\s*$/.test(v);
+          const title = /BRANCH/.test(v) && v.length < 60;
+          if (lab || title) {
+            const near = lab ? row.slice(c + 1, c + 6).map(txt).join(' ').toUpperCase() : v;
+            for (const b of BRANCHES) if (near.includes(b)) score[b] = (score[b] || 0) + 1;
+          }
+        }
+      }
+    }
+    const best = Object.entries(score).sort((a, b) => b[1] - a[1])[0];
+    return best ? best[0] : (hit[0] || '');
+  }
+
+  /* the amount remitted (Premium amount indicated in D.S) from the Life summary sheet */
+  function findRemitted(XLSX, wb) {
+    const names = visibleSheets(wb).filter(n => /summary|breakdown/i.test(n))
+      .sort((a, b) => (/summary/i.test(b) ? 1 : 0) - (/summary/i.test(a) ? 1 : 0));
+    const pats = [/total\s*remit+ance|total\s*remit+ed/i, /net\s*remit+ance/i, /remitted amount/i, /total amount/i];
+    for (const re of pats) for (const sn of names) {
+      const rows = sheetRowsOf(XLSX, wb.Sheets[sn]).slice(0, 60);
+      for (const row of rows) for (let c = 0; c < row.length; c++) {
+        if (re.test(txt(row[c]))) {
+          for (let k = c + 1; k < Math.min(row.length, c + 8); k++) if (isNum(row[k])) return { v: r2(row[k]), src: sn };
+        }
+      }
+    }
+    return null;
+  }
+
+  /* read all files of one branch -> {plans:{...}, notes:[], remitted} */
+  function extractBranch(XLSX, wbs) {
+    const cand = {};          // plan -> [{sheet, file, parsed}]
+    const notes = [], unused = [];
+    let remitted = null;
+    for (const { file, wb } of wbs) {
+      const rem = findRemitted(XLSX, wb);
+      if (rem && !remitted) remitted = rem;
+      for (const sn of visibleSheets(wb)) {
+        const plan = planOf(sn);
+        if (!plan) { continue; }
+        if (plan === 'SIP') continue;
+        const parsed = parseSheet(sheetRowsOf(XLSX, wb.Sheets[sn]));
+        (cand[plan] = cand[plan] || []).push({ sheet: sn.trim(), file, parsed });
+      }
+    }
+    const plans = {};
+    for (const plan of Object.keys(cand)) {
+      const list = cand[plan].filter(x => x.parsed && x.parsed.last);
+      if (!list.length) { const m = cand[plan].find(x => x.parsed && x.parsed.members); if (m) notes.push(`${plan}: sheet "${m.sheet}" has members but no summary block, check it`); continue; }
+      // sheets of one plan can nest (single, joint, total): take the one holding the biggest total
+      list.sort((a, b) => (b.parsed.last.mc + b.parsed.last.fc) - (a.parsed.last.mc + a.parsed.last.fc));
+      const best = list[0], L = best.parsed.last;
+      plans[plan] = { mc: L.mc, msa: r2(L.msa), mp: r2(L.mp), fc: L.fc, fsa: r2(L.fsa), fp: r2(L.fp), nw: L.nw,
+        src: `${best.sheet}, row ${L.r}` };
+      if (plan === 'LPPI') {
+        const lb = best.parsed.labels, k = best.parsed.kept;
+        let life = null, fica = null;
+        if (isNum(lb.LIFE) && isNum(lb.FICA)) { life = lb.LIFE; fica = lb.FICA; }
+        else if (k.length >= 3 && isNum(k[0].extra) && isNum(k[1].extra)) { life = k[0].extra; fica = k[1].extra; }
+        if (life !== null) { plans['LPPI'].life = r2(life); plans['LPPI FICA'] = { fica: r2(fica), src: `${best.sheet}, FICA row` }; }
+      }
+      if (list.length > 1) {
+        const other = list.slice(1).filter(x => (x.parsed.last.mc + x.parsed.last.fc) > 0).map(x => x.sheet);
+        if (other.length) notes.push(`${plan}: used "${best.sheet}" (largest total); also found ${other.map(s => '"' + s + '"').join(', ')}`);
+      }
+    }
+    return { plans, notes, remitted };
+  }
+
+  root.MonCore = { BRANCHES, PLANS, MONTHS, planOf, parseSheet, visibleSheets, detectBranch, extractBranch, findRemitted, r2 };
+})(MON);
+
+const C = MON.MonCore;
+const root = document.getElementById('rsApp');
+if (root) {
+const $ = s => root.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (v, d) => (v === null || v === undefined || v === '' || v === 0) ? '' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const plain = v => (v ? String(Math.round(v * 100) / 100) : '');
+const colName = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+
+let files = [], nid = 1, sel = '', cache = null, busy = false;
+const edits = { IA: {}, IK: {} };            // typed values per branch
+const st = $('#rsStatus');
+const say = (t, err) => { st.textContent = t || ''; st.classList.toggle('err', !!err); };
+
+/* ---- month and columns (every month is a block of 23 columns, January starts at D) ---- */
+const monthSel = $('#rsMonth');
+monthSel.innerHTML = C.MONTHS.map((m, i) => '<option value="' + i + '">' + m.charAt(0) + m.slice(1).toLowerCase() + '</option>').join('');
+monthSel.value = '10';
+const cols = () => { const s = 4 + 23 * (+monthSel.value); return { IA: colName(s + 1), IE: colName(s + 5), IL: colName(s + 12), IK: colName(s + 11), IR: colName(s + 18) }; };
+const firstRow = () => Math.max(1, parseInt($('#rsRow').value, 10) || 5);
+const startRow = b => firstRow() + 24 * C.BRANCHES.indexOf(b);
+
+function guessMonth(names) {
+  const cnt = {};
+  for (const n of names) for (const t of n.toUpperCase().replace(/[^A-Z]+/g, ' ').split(' ')) {
+    if (t.length < 3) continue;
+    const i = C.MONTHS.findIndex(m => m.startsWith(t));
+    if (i >= 0) cnt[i] = (cnt[i] || 0) + 1;
+  }
+  const best = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+  return best ? +best[0] : null;
+}
+
+/* ---- Excel reader (SheetJS from jsDelivr, loaded the first time it is needed) ---- */
+let xlP = null;
+function loadXL() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (xlP) return xlP;
+  xlP = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    s.integrity = 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw';
+    s.crossOrigin = 'anonymous';
+    s.onload = () => (window.XLSX ? res(window.XLSX) : rej(new Error('Excel reader did not start')));
+    s.onerror = () => { xlP = null; rej(new Error('The Excel reader could not be loaded. Check the internet connection and try again.')); };
+    document.head.appendChild(s);
+  });
+  return xlP;
+}
+const readBuf = f => f.arrayBuffer ? f.arrayBuffer() : new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsArrayBuffer(f); });
+
+async function addFiles(list) {
+  const arr = [...list].filter(f => /\.(xlsx|xlsm|xls)$/i.test(f.name));
+  if (!arr.length) { say('Choose Excel files (.xlsx, .xlsm or .xls).', true); return; }
+  if (busy) return;
+  busy = true; $('#rsPick').disabled = true;
+  try {
+    const XL = await loadXL();
+    let ok = 0;
+    for (let i = 0; i < arr.length; i++) {
+      const f = arr[i];
+      say('Reading ' + (i + 1) + ' of ' + arr.length + ': ' + f.name + '…');
+      await new Promise(r => setTimeout(r, 20));
+      try {
+        const wb = XL.read(await readBuf(f), { type: 'array', sheetRows: 90 });
+        files.push({ id: nid++, name: f.name, wb, branch: C.detectBranch(XL, f.name, wb) });
+        ok++;
+      } catch (e) { say('Could not read ' + f.name + ': ' + (e && e.message || e), true); await new Promise(r => setTimeout(r, 900)); }
+    }
+    const m = guessMonth(files.map(x => x.name));
+    if (m !== null) monthSel.value = String(m);
+    cache = null; paint();
+    say(ok ? ok + ' file' + (ok === 1 ? '' : 's') + ' read. Pick a branch below to preview it.' : 'No file could be read.', !ok);
+  } catch (e) { say(e && e.message || String(e), true); }
+  finally { busy = false; $('#rsPick').disabled = false; }
+}
+
+function results() {
+  if (cache) return cache;
+  const XL = window.XLSX, out = {};
+  for (const b of C.BRANCHES) {
+    const g = files.filter(f => f.branch === b);
+    if (g.length) out[b] = Object.assign({ files: g.length }, C.extractBranch(XL, g.map(f => ({ file: f.name, wb: f.wb }))));
+  }
+  return (cache = out);
+}
+
+/* the 8 values of one plan row, in the order IE IF IG IH II IJ IK IL */
+function cells(b, plan, p) {
+  if (!p || plan === 'LPPI FICA') return ['', '', '', '', '', '', '', ''];
+  let ik = '';
+  if (plan === 'LPPI' && edits.IK[b] !== undefined && edits.IK[b] !== '') ik = plain(parseFloat(edits.IK[b]) || 0);
+  return [plain(p.mc), plain(p.msa), plain(p.mp), plain(p.fc), plain(p.fsa), plain(p.fp), ik, plain(p.nw)];
+}
+const block = (b, res) => C.PLANS.map(pl => cells(b, pl, res.plans[pl]).join('\t')).join('\n');
+const sumPrem = res => { let s = 0; for (const [p, v] of Object.entries(res.plans)) if (p !== 'LPPI FICA') s += (v.mp || 0) + (v.fp || 0); return C.r2(s); };
+
+async function copy(text, what) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {}
+    ta.remove(); if (!ok) { say('Copy was blocked by the browser. Allow clipboard access and try again.', true); return; }
+  }
+  say('Copied ' + what + '. Click the cell in the Google Sheet and press Ctrl+V.');
+}
+
+function paint() {
+  $('#rsClear').hidden = !files.length;
+  $('#rsFiles').innerHTML = files.map(f => '<div class="rs-file"><b>' + esc(f.name) + '</b><select data-br="' + f.id + '" aria-label="Branch of ' + esc(f.name) + '">'
+    + '<option value="">(branch not found)</option>' + C.BRANCHES.map(b => '<option' + (b === f.branch ? ' selected' : '') + '>' + b + '</option>').join('')
+    + '</select><button type="button" data-rm="' + f.id + '">Remove</button></div>').join('');
+  const out = $('#rsOut');
+  if (!files.length) { out.innerHTML = ''; return; }
+  const R = results(), cl = cols();
+  const loaded = C.BRANCHES.filter(b => R[b]);
+  if (!sel || !R[sel]) sel = loaded[0] || '';
+  let h = '<h2>Branches</h2><div class="rs-wrap"><table><thead><tr><th>Branch</th><th class="n">Files</th><th class="n">Plans read</th><th class="n">Premiums read</th><th class="n">Life summary total</th><th>Check</th><th>Rows</th></tr></thead><tbody>';
+  for (const b of C.BRANCHES) {
+    const r = R[b], r0 = startRow(b);
+    if (!r) { h += '<tr><td>' + b + '</td><td colspan="5" class="rs-no">no files yet</td><td class="rs-no">' + r0 + '–' + (r0 + 23) + '</td></tr>'; continue; }
+    const sp = sumPrem(r), rem = r.remitted ? r.remitted.v : null, diff = rem === null ? null : C.r2(sp - rem);
+    const chk = diff === null ? '<span class="rs-chk">total not found</span>' : Math.abs(diff) < 1 ? '<span class="rs-ok">matches</span>' : '<span class="rs-chk">differs by ' + fmt(Math.abs(diff), 2) + '</span>';
+    h += '<tr data-pick="' + b + '"' + (b === sel ? ' class="sel"' : '') + '><td><b>' + b + '</b></td><td class="n">' + r.files + '</td><td class="n">' + Object.keys(r.plans).filter(p => p !== 'LPPI FICA').length + '</td><td class="n">' + fmt(sp, 2) + '</td><td class="n">' + (rem === null ? '' : fmt(rem, 2)) + '</td><td>' + chk + '</td><td>' + r0 + '–' + (r0 + 23) + '</td></tr>';
+  }
+  h += '</tbody></table></div>';
+  const all = loaded.length === C.BRANCHES.length;
+  h += '<div class="rs-bar"><div class="rs-cp"><button type="button" data-act="all"' + (all ? '' : ' disabled') + '>Copy all branches (' + cl.IE + ':' + cl.IL + ')</button><small>'
+    + (all ? 'Paste at ' + cl.IE + firstRow() + '. All 17 branches are loaded.' : 'Available when all 17 branches are loaded (' + loaded.length + ' of 17 now). Until then copy branch by branch, so nothing already in the sheet is overwritten.') + '</small></div></div>';
+  if (sel && R[sel]) h += preview(sel, R[sel], cl);
+  out.innerHTML = h;
+}
+
+function preview(b, r, cl) {
+  const r0 = startRow(b), rem = r.remitted ? r.remitted.v : null;
+  if (edits.IA[b] === undefined) edits.IA[b] = rem === null ? '' : String(rem);
+  const lp = r.plans['LPPI'], fc = r.plans['LPPI FICA'];
+  let h = '<h2>' + b + ' · rows ' + r0 + '–' + (r0 + 23) + '</h2>';
+  h += '<div class="rs-set"><label class="rs-f"><span>Premium amount indicated in D.S (' + cl.IA + r0 + ')</span><input type="number" step="0.01" data-ed="IA" value="' + esc(edits.IA[b]) + '" inputmode="decimal"></label>'
+    + '<label class="rs-f"><span>LPPI adjustment, if any (' + cl.IK + (r0 + 12) + ')</span><input type="number" step="0.01" data-ed="IK" value="' + esc(edits.IK[b] === undefined ? '' : edits.IK[b]) + '" inputmode="decimal"></label></div>';
+  if (rem !== null) h += '<p class="rs-mut">Life summary total ' + fmt(rem, 2) + ' is shown only as a suggestion for the deposit slip amount. Please check it against your deposit slip.</p>';
+  h += '<div class="rs-wrap"><table><thead><tr><th>Row</th><th>Plan</th><th class="n">Male</th><th class="n">Sum insured</th><th class="n">Premium</th><th class="n">Female</th><th class="n">Sum insured</th><th class="n">Premium</th><th class="n">New</th><th class="n">' + cl.IR + ' (typed)</th><th>Read from</th></tr></thead><tbody>';
+  C.PLANS.forEach((pl, i) => {
+    const p = r.plans[pl];
+    let ir = '';
+    if (pl === 'LPPI' && p && p.life !== undefined) ir = fmt(p.life, 2);
+    if (pl === 'LPPI FICA' && p) ir = fmt(p.fica, 2);
+    h += '<tr><td>' + (r0 + i) + '</td><td>' + pl + '</td>' + (p && pl !== 'LPPI FICA'
+      ? '<td class="n">' + fmt(p.mc, 0) + '</td><td class="n">' + fmt(p.msa, 2) + '</td><td class="n">' + fmt(p.mp, 2) + '</td><td class="n">' + fmt(p.fc, 0) + '</td><td class="n">' + fmt(p.fsa, 2) + '</td><td class="n">' + fmt(p.fp, 2) + '</td><td class="n">' + fmt(p.nw, 0) + '</td>'
+      : '<td></td><td></td><td></td><td></td><td></td><td></td><td></td>')
+      + '<td class="n">' + ir + '</td><td class="rs-src">' + (p ? esc(p.src) : '') + '</td></tr>';
+  });
+  h += '</tbody></table></div>';
+  h += '<div class="rs-bar">'
+    + '<div class="rs-cp"><button class="p" type="button" data-act="blk">Copy ' + cl.IE + ':' + cl.IL + ' (24 rows)</button><small>Paste at ' + cl.IE + r0 + '</small></div>'
+    + '<div class="rs-cp"><button type="button" data-act="ia">Copy ' + cl.IA + ' amount</button><small>Paste at ' + cl.IA + r0 + '</small></div>'
+    + '<div class="rs-cp"><button type="button" data-act="ir"' + (lp && lp.life !== undefined ? '' : ' disabled') + '>Copy LPPI and LPPI FICA (' + cl.IR + ')</button><small>' + (lp && lp.life !== undefined ? 'Paste at ' + cl.IR + (r0 + 12) + ' (2 rows)' : 'The LIFE / FICA split was not found, type these two yourself') + '</small></div></div>';
+  const nt = r.notes.slice();
+  if (!r.remitted) nt.push('The total of the Life summary was not found.');
+  nt.push('SIP, GYRT and IBLISS-type member lists are not read: type those rows yourself.');
+  h += '<details open><summary>Notes for this branch (' + nt.length + ')</summary><ul>' + nt.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></details>';
+  return h;
+}
+
+/* ---- events ---- */
+$('#rsPick').addEventListener('click', () => $('#rsFile').click());
+$('#rsFile').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); });
+const dz = $('#rsDrop');
+['dragenter', 'dragover'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.remove('over'); }));
+dz.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+let armed = 0;
+$('#rsClear').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (!armed) { b.textContent = 'Click again to clear all'; b.classList.add('p'); armed = setTimeout(() => { armed = 0; b.textContent = 'Clear all'; b.classList.remove('p'); }, 4000); return; }
+  clearTimeout(armed); armed = 0; b.textContent = 'Clear all'; b.classList.remove('p');
+  files = []; cache = null; sel = ''; edits.IA = {}; edits.IK = {}; paint(); say('All files cleared. Ready for the next batch.');
+});
+monthSel.addEventListener('change', () => { if (files.length) paint(); });
+$('#rsRow').addEventListener('change', () => { if (files.length) paint(); });
+root.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.br) { const f = files.find(x => x.id === +t.dataset.br); if (f) { f.branch = t.value; cache = null; paint(); } }
+  else if (t.dataset.ed) { edits[t.dataset.ed][sel] = t.value; }
+});
+root.addEventListener('click', e => {
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { files = files.filter(x => x.id !== +rm.dataset.rm); cache = null; paint(); return; }
+  const pk = e.target.closest('[data-pick]');
+  if (pk && !e.target.closest('button')) { sel = pk.dataset.pick; paint(); const o = $('#rsOut h2:nth-of-type(2)'); if (o && o.scrollIntoView) o.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const R = results(), cl = cols(), r = R[sel];
+  if (a.dataset.act === 'all') {
+    if (C.BRANCHES.some(b => !R[b])) return;
+    copy(C.BRANCHES.map(b => block(b, R[b])).join('\n'), 'all branches (' + cl.IE + ':' + cl.IL + ')');
+  } else if (r && a.dataset.act === 'blk') copy(block(sel, r), sel + ' ' + cl.IE + ':' + cl.IL);
+  else if (r && a.dataset.act === 'ia') { const v = parseFloat(edits.IA[sel]); if (!isFinite(v)) { say('Type the amount first.', true); return; } copy(String(Math.round(v * 100) / 100), sel + ' amount'); }
+  else if (r && a.dataset.act === 'ir') { const lp = r.plans['LPPI'], fc = r.plans['LPPI FICA']; if (lp && lp.life !== undefined && fc) copy(plain(lp.life) + '\n' + plain(fc.fica), sel + ' LPPI and LPPI FICA'); }
+});
+}
+
+})();
+</script>
+</body></html>
