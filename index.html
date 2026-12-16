@@ -2752,7 +2752,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.305";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.306";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5255,8 +5255,10 @@ function ficaOf(p) {
   if (m.length !== (p.mc || 0) + (p.fc || 0)) return { v: null, why: 'the LPPI list has ' + m.length + ' members but the file total shows ' + ((p.mc || 0) + (p.fc || 0)) };
   return { v: C.r2(m.reduce((q, x) => q + x.si / 1000 * 0.19 * x.term, 0)) };
 }
-const ficaFig = r => { const f = ficaOf(r.plans['LPPI']), file = r.plans['LPPI FICA'] ? r.plans['LPPI FICA'].fica : null;
-  return { v: f.v !== null ? f.v : file, computed: f.v !== null, file, why: f.why }; };
+/* the FICA written in the report file comes first; the formula is used only when the file has none (v3.0.306) */
+const ficaFig = r => { const lp = r.plans['LPPI'], f = ficaOf(lp), raw = r.plans['LPPI FICA'] ? r.plans['LPPI FICA'].fica : null;
+  const file = raw !== null && raw > 0 && (!lp || raw < (lp.mp || 0) + (lp.fp || 0) + (lp.adj || 0)) ? raw : null;
+  return { v: file !== null ? file : f.v, computed: file === null && f.v !== null, file, calc: f.v, why: f.why }; };
 /* TOTAL = LPPI net premium (male + female + adjustment); LIFE = TOTAL - FICA (v3.0.298) */
 function lifeFica(b, r) {
   const f = ficaFig(r), raw = r.plans['LPPI'], p = raw && eff(b, 'LPPI', raw);
@@ -5510,11 +5512,12 @@ function preview(b, r, cl) {
     + (fic.v === null ? 'LPPI FICA could not be computed, see Notes' : hasLife ? 'Paste at ' + cl.IR + (r0 + 12) + ' (2 rows)' : 'Paste at ' + cl.IR + (r0 + 13) + '. The LIFE amount was not found, type it yourself') + '</small></div></div>';
   const nt = r.notes.slice();
   if (!r.remitted) nt.push('The total of the Life summary was not found.');
-  if (lp && !fic.computed) nt.push('LPPI FICA was not computed: ' + fic.why + '.' + (fic.file !== null ? ' The FICA figure of the file is shown.' : ''));
+  if (lp && fic.v === null) nt.push('LPPI FICA was not computed: ' + fic.why + '.');
   if (lf.life !== null && lf.fileLife !== null && Math.abs(lf.life - lf.fileLife) >= 1) nt.push('The computed LIFE ' + fmt(lf.life, 2) + ' differs from the LIFE in the file, ' + fmt(lf.fileLife, 2) + '.');
-  if (fic.computed && fic.file !== null && Math.abs(fic.v - fic.file) >= 1) nt.push('The computed LPPI FICA ' + fmt(fic.v, 2) + ' differs from the FICA in the file, ' + fmt(fic.file, 2) + '.');
+  const ficaDiffers = fic.file !== null && fic.calc !== null && Math.abs(fic.calc - fic.file) >= 1;
+  if (ficaDiffers) nt.push('LPPI FICA is taken from the file, ' + fmt(fic.file, 2) + '. The formula (sum insured / 1,000 × 0.19 × loan term) gives ' + fmt(fic.calc, 2) + '.');
   nt.push('GYRT and IBLISS-type member lists are not read: type those rows yourself.');
-  h += fold('nt', 'Notes for this branch (' + nt.length + ')', lp && (!fic.computed || (fic.file !== null && Math.abs(fic.v - fic.file) >= 1)) ? 1 : 0, '<ul>' + nt.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>');
+  h += fold('nt', 'Notes for this branch (' + nt.length + ')', lp && (fic.v === null || ficaDiffers) ? 1 : 0, '<ul>' + nt.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>');
   return h;
 }
 
