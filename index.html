@@ -81,7 +81,7 @@ details summary{color:var(--ac);font-weight:600}
 #dl:hover{filter:brightness(1.08)}#dl::before{content:"\2B07\FE0F  "}#pr::before{content:"\1F5A8\FE0F  "}#pl::before{content:"\1F4C4  "}#pp::before{content:"\1F9FE  "}
 #pl{order:1}#pr{order:2;grid-column:1/-1}.bar:not(:has(#pp)) #pl{grid-column:1/-1}#vw,#dx{order:2;grid-column:1/-1}
 #dx{border:1.5px solid var(--ye);background:color-mix(in srgb,var(--ye) 18%,transparent);color:var(--tx)}#dx::before{content:"\1F4CA  "}#pdfw,#pdfx{grid-column:1/-1;border:1.5px solid #b91c1c;background:color-mix(in srgb,#b91c1c 9%,transparent);color:var(--tx)}#pdfx{order:2}
-.bar button[hidden]{display:none!important}#pdfw::before,#pdfx::before{content:"\1F4D5  "}
+.bar button[hidden]{display:none!important}#pdfw::before,#pdfx::before{content:"\1F4D5  "}#fmeCov::before{content:"\1F9A0  "}#fmeFm::before{content:"\1FA7A  "}
 .dg{order:9;grid-column:1/-1;margin:0;border:1px solid var(--bd);border-radius:10px;padding:7px 11px;background:var(--card)}
 .dg summary{font-size:12px;font-weight:700;letter-spacing:.07em;color:var(--ac)}
 .dgi{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.bar .dgi select,.bar .dgi input{width:100%}.dgi #dr,.dgi #dn,.dgi #dup{grid-column:1/-1}
@@ -2740,7 +2740,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.286";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.287";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
