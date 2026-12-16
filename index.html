@@ -2741,7 +2741,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.289";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.290";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5142,11 +5142,12 @@ function sgNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^
       const row = rows[r] || [];
       if (!isMem(row)) { if (started && ++gap > 8) break; continue; }
       gap = 0; started = true;
-      let first = fn >= 0 ? txt(row[fn]) : txt(row[nm]);
-      if (fn < 0 && first.includes(',')) first = first.split(',').slice(1).join(' ');
+      const useNm = fn >= 0 && nm >= 0 && !txt(row[fn]).trim() && !!txt(row[nm]).trim(), fc = useNm || fn < 0 ? nm : fn;   // split name columns can be empty, with the full name in the Name column (MBA sheets, v3.0.290)
+      let first = txt(row[fc]);
+      if (fc === nm && first.includes(',')) first = first.split(',').slice(1).join(' ');
       const typed = sgNorm(row[g]);
-      const name = ((ln >= 0 ? txt(row[ln]) + ', ' : '') + (fn >= 0 ? txt(row[fn]) : txt(row[nm]))).trim();
-      if (!name.replace(/[,\s]/g, '') || /no\s*enrollee/i.test(name)) continue;   // numbered row without a name, or "NO ENROLLEES"
+      const name = ((ln >= 0 && !useNm ? txt(row[ln]) + ', ' : '') + txt(row[fc])).trim();
+      if (!/[a-zñ]/i.test(name) || /no\s*enrollee/i.test(name)) continue;   // numbered row without a name (a client number is not a name: MBA reversal rows, v3.0.290), or "NO ENROLLEES"
       const ga = typed ? { g: typed } : sgGuessAuto(first);
       list.push({ r: r + 1, name, typed, g: ga.g, gn: ga.g, gs: sgStrict(first), low: !!ga.low, auto: !typed, st: sc >= 0 ? stOf(row[sc]) : 'Renewal', row });
     }
@@ -5179,7 +5180,8 @@ function sgNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^
     const end = Math.min(rows.length, from + 40);
     let lab = null;
     for (const re of [/total\s*net\s*prem/i, /net\s*remit/i]) { if (lab) break;
-      for (let r = from; r < end && !lab; r++) { const row = rows[r] || [];
+      const to = /prem/.test(re.source) ? rows.length : end;   // "Total Net Premium Due" can sit far below the last member (MBA, MAF II; v3.0.290)
+      for (let r = from; r < to && !lab; r++) { const row = rows[r] || [];
         for (let c = 0; c < Math.min(row.length, 60) && !lab; c++) if (typeof row[c] === 'string' && re.test(row[c]) && !/less/i.test(row[c]))
           for (let k = c + 1; k < Math.min(row.length, c + 8); k++) if (isNum(row[k])) { lab = { r, k, v: row[k] }; break; } } }
     if (lab) {
