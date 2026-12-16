@@ -5,7 +5,7 @@
   © 2026 Daigo. All rights reserved.
   Copying, redistributing or presenting this work as your own, in whole or in part, is not permitted without the written permission of Daigo.
 -->
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.296</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.297</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#5d6670;--bd:#d5d9df;--ac:#1f5fa8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -842,7 +842,7 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 <div id="rsApp" class="tool-off" aria-label="FICCO SRRS"><div class="rs-in">
 <h1>FICCO SRRS</h1>
 
-<p>Add the branch report files, check the preview, then paste each block into <b id="rsSheet">your UA</b> sheet.</p>
+<p>Add the branch report files, check the preview, then paste each block into <span id="rsArt">your</span> <b id="rsSheet">UA</b> sheet.</p>
 <div class="rs-set">
   <label class="rs-f"><span>UA sheet</span><select id="rsUa"><option value="">Choose…</option><option>JCTA</option><option>JLJS</option><option>KRMO</option><option>HCOO</option></select></label>
   <label class="rs-f"><span>Month covered</span><select id="rsMonth"></select></label>
@@ -2743,7 +2743,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.296";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.297";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5462,7 +5462,7 @@ monthSel.addEventListener('change', () => { if (files.length) paint(); });
 const uaSel = $('#rsUa'), rowKey = () => 'uwn_rs_row_' + uaSel.value;
 let uaFor = null;
 function showUa() {
-  $('#rsSheet').textContent = uaSel.value ? 'the ' + uaSel.value : 'your UA';
+  $('#rsArt').textContent = uaSel.value ? 'the' : 'your'; $('#rsSheet').textContent = uaSel.value || 'UA';
   let v = null; try { v = uaSel.value && localStorage.getItem(rowKey()); } catch (e) { }
   $('#rsRow').value = v || '5';
   if (files.length) paint();
