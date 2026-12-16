@@ -2741,7 +2741,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.290";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.291";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -4995,7 +4995,7 @@ const MON={};
   /* read all files of one branch -> {plans:{...}, notes:[], remitted} */
   /* amounts per plan from the TOTAL row of the SUMMARY BREAKDOWN sheet (v3.0.285) */
   function summaryPlans(XLSX, wb) {
-    const sn = (wb.SheetNames || []).find(n => /summary\s*breakdown/i.test(n)); if (!sn) return null;
+    const sn = (wb.SheetNames || []).find(n => /summary\s*breakdown/i.test(n)) || (wb.SheetNames || []).find(n => /^\s*summary\s*$/i.test(n)); if (!sn) return null;   // a sheet named just "summary" too (v3.0.291)
     const rows = sheetRowsOf(XLSX, wb.Sheets[sn]);
     const key = t => { t = txt(t).toLowerCase().replace(/\s+/g, ' ').trim(); if (!t || /members|insured/.test(t)) return null;
       if (/maf\s*(1|i)$/.test(t)) return 'MAF I'; if (/maf\s*(2|ii)$/.test(t)) return 'MAF II'; if (/\b150\b|funeral\s*100/.test(t)) return 'MSCF 150'; if (/\b460\b|funeral\s*365/.test(t)) return 'MSCF 460';
@@ -5037,7 +5037,7 @@ const MON={};
         const fb = cand[plan].filter(x => x.parsed && x.parsed.members);
         if (!fb.length) continue;
         let use = fb;
-        if (!((fb.length > 1 && fb.every(x => /single|joint/i.test(x.sheet))) || plan === 'KOOPAMILYA')) {
+        if (!((fb.length > 1 && fb.every(x => /single|joint|18[\s\-]*(below|above)/i.test(x.sheet))) || plan === 'KOOPAMILYA')) {   // SII LAB 18-below + 18-above are added together (v3.0.291)
           fb.forEach(x => { x.ml = readMembers(x.rows, x.parsed, null, 0); });
           use = [fb.filter(x => x.ml).sort((a, b) => b.ml.rows.length - a.ml.rows.length)[0]].filter(Boolean);
           if (fb.length > 1 && use.length) notes.push(`${plan}: used "${use[0].sheet}" (most members); also found ${fb.filter(x => x !== use[0]).map(x => '"' + x.sheet + '"').join(', ')}`);
@@ -5046,7 +5046,7 @@ const MON={};
         use.forEach((x, k) => { const ml = x.ml || readMembers(x.rows, x.parsed, null, k); if (!ml) return;
           if (!ml.ok) ok = false; hasStatus = hasStatus || ml.hasStatus; netCol = netCol || ml.netCol;
           rowsAll.push.apply(rowsAll, ml.rows); srcs.push(x.sheet.trim());
-          if (plan === 'SIP') ml.rows.forEach(m => { m.typed = 'F'; m.auto = false; });   // SIP is entered in the female columns
+          if (plan === 'SIP') ml.rows.forEach(m => { if (!m.typed) { m.typed = 'F'; m.auto = false; } });   // SIP follows the gender in the file, blank = female (v3.0.291)
           if (ml.rep !== null && ml.rep > 0) anyRep = true; /* a footer of 0 is an empty template, not a figure */ repSum += ml.rep !== null ? ml.rep : r2(ml.sumPr); });
         if (!rowsAll.length) continue;   // numbered rows without any name: nothing to count
         const ml = { rows: rowsAll, hasStatus, ok, scale, netCol };
@@ -5054,8 +5054,10 @@ const MON={};
         plans[plan] = { mc: t.mc, msa: t.msa, mp: t.mp, fc: t.fc, fsa: t.fsa, fp: t.fp, nw: hasStatus ? t.st.New : 0, src: `${srcs.join(' + ')}, counted from the member list`, list: ml, fromList: true };
         { let adj = null, src = 'foot';
           if (anyRep) adj = r2(repSum - (t.mp + t.fp));
-          else if (sumMap && sumMap[plan] !== undefined) { adj = r2(sumMap[plan] - (t.mp + t.fp)); src = 'summary'; if (Math.abs(adj) > 0.25 * (t.mp + t.fp)) adj = null; }
-          if (adj !== null && Math.abs(adj) >= 0.005 && Math.abs(adj) < 100000) { plans[plan].adj = adj; plans[plan].adjSrc = src; } }
+          if (sumMap && sumMap[plan] !== undefined) {   // the Life summary total of the plan wins when the footer does not reach it (v3.0.291)
+            const sa = r2(sumMap[plan] - (t.mp + t.fp));
+            if ((adj === null || Math.abs(sa - adj) > 1) && Math.abs(sa) <= 0.3 * (t.mp + t.fp)) { adj = sa; src = 'summary'; } }
+          if (adj !== null && Math.abs(adj) >= 0.005 && Math.abs(adj) < (src === 'summary' ? 1e7 : 100000)) { plans[plan].adj = adj; plans[plan].adjSrc = src; } }
         if (!ok) notes.push(`${plan}: the amount columns of "${srcs[0]}" were not found, check the amounts`);
         if (t.unk.length) notes.push(`${plan}: ${t.unk.length} member(s) without M / F were not counted, set them in the Member list check`);
         continue;
@@ -5125,7 +5127,9 @@ function sgNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^
   const PR_RE = [/net\s*prem/i, /premium\s*due/i, /premium\s*paid/i, /gross\s*prem/i, /^\s*premium\s*$/i];
   function colByHeader(rows, ps, res) {
     const hs = [rows[ps.hr - 1] || [], rows[ps.hr] || []];
-    for (const re of res) for (const H of hs) for (let c = 0; c < Math.min(H.length, 60); c++) if (typeof H[c] === 'string' && re.test(H[c])) return { c, net: /net/i.test(H[c]) };
+    const mr = (() => { for (const H of hs) for (let c = 0; c < H.length; c++) if (typeof H[c] === 'string' && /monthly\s*report/i.test(H[c])) return c; return 1e9; })();   // columns right of MONTHLY REPORT are the UA's own computations (v3.0.291)
+    if (res === PR_RE) { for (const H of hs) for (let c = 0; c < Math.min(H.length, mr, 60); c++) if (typeof H[c] === 'string' && /premium\s*paid/i.test(H[c]) && !/net/i.test(H[c]) && hs.every(h => !/net\s*prem/i.test(txt(h.slice(0, mr).join(' '))))) return { c, net: false }; }
+    for (const re of res) for (const H of hs) for (let c = 0; c < Math.min(H.length, mr, 60); c++) if (typeof H[c] === 'string' && re.test(H[c])) return { c, net: /net/i.test(H[c]) };
     return { c: -1, net: false };
   }
   function readMembers(rows, ps, L, tag) {
@@ -5140,7 +5144,8 @@ function sgNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^
     const list = []; let gap = 0, started = false;
     for (let r = ps.hr; r < rows.length; r++) {
       const row = rows[r] || [];
-      if (!isMem(row)) { if (started && ++gap > 8) break; continue; }
+      const altMem = started && typeof row[nc] === 'string' && row[nc].trim() && !/^\d+$/.test(row[nc].trim()) && /^\d{4,}$/.test(txt(row[nc + 1]).trim()) && /[a-zñ]/i.test(txt(row[nc + 2]));   // a member whose No. was typed wrong ("V"), v3.0.291
+      if (!isMem(row) && !altMem) { if (started && ++gap > 8) break; continue; }
       gap = 0; started = true;
       const useNm = fn >= 0 && nm >= 0 && !txt(row[fn]).trim() && !!txt(row[nm]).trim(), fc = useNm || fn < 0 ? nm : fn;   // split name columns can be empty, with the full name in the Name column (MBA sheets, v3.0.290)
       let first = txt(row[fc]);
