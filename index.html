@@ -5,7 +5,7 @@
   © 2026 Daigo. All rights reserved.
   Copying, redistributing or presenting this work as your own, in whole or in part, is not permitted without the written permission of Daigo.
 -->
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.283</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.284</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#5d6670;--bd:#d5d9df;--ac:#1f5fa8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -298,7 +298,7 @@ body.lk #cvApp{display:none!important}
 #cvApp #cvSt{min-height:1.5em;margin:8px 0 0;font-size:13px;color:var(--mu)}#cvApp #cvSt.er{color:var(--ns-err);font-weight:600}#cvApp #cvSt.ok{color:var(--ns-f);font-weight:600}
 #cvApp #cvLog{font-size:12px;color:var(--mu);max-height:150px;overflow:auto;margin-top:6px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace}
 @media print{#nsApp,#cvApp,#ncApp,#rsApp,#pcApp,#faqApp,#agApp,#srApp,.top .tl,.top #srDd{display:none!important}}
-/* ===== FICCO SRRS - FICCO Smart Remittance Review System (v3.0.283) ===== */
+/* ===== FICCO SRRS - FICCO Smart Remittance Review System (v3.0.284) ===== */
 #rsApp{padding:16px}
 #rsApp .rs-in{max-width:1100px;margin:0 auto}
 #rsApp h1{font-size:clamp(22px,4vw,30px);line-height:1.15;margin:0 0 4px;font-weight:700}
@@ -2111,7 +2111,7 @@ function buildFME(){const c=fmex(),B=[],nm=String(c.name||"").trim(),co=S.co||"1
  B.push(Pb(["This refers to the insurance application of the member indicated below for ",{b:c.plan||""},". The Medical Examination requirement depends on the ",{b:"aggregate amount of active loans"}," of the member. For further evaluation, we require the following:"]));
  B.push({t:"h",x:"Name: "+nm});
  const body=c.rows.map(r=>[String(r.ref||"").trim()+(r.rdate?" dated "+rd(r.rdate):""),money(num(r.si)),rd(r.eff),rd(r.exp)]);
- if(c.rows.length>1||String(c.agg||"").trim())body.push([String(c.agg||"").trim()?"Total aggregate (all in-force loans)":"Total aggregate",money(agg),"",""]);
+ if(c.rows.length>1||String(c.agg||"").trim())body.push([String(c.agg||"").trim()?"Total aggregate (all in-force loans)":"Total aggregate","","",money(agg)]);
  B.push({t:"table",hdr:["A.R Reference","Sum Insured","Effectivity","Expiry"],w:[34,22,22,22],body,totals:[],bc:[0,1,2,3]});
  B.push({t:"ol",items:fmeItems(c)});
  B.push(Pb("Note: For Blood Chemistry: requires 10-12 hours of fasting prior to blood extraction, no food and water intake, the proposed insured may eat or drink after specimen collection."+(L>=3?" For the Treadmill Test: sports attire and no heavy meal 2 hours before the test.":"")+" "+co+" reserves the right to require additional requirements on a case-to-case basis.",{z:16}));
@@ -2740,7 +2740,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.283";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.284";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -4836,7 +4836,7 @@ const ok=e.tagName==="LABEL"&&!e.querySelector("textarea,input[type=checkbox],in
 const later=()=>{clearTimeout(t);t=setTimeout(lay,30)};
 new MutationObserver(later).observe(f,{childList:true});f.addEventListener("change",later);f.addEventListener("click",later);later()})();
 </script><script>
-/* ===== FICCO SRRS - FICCO Smart Remittance Review System (v3.0.283) ===== */
+/* ===== FICCO SRRS - FICCO Smart Remittance Review System (v3.0.284) ===== */
 (function(){
 'use strict';
 const MON={};
@@ -4889,12 +4889,12 @@ const MON={};
         if (typeof row[c] === 'string' && /gender/i.test(row[c]) && filled >= 6) { hr = r; g = c; break; }
       }
     }
-    if (hr < 0) for (let r = 1; r < Math.min(rows.length, 50) && hr < 0; r++) {   // sheets whose header row has no "Gender" word, only "(M / F)" under it (v3.0.283)
+    if (hr < 0) for (let r = 1; r < Math.min(rows.length, 50) && hr < 0; r++) {   // sheets whose header row has no "Gender" word, only "(M / F)" under it (v3.0.284)
       const row = rows[r] || [], prev = rows[r - 1] || [];
       for (let c = 0; c < row.length; c++) if (typeof row[c] === 'string' && /^\(?\s*m\s*\/\s*f\s*\)?$/i.test(row[c].trim()) && prev.filter(x => x != null && x !== '').length >= 6) { hr = r - 1; g = c; break; }
     }
     if (hr < 0) return null;
-    // the member number column ("No.") is column A on most sheets, column B on some (v3.0.283)
+    // the member number column ("No.") is column A on most sheets, column B on some (v3.0.284)
     let nc = 0, ncHdr = false; (rows[hr] || []).forEach((v, c) => { if (/^no\.?$/i.test(txt(v).trim()) && !ncHdr) { nc = c; ncHdr = true; } });
     if (!ncHdr) for (let r = hr + 1; r < Math.min(rows.length, hr + 25) && !ncHdr; r++) for (let c = 0; c < 4; c++) { const v = (rows[r] || [])[c]; if (v === 1 || (typeof v === 'string' && /^1$/.test(v.trim()))) { nc = c; ncHdr = true; break; } }
     const isMem = row => { const a = (row || [])[nc]; return (isNum(a) && a >= 1) || (typeof a === 'string' && /^\d+$/.test(a.trim())); };
@@ -4992,7 +4992,7 @@ const MON={};
   }
 
   /* read all files of one branch -> {plans:{...}, notes:[], remitted} */
-  /* amounts per plan from the TOTAL row of the SUMMARY BREAKDOWN sheet (v3.0.283) */
+  /* amounts per plan from the TOTAL row of the SUMMARY BREAKDOWN sheet (v3.0.284) */
   function summaryPlans(XLSX, wb) {
     const sn = (wb.SheetNames || []).find(n => /summary\s*breakdown/i.test(n)); if (!sn) return null;
     const rows = sheetRowsOf(XLSX, wb.Sheets[sn]);
@@ -5032,7 +5032,7 @@ const MON={};
       const sj = mem.length > 1 && mem.every(x => /single|joint/i.test(x.sheet)) && mem.some(x => !x.parsed.last);
       if (sj || (list.length && mem.length && !list.some(x => x.parsed.members))) list = [];   // a stray block on an empty sheet must not hide the member list
       if (!list.length) {
-        // no summary block above the list (totals at the bottom, or none): count from the member list itself (v3.0.283)
+        // no summary block above the list (totals at the bottom, or none): count from the member list itself (v3.0.284)
         const fb = cand[plan].filter(x => x.parsed && x.parsed.members);
         if (!fb.length) continue;
         let use = fb;
@@ -5094,7 +5094,7 @@ function sgGuess(fn){
  if(/(a|ie|ette|elle|ine|lyn|lynn|ann|anne|een|ia|ica)$/.test(w))return"F";
  if(/(o|ito|ardo|ando|ero|ino|ric|rick|ard|ert|vin|win|ton|son|don|ldo)$/.test(w))return"M";
  return""}
-/* always gives M or F (v3.0.283): known names first, then a name stuck to the middle name (ChasieMelicor), then word endings; low = a weak guess */
+/* always gives M or F (v3.0.284): known names first, then a name stuck to the middle name (ChasieMelicor), then word endings; low = a weak guess */
 const SGX_M=new Set("nolly jesus jory joe mc jacob dewey zephaniah jaelen kalix hendrick florian yhohan aquiles renvir ian kim angelo aaron abner allan alvin amado andres angelito arnel arturo benjie bong boy bryan carl cj clark clyde dennis dexter dionisio edgar eduardo elmer emmanuel erwin eric ernesto felix fernando francis frederick gabriel gerald gerry glenn gregorio harold henry herbert isaac ivan jacinto jake jerry jessie joemar jomar jonel jovan joven julius kevin kenneth lawrence leo leonardo lloyd marvin melvin nathaniel neil nelson nestor nilo noli norman oscar pablo patrick paul peter philip raymond reynante richard rico rodel rodrigo roel rogelio roland rommel ronald rowel rudy russell sammy samuel santiago sergio shane stephen teodoro tomas vicente victor vincent virgilio wilfredo william zaldy".split(" "));
 const SGX_F=new Set("tiffany lorelyn marilou aleyah kariah jillian abish precious princess eunice jasmin jaz jazel hazel fe grace joy joyce kate kristine kristel lyn lyka lorna lorena maricel marites marilyn merlita mercy michelle mildred nenita nora ofelia pacita pamela rachel rebecca regina rhea rosalie rosario rowena ruby ruth sheila shiela sharon sherly shirley sofia sonia teresita tessie trinidad vanessa venus vilma wilma yolanda zenaida zeny floramie fritchie bernadeth analyn".split(" "));
 function sgGuessAuto(raw){
@@ -5110,15 +5110,15 @@ function sgGuessAuto(raw){
  if(/(a|ie|ette|elle|ine|lyn|lynn|ann|anne|een|ia|ica|lou|ah|ina|ita|ela|ola|ana|ena|ice|ess|ley|ey)$/.test(w))return{g:"F",low:true};
  if(/(o|ito|ardo|ando|ero|ino|ric|rick|ard|ert|vin|win|ton|son|don|ldo|es|us|el|an|on|er|ng|ph|ck|th|ro|io|eo)$/.test(w))return{g:"M",low:true};
  return{g:"F",low:true}}
-/* default for a blank or "Others" gender: a single clear first name decides, anything else counts as Female (v3.0.283) */
+/* default for a blank or "Others" gender: a single clear first name decides, anything else counts as Female (v3.0.284) */
 function sgStrict(raw){
  const t=String(raw||"").toLowerCase().replace(/\bitf\b.*$/,"").replace(/joint.*$/,"").replace(/[^a-zñ ]/g," ").replace(/\s+/g," ").trim();
  if(!/^[a-zñ]+$/.test(t)||SGU.has(t))return"F";
  return(SGM.has(t)||SGX_M.has(t))?"M":"F"}
 function sgNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^a-z]/g,"");return /^(m|male)$/.test(t)?"M":/^(f|female)$/.test(t)?"F":""}
 
-  /* ---- member list: auto gender and status (v3.0.283) ---- */
-  const stOf = v => { const t = txt(v).toLowerCase().replace(/[^a-z]/g, ''); return (t === '' || t === 'r' || /^ren/.test(t)) ? 'Renewal' : /^reinst/.test(t) ? 'Reinstated' : 'New'; };   // blank or R = Renewal, N = New, any other word or letter = New (v3.0.283)
+  /* ---- member list: auto gender and status (v3.0.284) ---- */
+  const stOf = v => { const t = txt(v).toLowerCase().replace(/[^a-z]/g, ''); return (t === '' || t === 'r' || /^ren/.test(t)) ? 'Renewal' : /^reinst/.test(t) ? 'Reinstated' : 'New'; };   // blank or R = Renewal, N = New, any other word or letter = New (v3.0.284)
   /* amount columns found by their header words (used when the sheet has no summary block above the list) */
   const SI_RE = [/sum\s*insured/i, /amount\s*of\s*coverage/i, /coverage\s*amount/i];
   const PR_RE = [/net\s*prem/i, /premium\s*due/i, /premium\s*paid/i, /gross\s*prem/i, /^\s*premium\s*$/i];
@@ -5173,7 +5173,7 @@ function sgNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^
     const sumPr = list.reduce((q, m) => q + m.pr, 0);
     return { rows: list, hasStatus: sc >= 0, ok: si >= 0 && pr >= 0, scale: 1, netCol, last: (list[list.length - 1].r % 100000), rep: foot ? foot.rep : null, sumPr };
   }
-  /* the footer of a sheet: net premium ("Total Net Premium Due", "NET REMIT") and the figure actually reported after an adjustment (v3.0.283) */
+  /* the footer of a sheet: net premium ("Total Net Premium Due", "NET REMIT") and the figure actually reported after an adjustment (v3.0.284) */
   function footInfo(rows, from, pr) {
     const end = Math.min(rows.length, from + 40);
     let lab = null;
@@ -5323,7 +5323,7 @@ async function copy(text, what) {
   say('Copied ' + what + '. Click the cell in the Google Sheet and press Ctrl+V.');
 }
 
-/* member list check (v3.0.283): counts the members itself, identifies a missing gender from the first name, status R or blank = Renewal, N or other = New */
+/* member list check (v3.0.284): counts the members itself, identifies a missing gender from the first name, status R or blank = Renewal, N or other = New */
 function memberCheck(b, r) {
   const rowsH = [], det = [];
   C.PLANS.forEach(pl => {
