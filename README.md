@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.292
+**Current version:** v3.0.296
 
 ## Tools
 
@@ -48,6 +48,14 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Values are shown exactly as the Google Sheet displays them (percent signs, dates). Empty cells are left out. Header labels come from the sheet, so new columns appear without changing the page. Columns are matched by the header row (NAME OF COOPERATIVE) of each tab, so a new plan tab is picked up too; hidden tabs are ignored.
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+
+**v3.0.296:** FICCO SRRS: LIFE is the LPPI net premium (male + female + adjustment) and TOTAL is LIFE + FICA. This replaces the v3.0.295 formula.
+
+**v3.0.295:** FICCO SRRS: LPPI LIFE = total LPPI premium (male + female + adjustment) - FICA, shown in a LIFE / FICA / TOTAL box.
+
+**v3.0.294:** FICCO SRRS computes LPPI FICA as sum insured / 1,000 x 0.19 x loan term for each LPPI member, then adds them. The file needs a Term column.
+
+**v3.0.293:** FICCO SRRS: Branches, Member list check and Notes are collapsed by default; only the branch rows table is open. Each shows how many items need checking.
 
 **v3.0.292:** Every tool now shows one short instruction instead of long descriptions.
 

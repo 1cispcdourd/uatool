@@ -5,7 +5,7 @@
   © 2026 Daigo. All rights reserved.
   Copying, redistributing or presenting this work as your own, in whole or in part, is not permitted without the written permission of Daigo.
 -->
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.292</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.296</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#5d6670;--bd:#d5d9df;--ac:#1f5fa8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -332,6 +332,8 @@ body.lk #cvApp{display:none!important}
 #rsApp .rs-ok{color:var(--ns-f);font-weight:600}
 #rsApp .rs-chk{color:var(--ns-warnfg);font-weight:600}
 #rsApp .rs-no{color:var(--mu)}
+#rsApp .rs-fold{margin-top:12px}
+#rsApp .rs-fold>summary{cursor:pointer;font-weight:700;padding:10px 12px;background:var(--card);border:1px solid var(--bd);border-radius:10px}
 #rsApp .rs-src{color:var(--mu);font-size:12px}
 #rsApp .rs-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;margin-top:14px}
 #rsApp .rs-cp{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
@@ -2741,7 +2743,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.292";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.296";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -4995,7 +4997,7 @@ const MON={};
   /* read all files of one branch -> {plans:{...}, notes:[], remitted} */
   /* amounts per plan from the TOTAL row of the SUMMARY BREAKDOWN sheet (v3.0.285) */
   function summaryPlans(XLSX, wb) {
-    const sn = (wb.SheetNames || []).find(n => /summary\s*breakdown/i.test(n)) || (wb.SheetNames || []).find(n => /^\s*summary\s*$/i.test(n)); if (!sn) return null;   // a sheet named just "summary" too (v3.0.292)
+    const sn = (wb.SheetNames || []).find(n => /summary\s*breakdown/i.test(n)) || (wb.SheetNames || []).find(n => /^\s*summary\s*$/i.test(n)); if (!sn) return null;   // a sheet named just "summary" too (v3.0.293)
     const rows = sheetRowsOf(XLSX, wb.Sheets[sn]);
     const key = t => { t = txt(t).toLowerCase().replace(/\s+/g, ' ').trim(); if (!t || /members|insured/.test(t)) return null;
       if (/maf\s*(1|i)$/.test(t)) return 'MAF I'; if (/maf\s*(2|ii)$/.test(t)) return 'MAF II'; if (/\b150\b|funeral\s*100/.test(t)) return 'MSCF 150'; if (/\b460\b|funeral\s*365/.test(t)) return 'MSCF 460';
@@ -5037,7 +5039,7 @@ const MON={};
         const fb = cand[plan].filter(x => x.parsed && x.parsed.members);
         if (!fb.length) continue;
         let use = fb;
-        if (!((fb.length > 1 && fb.every(x => /single|joint|18[\s\-]*(below|above)/i.test(x.sheet))) || plan === 'KOOPAMILYA')) {   // SII LAB 18-below + 18-above are added together (v3.0.292)
+        if (!((fb.length > 1 && fb.every(x => /single|joint|18[\s\-]*(below|above)/i.test(x.sheet))) || plan === 'KOOPAMILYA')) {   // SII LAB 18-below + 18-above are added together (v3.0.293)
           fb.forEach(x => { x.ml = readMembers(x.rows, x.parsed, null, 0); });
           use = [fb.filter(x => x.ml).sort((a, b) => b.ml.rows.length - a.ml.rows.length)[0]].filter(Boolean);
           if (fb.length > 1 && use.length) notes.push(`${plan}: used "${use[0].sheet}" (most members); also found ${fb.filter(x => x !== use[0]).map(x => '"' + x.sheet + '"').join(', ')}`);
@@ -5046,7 +5048,7 @@ const MON={};
         use.forEach((x, k) => { const ml = x.ml || readMembers(x.rows, x.parsed, null, k); if (!ml) return;
           if (!ml.ok) ok = false; hasStatus = hasStatus || ml.hasStatus; netCol = netCol || ml.netCol;
           rowsAll.push.apply(rowsAll, ml.rows); srcs.push(x.sheet.trim());
-          if (plan === 'SIP') ml.rows.forEach(m => { if (!m.typed) { m.typed = 'F'; m.auto = false; } });   // SIP follows the gender in the file, blank = female (v3.0.292)
+          if (plan === 'SIP') ml.rows.forEach(m => { if (!m.typed) { m.typed = 'F'; m.auto = false; } });   // SIP follows the gender in the file, blank = female (v3.0.293)
           if (ml.rep !== null && ml.rep > 0) anyRep = true; /* a footer of 0 is an empty template, not a figure */ repSum += ml.rep !== null ? ml.rep : r2(ml.sumPr); });
         if (!rowsAll.length) continue;   // numbered rows without any name: nothing to count
         const ml = { rows: rowsAll, hasStatus, ok, scale, netCol };
@@ -5054,7 +5056,7 @@ const MON={};
         plans[plan] = { mc: t.mc, msa: t.msa, mp: t.mp, fc: t.fc, fsa: t.fsa, fp: t.fp, nw: hasStatus ? t.st.New : 0, src: `${srcs.join(' + ')}, counted from the member list`, list: ml, fromList: true };
         { let adj = null, src = 'foot';
           if (anyRep) adj = r2(repSum - (t.mp + t.fp));
-          if (sumMap && sumMap[plan] !== undefined) {   // the Life summary total of the plan wins when the footer does not reach it (v3.0.292)
+          if (sumMap && sumMap[plan] !== undefined) {   // the Life summary total of the plan wins when the footer does not reach it (v3.0.293)
             const sa = r2(sumMap[plan] - (t.mp + t.fp));
             if ((adj === null || Math.abs(sa - adj) > 1) && Math.abs(sa) <= 0.3 * (t.mp + t.fp)) { adj = sa; src = 'summary'; } }
           if (adj !== null && Math.abs(adj) >= 0.005 && Math.abs(adj) < (src === 'summary' ? 1e7 : 100000)) { plans[plan].adj = adj; plans[plan].adjSrc = src; } }
@@ -5127,7 +5129,7 @@ function sgNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^
   const PR_RE = [/net\s*prem/i, /premium\s*due/i, /premium\s*paid/i, /gross\s*prem/i, /^\s*premium\s*$/i];
   function colByHeader(rows, ps, res) {
     const hs = [rows[ps.hr - 1] || [], rows[ps.hr] || []];
-    const mr = (() => { for (const H of hs) for (let c = 0; c < H.length; c++) if (typeof H[c] === 'string' && /monthly\s*report/i.test(H[c])) return c; return 1e9; })();   // columns right of MONTHLY REPORT are the UA's own computations (v3.0.292)
+    const mr = (() => { for (const H of hs) for (let c = 0; c < H.length; c++) if (typeof H[c] === 'string' && /monthly\s*report/i.test(H[c])) return c; return 1e9; })();   // columns right of MONTHLY REPORT are the UA's own computations (v3.0.293)
     if (res === PR_RE) { for (const H of hs) for (let c = 0; c < Math.min(H.length, mr, 60); c++) if (typeof H[c] === 'string' && /premium\s*paid/i.test(H[c]) && !/net/i.test(H[c]) && hs.every(h => !/net\s*prem/i.test(txt(h.slice(0, mr).join(' '))))) return { c, net: false }; }
     for (const re of res) for (const H of hs) for (let c = 0; c < Math.min(H.length, mr, 60); c++) if (typeof H[c] === 'string' && re.test(H[c])) return { c, net: /net/i.test(H[c]) };
     return { c: -1, net: false };
@@ -5141,10 +5143,12 @@ function sgNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^
       else if (/last\s*name|surname/.test(t)) { if (ln < 0) ln = c; }
       else if (/name|member/.test(t) && !/middle/.test(t)) { if (nm < 0) nm = c; } });
     if (!isMem(H2)) H2.forEach((v, c) => { const t = txt(v).toLowerCase().trim(); if (/^first/.test(t) && fn < 0) fn = c; else if (/^last/.test(t) && ln < 0) ln = c; });
+    let tc = -1;   // loan term column, for LPPI FICA (v3.0.294)
+    for (const R of [H, H2, rows[ps.hr - 2] || []]) R.forEach((v, c) => { if (tc < 0 && c < 60 && typeof v === 'string' && /\bterms?\b/i.test(v)) tc = c; });
     const list = []; let gap = 0, started = false;
     for (let r = ps.hr; r < rows.length; r++) {
       const row = rows[r] || [];
-      const altMem = started && typeof row[nc] === 'string' && row[nc].trim() && !/^\d+$/.test(row[nc].trim()) && /^\d{4,}$/.test(txt(row[nc + 1]).trim()) && /[a-zñ]/i.test(txt(row[nc + 2]));   // a member whose No. was typed wrong ("V"), v3.0.292
+      const altMem = started && typeof row[nc] === 'string' && row[nc].trim() && !/^\d+$/.test(row[nc].trim()) && /^\d{4,}$/.test(txt(row[nc + 1]).trim()) && /[a-zñ]/i.test(txt(row[nc + 2]));   // a member whose No. was typed wrong ("V"), v3.0.293
       if (!isMem(row) && !altMem) { if (started && ++gap > 8) break; continue; }
       gap = 0; started = true;
       const useNm = fn >= 0 && nm >= 0 && !txt(row[fn]).trim() && !!txt(row[nm]).trim(), fc = useNm || fn < 0 ? nm : fn;   // split name columns can be empty, with the full name in the Name column (MBA sheets, v3.0.290)
@@ -5154,7 +5158,7 @@ function sgNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^
       const name = ((ln >= 0 && !useNm ? txt(row[ln]) + ', ' : '') + txt(row[fc])).trim();
       if (!/[a-zñ]/i.test(name) || /no\s*enrollee/i.test(name)) continue;   // numbered row without a name (a client number is not a name: MBA reversal rows, v3.0.290), or "NO ENROLLEES"
       const ga = typed ? { g: typed } : sgGuessAuto(first);
-      list.push({ r: r + 1, name, typed, g: ga.g, gn: ga.g, gs: sgStrict(first), low: !!ga.low, auto: !typed, st: sc >= 0 ? stOf(row[sc]) : 'Renewal', row });
+      list.push({ r: r + 1, name, typed, g: ga.g, gn: ga.g, gs: sgStrict(first), low: !!ga.low, auto: !typed, st: sc >= 0 ? stOf(row[sc]) : 'Renewal', term: tc >= 0 ? parseFloat(String(row[tc]).replace(/,/g, '')) || 0 : 0, row });
     }
     if (!list.length) return null;
     const maxC = Math.min(60, Math.max.apply(null, list.map(m => m.row.length)));
@@ -5230,6 +5234,24 @@ function eff(b, pl, p) {
   p.list.useGuess = useGuess;
   const t = C.tally(p.list, k => ovr[b + '|' + pl + '|' + k]);
   return Object.assign({}, p, { mc: t.mc, msa: t.msa, mp: t.mp, fc: t.fc, fsa: t.fsa, fp: t.fp, nw: p.list.hasStatus ? t.st.New : p.nw });
+}
+/* LPPI FICA = sum of (sum insured / 1,000 x 0.19 x loan term) of every member on the LPPI list (v3.0.294) */
+function ficaOf(p) {
+  if (!p || !p.list || !p.list.ok) return { v: null, why: 'the LPPI member list or its sum insured was not read' };
+  const m = p.list.rows, miss = m.filter(x => !(x.term > 0) || !(x.si > 0)).length;
+  if (miss) return { v: null, why: miss + ' of ' + m.length + ' LPPI members have no loan term or sum insured' };
+  if (m.length !== (p.mc || 0) + (p.fc || 0)) return { v: null, why: 'the LPPI list has ' + m.length + ' members but the file total shows ' + ((p.mc || 0) + (p.fc || 0)) };
+  return { v: C.r2(m.reduce((q, x) => q + x.si / 1000 * 0.19 * x.term, 0)) };
+}
+const ficaFig = r => { const f = ficaOf(r.plans['LPPI']), file = r.plans['LPPI FICA'] ? r.plans['LPPI FICA'].fica : null;
+  return { v: f.v !== null ? f.v : file, computed: f.v !== null, file, why: f.why }; };
+/* LPPI LIFE = LPPI net premium (male + female + adjustment); TOTAL = LIFE + FICA (v3.0.296) */
+function lifeFica(b, r) {
+  const f = ficaFig(r), raw = r.plans['LPPI'], p = raw && eff(b, 'LPPI', raw);
+  if (!p) return { life: null, fica: f.v, total: null, fileLife: null };
+  const adj = edits.IK[b] !== undefined && edits.IK[b] !== '' ? parseFloat(edits.IK[b]) || 0 : p.adj || 0;
+  const life = C.r2((p.mp || 0) + (p.fp || 0) + adj);
+  return { life, fica: f.v, total: f.v === null ? null : C.r2(life + f.v), fileLife: raw.life !== undefined ? raw.life : null };
 }
 let files = [], nid = 1, sel = '', cache = null, busy = false;
 const edits = { IA: {}, IK: {} };            // typed values per branch
@@ -5340,15 +5362,21 @@ function memberCheck(b, r) {
     rowsH.push('<tr><td>' + pl + '</td><td class="n">' + t.n + '</td><td class="n">' + t.mc + '</td><td class="n">' + t.fc + '</td><td class="n">' + (t.aM + t.aF) + '</td><td class="n">' + t.unk.length + '</td><td class="n">' + t.st.New + '</td><td class="n">' + t.st.Renewal + '</td><td class="n">' + t.st.Reinstated + '</td><td>'
       + (same ? '<span class="rs-ok">file agrees</span>' : '<span class="rs-chk">file shows ' + (p.mc || 0) + ' M / ' + (p.fc || 0) + ' F</span>') + (ml.ok ? '' : ' <span class="rs-chk">amount columns not matched, file amounts kept</span>') + (ml.hasStatus ? '' : ' <span class="rs-chk">no Status column, New not counted</span>') + '</td></tr>');
     const rev = ml.rows.filter(m => m.auto).sort((x, y) => (y.low ? 1 : 0) - (x.low ? 1 : 0));
-    if (rev.length) det.push('<details><summary>' + pl + ': ' + rev.length + ' without M / F in the list (' + rev.filter(m => m.low).length + ' weak guesses, please check)</summary><div class="rs-wrap"><table><tbody>'
+    if (rev.length) det.push('<details data-fold="g|' + pl + '"' + (opened['g|' + pl] ? ' open' : '') + '><summary>' + pl + ': ' + rev.length + ' without M / F in the list (' + rev.filter(m => m.low).length + ' weak guesses, please check)</summary><div class="rs-wrap"><table><tbody>'
       + rev.slice(0, 80).map(m => { const k = b + '|' + pl + '|' + m.r, v = ovr[b + '|' + pl + '|' + m.r] || m.typed || (ml.useGuess ? m.gn : m.gs || 'F');
         return '<tr><td>row ' + (m.r % 100000) + (m.low ? ' (weak guess)' : '') + '</td><td>' + esc(m.name) + '</td><td><select data-ov="' + esc(b + '|' + pl + '|' + m.r) + '" aria-label="Gender of ' + esc(m.name) + '"><option value=""' + (v ? '' : ' selected') + '>?</option><option' + (v === 'M' ? ' selected' : '') + '>M</option><option' + (v === 'F' ? ' selected' : '') + '>F</option></select></td></tr>'; }).join('')
       + '</tbody></table></div>' + (rev.length > 80 ? '<p class="rs-mut">Showing the first 80.</p>' : '') + '</details>');
   });
   if (!rowsH.length) return '<p class="rs-mut">The member lists could not be read from these files, so the figures of the file summaries are used.</p>';
-  return '<h2>Member list check</h2><p><label><input type="checkbox" data-uselist="1"' + (useList ? ' checked' : '') + '> Count Male / Female, amounts and New from the member list (status: R or blank = Renewal, N or any other word = New)</label><br><label><input type="checkbox" data-useguess="1"' + (useGuess ? ' checked' : '') + '> Blank or "Others" gender: guess every name (unticked = only a single clear first name counts as Male, the rest Female)</label></p>'
-    + '<div class="rs-wrap"><table><thead><tr><th>Plan</th><th class="n">Listed</th><th class="n">Male</th><th class="n">Female</th><th class="n">Gender found</th><th class="n">Not identified</th><th class="n">New</th><th class="n">Renewal</th><th class="n">Reinstated</th><th>Check</th></tr></thead><tbody>' + rowsH.join('') + '</tbody></table></div>' + det.join('');
+  const bad = rowsH.filter(x => x.includes('rs-chk')).length;
+  return fold('mem', 'Member list check', bad, '<p><label><input type="checkbox" data-uselist="1"' + (useList ? ' checked' : '') + '> Count Male / Female, amounts and New from the member list (status: R or blank = Renewal, N or any other word = New)</label><br><label><input type="checkbox" data-useguess="1"' + (useGuess ? ' checked' : '') + '> Blank or "Others" gender: guess every name (unticked = only a single clear first name counts as Male, the rest Female)</label></p>'
+    + '<div class="rs-wrap"><table><thead><tr><th>Plan</th><th class="n">Listed</th><th class="n">Male</th><th class="n">Female</th><th class="n">Gender found</th><th class="n">Not identified</th><th class="n">New</th><th class="n">Renewal</th><th class="n">Reinstated</th><th>Check</th></tr></thead><tbody>' + rowsH.join('') + '</tbody></table></div>' + det.join(''));
 }
+
+/* collapsible sections stay as the user left them when the page repaints (v3.0.293) */
+const opened = {};
+const fold = (k, title, bad, body) => '<details class="rs-fold" data-fold="' + k + '"' + (opened[k] ? ' open' : '') + '><summary>' + title + (bad ? ' <span class="rs-chk">' + bad + ' to check</span>' : '') + '</summary>' + body + '</details>';
+$('#rsOut').addEventListener('toggle', e => { const k = e.target.dataset.fold; if (k) opened[k] = e.target.open; }, true);
 
 function paint() {
   $('#rsClear').hidden = !files.length;
@@ -5360,15 +5388,17 @@ function paint() {
   const R = results(), cl = cols();
   const loaded = C.BRANCHES.filter(b => R[b]);
   if (!sel || !R[sel]) sel = loaded[0] || '';
-  let h = '<h2>Branches</h2><div class="rs-wrap"><table><thead><tr><th>Branch</th><th class="n">Files</th><th class="n">Plans read</th><th class="n">Premiums read</th><th class="n">Life summary total</th><th>Check</th><th>Rows</th></tr></thead><tbody>';
+  let bad = 0, h = '<div class="rs-wrap"><table><thead><tr><th>Branch</th><th class="n">Files</th><th class="n">Plans read</th><th class="n">Premiums read</th><th class="n">Life summary total</th><th>Check</th><th>Rows</th></tr></thead><tbody>';
   for (const b of C.BRANCHES) {
     const r = R[b], r0 = startRow(b);
     if (!r) { h += '<tr><td>' + b + '</td><td colspan="5" class="rs-no">no files yet</td><td class="rs-no">' + r0 + '–' + (r0 + 23) + '</td></tr>'; continue; }
     const sp = sumPrem(r), rem = r.remitted ? r.remitted.v : null, diff = rem === null ? null : C.r2(sp - rem);
     const chk = diff === null ? '<span class="rs-chk">total not found</span>' : Math.abs(diff) < 1 ? '<span class="rs-ok">matches</span>' : '<span class="rs-chk">differs by ' + fmt(Math.abs(diff), 2) + '</span>';
+    if (diff === null || Math.abs(diff) >= 1) bad++;
     h += '<tr data-pick="' + b + '"' + (b === sel ? ' class="sel"' : '') + '><td><b>' + b + '</b></td><td class="n">' + r.files + '</td><td class="n">' + Object.keys(r.plans).filter(p => p !== 'LPPI FICA').length + '</td><td class="n">' + fmt(sp, 2) + '</td><td class="n">' + (rem === null ? '' : fmt(rem, 2)) + '</td><td>' + chk + '</td><td>' + r0 + '–' + (r0 + 23) + '</td></tr>';
   }
   h += '</tbody></table></div>';
+  h = fold('br', 'Branches (' + loaded.length + ' of ' + C.BRANCHES.length + ' loaded)', bad, h);
   const all = loaded.length === C.BRANCHES.length;
   h += '<div class="rs-bar"><div class="rs-cp"><button type="button" data-act="all"' + (all ? '' : ' disabled') + '>Copy all branches (' + cl.IE + ':' + cl.IL + ')</button><small>'
     + (all ? 'Paste at ' + cl.IE + firstRow() + '. All 17 branches are loaded.' : 'Available when all 17 branches are loaded (' + loaded.length + ' of 17 now). Until then copy branch by branch, so nothing already in the sheet is overwritten.') + '</small></div></div>';
@@ -5379,7 +5409,7 @@ function paint() {
 function preview(b, r, cl) {
   const r0 = startRow(b), rem = r.remitted ? r.remitted.v : null;
   if (edits.IA[b] === undefined) edits.IA[b] = rem === null ? '' : String(rem);
-  const lp = r.plans['LPPI'], fc = r.plans['LPPI FICA'];
+  const lp = r.plans['LPPI'], fic = ficaFig(r), lf = lifeFica(b, r), hasLife = lf.life !== null;
   let h = '<h2>' + b + ' · rows ' + r0 + '–' + (r0 + 23) + '</h2>';
   h += '<div class="rs-set"><label class="rs-f"><span>Premium amount indicated in D.S (' + cl.IA + r0 + ')</span><input type="number" step="0.01" data-ed="IA" value="' + esc(edits.IA[b]) + '" inputmode="decimal"></label>'
     + '<label class="rs-f"><span>LPPI adjustment, if any (' + cl.IK + (r0 + 12) + ')</span><input type="number" step="0.01" data-ed="IK" value="' + esc(edits.IK[b] === undefined ? '' : edits.IK[b]) + '" inputmode="decimal"></label></div>';
@@ -5388,23 +5418,28 @@ function preview(b, r, cl) {
   C.PLANS.forEach((pl, i) => {
     const p = eff(b, pl, r.plans[pl]);
     let ir = '';
-    if (pl === 'LPPI' && p && p.life !== undefined) ir = fmt(p.life, 2);
-    if (pl === 'LPPI FICA' && p) ir = fmt(p.fica, 2);
+    if (pl === 'LPPI' && p) ir = fmt(lf.life, 2);
+    if (pl === 'LPPI FICA') ir = fmt(fic.v, 2);
     h += '<tr><td>' + (r0 + i) + '</td><td>' + pl + '</td>' + (p && pl !== 'LPPI FICA'
       ? '<td class="n">' + fmt(p.mc, 0) + '</td><td class="n">' + fmt(p.msa, 2) + '</td><td class="n">' + fmt(p.mp, 2) + '</td><td class="n">' + fmt(p.fc, 0) + '</td><td class="n">' + fmt(p.fsa, 2) + '</td><td class="n">' + fmt(p.fp, 2) + '</td><td class="n">' + (p.adj ? Number(p.adj).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '') + '</td><td class="n">' + fmt(p.nw, 0) + '</td>'
       : '<td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>')
-      + '<td class="n">' + ir + '</td><td class="rs-src">' + (p ? esc(p.src) : '') + '</td></tr>';
+      + '<td class="n">' + ir + '</td><td class="rs-src">' + (pl === 'LPPI FICA' && fic.computed ? 'computed: sum insured / 1,000 × 0.19 × loan term, per member' : p ? esc(p.src) : '') + '</td></tr>';
   });
   h += '</tbody></table></div>';
+  if (lf.total !== null) h += '<div class="rs-wrap" style="max-width:280px"><table><tbody>' + [['LIFE', lf.life], ['FICA', lf.fica], ['TOTAL', lf.total]].map(x => '<tr><td><b>' + x[0] + '</b></td><td class="n">' + fmt(x[1], 2) + '</td></tr>').join('') + '</tbody></table></div>';
   h += memberCheck(b, r);
   h += '<div class="rs-bar">'
     + '<div class="rs-cp"><button class="p" type="button" data-act="blk">Copy ' + cl.IE + ':' + cl.IL + ' (24 rows)</button><small>Paste at ' + cl.IE + r0 + '</small></div>'
     + '<div class="rs-cp"><button type="button" data-act="ia">Copy ' + cl.IA + ' amount</button><small>Paste at ' + cl.IA + r0 + '</small></div>'
-    + '<div class="rs-cp"><button type="button" data-act="ir"' + (lp && lp.life !== undefined ? '' : ' disabled') + '>Copy LPPI and LPPI FICA (' + cl.IR + ')</button><small>' + (lp && lp.life !== undefined ? 'Paste at ' + cl.IR + (r0 + 12) + ' (2 rows)' : 'The LIFE / FICA split was not found, type these two yourself') + '</small></div></div>';
+    + '<div class="rs-cp"><button type="button" data-act="ir"' + (fic.v !== null ? '' : ' disabled') + '>' + (hasLife ? 'Copy LPPI and LPPI FICA' : 'Copy LPPI FICA') + ' (' + cl.IR + ')</button><small>'
+    + (fic.v === null ? 'LPPI FICA could not be computed, see Notes' : hasLife ? 'Paste at ' + cl.IR + (r0 + 12) + ' (2 rows)' : 'Paste at ' + cl.IR + (r0 + 13) + '. The LIFE amount was not found, type it yourself') + '</small></div></div>';
   const nt = r.notes.slice();
   if (!r.remitted) nt.push('The total of the Life summary was not found.');
-  nt.push('SIP, GYRT and IBLISS-type member lists are not read: type those rows yourself.');
-  h += '<details open><summary>Notes for this branch (' + nt.length + ')</summary><ul>' + nt.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></details>';
+  if (lp && !fic.computed) nt.push('LPPI FICA was not computed: ' + fic.why + '.' + (fic.file !== null ? ' The FICA figure of the file is shown.' : ''));
+  if (lf.life !== null && lf.fileLife !== null && Math.abs(lf.life - lf.fileLife) >= 1) nt.push('The LPPI net premium (LIFE) ' + fmt(lf.life, 2) + ' differs from the LIFE in the file, ' + fmt(lf.fileLife, 2) + '.');
+  if (fic.computed && fic.file !== null && Math.abs(fic.v - fic.file) >= 1) nt.push('The computed LPPI FICA ' + fmt(fic.v, 2) + ' differs from the FICA in the file, ' + fmt(fic.file, 2) + '.');
+  nt.push('GYRT and IBLISS-type member lists are not read: type those rows yourself.');
+  h += fold('nt', 'Notes for this branch (' + nt.length + ')', lp && (!fic.computed || (fic.file !== null && Math.abs(fic.v - fic.file) >= 1)) ? 1 : 0, '<ul>' + nt.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>');
   return h;
 }
 
@@ -5464,7 +5499,7 @@ root.addEventListener('click', e => {
     copy(C.BRANCHES.map(b => block(b, R[b])).join('\n'), 'all branches (' + cl.IE + ':' + cl.IL + ')');
   } else if (r && a.dataset.act === 'blk') copy(block(sel, r), sel + ' ' + cl.IE + ':' + cl.IL);
   else if (r && a.dataset.act === 'ia') { const v = parseFloat(edits.IA[sel]); if (!isFinite(v)) { say('Type the amount first.', true); return; } copy(String(Math.round(v * 100) / 100), sel + ' amount'); }
-  else if (r && a.dataset.act === 'ir') { const lp = r.plans['LPPI'], fc = r.plans['LPPI FICA']; if (lp && lp.life !== undefined && fc) copy(plain(lp.life) + '\n' + plain(fc.fica), sel + ' LPPI and LPPI FICA'); }
+  else if (r && a.dataset.act === 'ir') { const lp = r.plans['LPPI'], f = lifeFica(sel, r), life = f.life !== null; if (f.fica !== null) copy((life ? plain(f.life) + '\n' : '') + plain(f.fica), sel + (life ? ' LPPI and LPPI FICA' : ' LPPI FICA')); }
 });
 }
 
