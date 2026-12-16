@@ -2749,7 +2749,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.302";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.303";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5258,12 +5258,12 @@ const ficaFig = r => { const f = ficaOf(r.plans['LPPI']), file = r.plans['LPPI F
 function lifeFica(b, r) {
   const f = ficaFig(r), raw = r.plans['LPPI'], p = raw && eff(b, 'LPPI', raw);
   if (!p) return { life: null, fica: f.v, total: null, fileLife: null };
-  const adj = edits.IK[b] !== undefined && edits.IK[b] !== '' ? parseFloat(edits.IK[b]) || 0 : p.adj || 0;
+  const adj = p.adj || 0;   // read from the report file
   const total = C.r2((p.mp || 0) + (p.fp || 0) + adj), fileLife = raw.life !== undefined ? raw.life : null;
   return { life: f.v === null ? fileLife : C.r2(total - f.v), fica: f.v, total: f.v === null ? null : total, fileLife };
 }
 let files = [], nid = 1, sel = '', cache = null, busy = false;
-const edits = { IA: {}, IK: {} };            // typed values per branch
+const edits = { IA: {} };            // typed values per branch
 const st = $('#rsStatus');
 const say = (t, err) => { st.textContent = t || ''; st.classList.toggle('err', !!err); };
 
@@ -5402,8 +5402,7 @@ function results() {
 function cells(b, plan, p) {
   p = eff(b, plan, p);
   if (!p || plan === 'LPPI FICA') return ['', '', '', '', '', '', '', ''];
-  let ik = p.adj ? plain(p.adj) : '';
-  if (plan === 'LPPI' && edits.IK[b] !== undefined && edits.IK[b] !== '') ik = plain(parseFloat(edits.IK[b]) || 0);
+  const ik = p.adj ? plain(p.adj) : '';
   return [plain(p.mc), plain(p.msa), plain(p.mp), plain(p.fc), plain(p.fsa), plain(p.fp), ik, plain(p.nw)];
 }
 const block = (b, res) => C.PLANS.map(pl => cells(b, pl, res.plans[pl]).join('\t')).join('\n');
@@ -5479,7 +5478,7 @@ function preview(b, r, cl) {
   const lp = r.plans['LPPI'], fic = ficaFig(r), lf = lifeFica(b, r), hasLife = lf.life !== null;
   let h = '<h2>' + b + ' · rows ' + r0 + '–' + (r0 + 23) + '</h2>';
   h += '<div class="rs-set"><label class="rs-f"><span>Premium amount indicated in D.S (' + cl.IA + r0 + ')</span><input type="text" data-ed="IA" value="' + money(edits.IA[b]) + '" inputmode="decimal"></label>'
-    + '<label class="rs-f"><span>LPPI adjustment, if any (' + cl.IK + (r0 + 12) + ')</span><input type="text" data-ed="IK" value="' + money(edits.IK[b]) + '" inputmode="decimal"></label></div>';
+    + '</div>';
   if (rem !== null) h += '<p class="rs-mut">Life summary total ' + fmt(rem, 2) + ' is shown only as a suggestion for the deposit slip amount. Please check it against your deposit slip.</p>';
   h += '<div class="rs-wrap"><table><thead><tr><th>Row</th><th>Plan</th><th class="n">Male</th><th class="n">Sum insured</th><th class="n">Premium</th><th class="n">Female</th><th class="n">Sum insured</th><th class="n">Premium</th><th class="n">Adjust.</th><th class="n">New</th><th class="n">' + cl.IR + ' (typed)</th><th>Read from</th></tr></thead><tbody>';
   C.PLANS.forEach((pl, i) => {
@@ -5522,7 +5521,7 @@ $('#rsClear').addEventListener('click', e => {
   const b = e.currentTarget;
   if (!armed) { b.textContent = 'Click again to clear all'; b.classList.add('p'); armed = setTimeout(() => { armed = 0; b.textContent = 'Clear all'; b.classList.remove('p'); }, 4000); return; }
   clearTimeout(armed); armed = 0; b.textContent = 'Clear all'; b.classList.remove('p');
-  files = []; cache = null; sel = ''; edits.IA = {}; edits.IK = {}; paint(); say('All files cleared. Ready for the next batch.');
+  files = []; cache = null; sel = ''; edits.IA = {}; paint(); say('All files cleared. Ready for the next batch.');
 });
 monthSel.addEventListener('change', () => { if (files.length) paint(); });
 /* the sheet follows the logged-in UA (v3.0.288); each UA keeps its own first row */
