@@ -5,7 +5,7 @@
   © 2026 Daigo. All rights reserved.
   Copying, redistributing or presenting this work as your own, in whole or in part, is not permitted without the written permission of Daigo.
 -->
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.285</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.292</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#5d6670;--bd:#d5d9df;--ac:#1f5fa8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -684,7 +684,7 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 <div id="srApp" class="tool-off" aria-label="Summary report"><div class="sr-in">
 <h1>Summary Report</h1>
 <div class="sr-tabs"><button type="button" id="srRep">FICCO</button></div>
-<div id="srF"><p class="sr-mut">Reads the FICCO monitoring Google Sheet (all UA tabs). Net premium is the PREMIUM total of each month, adjustments are the ADJUSTMENTS column. S.I / C.R, branches and deposit dates are read from the same tabs.</p>
+<div id="srF"><p class="sr-mut">Choose the options to view the FICCO summary.</p>
 <div class="sr-card"><div class="sr-row">
 <label>Saved sheet<select id="srSrc"></select></label>
 <button type="button" class="sr-b" id="srRef">Refresh</button>
@@ -728,7 +728,7 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 <div id="ncApp" class="tool-off" aria-label="Name checker">
 <div class="nc-in">
 <h1>Name Checker</h1>
-<p>Checks the names in the current coverage list(s) against the previous coverage list(s). A member found in a previous list becomes <b>Renewal</b> and gets the previous effectivity date with the year changed to the year of coverage. A member not found stays <b>New</b>. The files are processed in your browser and never leave your computer. A page refresh keeps the opened files; they are cleared when you log out or close the tab.</p>
+<p>Add the current and previous coverage lists to mark each member New or Renewal.</p>
 <div class="nc-grid">
   <div class="nc-drop" id="ncdn">
     <h2>1. Current coverage list(s)</h2>
@@ -782,7 +782,7 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 <div id="nsApp" class="tool-off" aria-label="Name splitter">
 <div class="ns-in">
 <h1>Split member names</h1>
-<p>Upload a masterlist and download it again with Surname, Extension, First name and Middle name columns added beside the original names. The file is processed in your browser and never leaves your computer. A page refresh keeps the opened workbook; it is cleared when you log out or close the tab.</p>
+<p>Upload a masterlist, then download it with the names split.</p>
 <div id="nsdrop">
   <p><strong>Drop an Excel workbook here</strong></p>
   <p class="ns-mut">Accepts .xlsx and .xlsm. A workbook with tens of thousands of rows can take a minute to open.</p>
@@ -821,7 +821,7 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 </div>
 <div id="cvApp" class="tool-off" aria-label="PDF / Image Converter"><div class="cv-in">
 <h1>PDF / Image Converter</h1>
-<p>Turn PDFs and images into an editable Word file, an editable Excel file (works for Excel files saved as PDF) or a searchable PDF. Scanned pages are read with OCR. Files are processed in your browser and never leave your computer. The first use downloads the OCR engine and language data, so it needs internet.</p>
+<p>Add PDF or image files, then choose Word, Excel or searchable PDF.</p>
 <div id="cvdrop">Drop PDF or image files here, or click to choose<div class="cv-mut">PDF, JPG, PNG, WebP, BMP, GIF. Pages are converted in the order shown.</div></div>
 <input id="cvf" type="file" accept=".pdf,application/pdf,image/*" multiple hidden>
 <ul id="cvList"></ul>
@@ -834,13 +834,13 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 <h2>Convert</h2>
 <div class="cv-act"><button type="button" class="p" id="cvToW" disabled>Convert to Word (.docx)</button><button type="button" class="p" id="cvToP" disabled>Convert to searchable PDF</button><button type="button" class="p" id="cvToX" disabled>Convert to Excel (.xlsx)</button><button type="button" id="cvClr" disabled>Clear</button></div>
 <div id="cvBar"><i></i></div><div id="cvSt"></div><div id="cvLog"></div>
-<p class="cv-mut" style="margin-top:14px">Word output: "Editable text + pictures" makes real Word text (paragraphs, bold, alignment, tables you can edit) and copies the logo, header and footer pictures into the Word file behind the text, in the same place. Tables are rebuilt from their ruled lines (merged cells, multi-line cells and borders), and page footers such as \"Page 1 of 1\" go into a real Word footer. The layout is close to the original, not identical; if a font is not installed on the computer, Word swaps it and lines can wrap differently. "Exact copy" puts each page in as one picture (not editable). "Plain text only" gives OCR paragraphs with no layout. Excel output: lines become rows and text in the same column position becomes cells, one sheet per page or all pages in one sheet; merged cells, colours and fonts are not copied. Scanned pages and images use OCR, which can misread blurry text, so check names and numbers. The searchable PDF keeps the original look and adds a hidden text layer. Files are cleared when you log out.</p>
+
 </div></div>
 <div id="pcApp" class="tool-off" aria-label="Premium calculator"><div class="pc-in" id="pcRoot"></div></div>
 <div id="rsApp" class="tool-off" aria-label="FICCO SRRS"><div class="rs-in">
 <h1>FICCO SRRS</h1>
-<p class="rs-sub">FICCO Smart Remittance Review System</p>
-<p>Reads the monthly Life and LPPI / SII report files of the FICCO branches and prepares the figures for <b id="rsSheet">your UA</b> sheet of the URD FICCO monitoring. Check the preview, then copy a block and paste it into the Google Sheet yourself. Nothing is written to the sheet by this tool, and the files stay in your browser.</p>
+
+<p>Add the branch report files, check the preview, then paste each block into <b id="rsSheet">your UA</b> sheet.</p>
 <div class="rs-set">
   <label class="rs-f"><span>UA sheet</span><select id="rsUa"><option value="">Choose…</option><option>JCTA</option><option>JLJS</option><option>KRMO</option><option>HCOO</option></select></label>
   <label class="rs-f"><span>Month covered</span><select id="rsMonth"></select></label>
@@ -848,7 +848,7 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 </div>
 <div class="rs-drop" id="rsDrop">
   <h2>Branch report files</h2>
-  <p class="rs-mut">Add all the Life reports and the LPPI / SII reports (.xlsx, .xlsm or .xls). The branch is found from the file, you can change it below.</p>
+  <p class="rs-mut">Life and LPPI / SII reports (.xlsx, .xlsm or .xls).</p>
   <input type="file" id="rsFile" accept=".xlsx,.xlsm,.xls" multiple hidden>
   <button class="p" id="rsPick" type="button">Add report files</button>
   <button id="rsClear" type="button" hidden>Clear all</button>
@@ -861,7 +861,7 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 <div id="mcApp" class="tool-off" aria-label="Matrix of Commission"><div class="mc-in" id="mcRoot"></div></div>
 <div id="agApp" class="tool-off" aria-label="Age Calculator"><div class="ag-in">
 <h1>Age Calculator</h1>
-<p class="ag-mut">Pick the dates and the results appear right away. Dates are counted as whole days, like in Excel.</p>
+<p class="ag-mut">Pick the dates to see the results.</p>
 <section class="ag-card" aria-labelledby="agT1">
 <h2 id="agT1">Age</h2>
 <div class="ag-row"><label>Effectivity date<input type="date" id="agEff"></label><label>Birth date<input type="date" id="agBd"></label></div>
@@ -901,7 +901,7 @@ const blk=b=>{const k=b[0];
  if(k==="ul"||k==="ol")return"<"+k+">"+b[1].map(x=>"<li>"+inl(x)+"</li>").join("")+"</"+k+">";
  if(k==="tbl")return'<div class="fq-w"><table class="fq-t"><thead><tr>'+b[1].map(h=>"<th>"+inl(h)+"</th>").join("")+"</tr></thead><tbody>"+b[2].map(r=>"<tr>"+r.map(c=>"<td>"+inl(c)+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";
  return""};
-function shell(){root.innerHTML='<h1>Underwriting FAQ</h1><p class="fq-mut">Loan Payment Protection Insurance (LPPI) plan. Questions and answers from the Underwriting Department FAQ deck. The grey slide number is where the answer sits in that deck. For anything not covered here, follow the MOA and ask your immediate head.</p>'
+function shell(){root.innerHTML='<h1>Underwriting FAQ</h1><p class="fq-mut">Search or pick a section to find an answer (LPPI plan).</p>'
  +'<div class="fq-bar"><input type="search" id="fqQ" placeholder="Search questions and answers" aria-label="Search the FAQ" autocomplete="off"><select id="fqS" aria-label="Filter by section"><option value="">All sections</option>'+FAQ.secs.map((n,i)=>'<option value="'+i+'">'+esc(n)+"</option>").join("")+'</select><button type="button" id="fqExp">Expand all</button><button type="button" id="fqCol">Collapse all</button></div><div class="fq-cnt" id="fqCnt" aria-live="polite"></div><div id="fqList"></div>'}
 function paint(){
  const w=query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -2741,7 +2741,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.291";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.292";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3628,7 +3628,7 @@ const gnSub=(n,g)=>n?(n-g)+" listed"+(g?" &middot; "+g+" guessed from first name
 const TABS=[["std","Premium calculator"],["under","Underpayment"],["over","Overpayment"],["late","Late remittance"],["sub","Substandard rating"],["pro","Pro-rated"]];
 const fld=(k,l,extra)=>'<div class="pc-f"><label for="pc_'+k+'">'+l+'</label><input id="pc_'+k+'" data-s="'+k+'" value="'+esc(cfg[k])+'" autocomplete="off" '+(extra||"")+'></div>';
 root.innerHTML='<h1>Premium calculator</h1>'
-+'<p>Works out the premium due, underpayment and overpayment for a list of members, the same way as the CIS computation workbook. Type the rows or paste them from Excel. Member details stay in this browser tab only and are never sent. A page refresh keeps them; they are cleared when you log out or close the tab.</p>'
++'<p>Set the rates, then add the members.</p>'
 +'<div class="pc-tabs" role="tablist" aria-label="Calculators">'+TABS.map(t=>'<button type="button" role="tab" data-tab="'+t[0]+'">'+t[1]+'</button>').join("")+'</div>'
 +'<div id="pcMsg" role="status" aria-live="polite"></div>'
 +'<section data-p="std">'
@@ -3645,7 +3645,7 @@ root.innerHTML='<h1>Premium calculator</h1>'
 + '<details id="pcMx"><summary>Commission matrix (Google Sheet)</summary><p class="pc-mut" id="pcMxSt">Using the built-in list.</p><div class="pc-grid" style="margin-top:6px" hidden><div class="pc-f"><label for="pc_mxn">Name of the matrix</label><input id="pc_mxn" autocomplete="off" placeholder="e.g. Mindanao matrix 2027"></div><div class="pc-f pc-wide"><label for="pc_mxl">Google Sheet link (open the LPPI tab, then copy the link)</label><input id="pc_mxl" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/d/..."></div></div><div class="pc-bar"><button type="button" id="pcMxSave" hidden>Save matrix link</button><button type="button" id="pcMxRef">Refresh matrix</button></div><p class="pc-mut">The matrix link is saved by the Administrator.</p><p class="pc-mut">The list is read from the LPPI tab of the saved Google Sheet (coop service fee 18-65, coop service fee overage, gross annual rate, NEL and the overage rates). All UAs use the same saved link. Share the sheet with the Google account that runs the Apps Script.</p></details></div>'
 + '<div class="pc-box"><h2>Summary</h2><div id="pcSum"></div></div>'
 + '<div class="pc-box"><h2>Members</h2>'
-+  '<p class="pc-mut">Upload a CSV or Excel file with the button below, or paste rows from Excel into any cell, in this column order: Branch, Last name, First name, M.I., Suffix, Birthdate, Sum insured, Eff. date, Exp. date, Premium paid, Gender (optional), Status (optional: New, Renewal, Reinstated, Denied or Terminated). Slash dates are read as month/day/year.</p>'
++  '<p class="pc-mut">Upload a file or paste rows in this order: Branch, Last name, First name, M.I., Suffix, Birthdate, Sum insured, Eff. date, Exp. date, Premium paid, Gender, Status. Dates are month/day/year.</p>'
 +  '<div class="pc-bar"><button type="button" id="pcAdd">Add 10 rows</button><button type="button" id="pcClr">Clear all rows</button><button type="button" id="pcUp" title="Fill the rows from a CSV or Excel file">Upload CSV / Excel</button><input type="file" id="pcFile" accept=".csv,.tsv,.txt,.xlsx,.xlsm,text/csv" hidden aria-label="Upload a CSV or Excel file of members"><button type="button" class="p" id="pcXl">Download results (.xlsx)</button></div>'
 +  '<div class="pc-flt" role="search" aria-label="Filter the members">'
 +   '<label class="pc-sl" for="pcQ"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Member name</label>'
@@ -4750,7 +4750,7 @@ const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(Object.assign({u:AUTH
 const when=t=>{try{return new Date(t).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})}catch(e){return ""}};
 function saveStore(){const c=S.store.c;let ks=Object.keys(c).sort((a,b)=>c[b].t-c[a].t);ks.slice(30).forEach(k=>delete c[k]);ks=ks.slice(0,30);while(!wr(KC,S.store)&&ks.length>2)delete c[ks.pop()]}
 root.innerHTML='<h1>Matrix of Commission</h1>'
-+'<p class="mc-mut">Pick a cooperative to see everything written for it in the commission matrix (taken from its Memorandum of Agreement), plan by plan: commission and service fee, rates, age limits, underwriting and claim requirements, special arrangements and the MOA status. It reads the saved Google Sheet (the same link as the Premium calculator) and never changes it. When something looks different from the MOA, the MOA wins.</p>'
++'<p class="mc-mut">Pick a cooperative to see its commission matrix.</p>'
 +'<div class="mc-card"><label for="mcQ" class="mc-mut" style="display:block;margin:0 0 6px">Cooperative (type the start of any word in the name, or press the arrow)</label>'
 +'<div class="mc-cb"><input id="mcQ" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="mcLs" aria-autocomplete="list" placeholder="Type the cooperative name">'
 +'<button type="button" id="mcBtn" aria-label="Show the list of cooperatives" title="Show the list">&#9662;</button><button type="button" id="mcX" aria-label="Clear" title="Clear" hidden>&times;</button><ul class="mc-ls" id="mcLs" role="listbox" hidden></ul></div>'
@@ -4995,7 +4995,7 @@ const MON={};
   /* read all files of one branch -> {plans:{...}, notes:[], remitted} */
   /* amounts per plan from the TOTAL row of the SUMMARY BREAKDOWN sheet (v3.0.285) */
   function summaryPlans(XLSX, wb) {
-    const sn = (wb.SheetNames || []).find(n => /summary\s*breakdown/i.test(n)) || (wb.SheetNames || []).find(n => /^\s*summary\s*$/i.test(n)); if (!sn) return null;   // a sheet named just "summary" too (v3.0.291)
+    const sn = (wb.SheetNames || []).find(n => /summary\s*breakdown/i.test(n)) || (wb.SheetNames || []).find(n => /^\s*summary\s*$/i.test(n)); if (!sn) return null;   // a sheet named just "summary" too (v3.0.292)
     const rows = sheetRowsOf(XLSX, wb.Sheets[sn]);
     const key = t => { t = txt(t).toLowerCase().replace(/\s+/g, ' ').trim(); if (!t || /members|insured/.test(t)) return null;
       if (/maf\s*(1|i)$/.test(t)) return 'MAF I'; if (/maf\s*(2|ii)$/.test(t)) return 'MAF II'; if (/\b150\b|funeral\s*100/.test(t)) return 'MSCF 150'; if (/\b460\b|funeral\s*365/.test(t)) return 'MSCF 460';
@@ -5037,7 +5037,7 @@ const MON={};
         const fb = cand[plan].filter(x => x.parsed && x.parsed.members);
         if (!fb.length) continue;
         let use = fb;
-        if (!((fb.length > 1 && fb.every(x => /single|joint|18[\s\-]*(below|above)/i.test(x.sheet))) || plan === 'KOOPAMILYA')) {   // SII LAB 18-below + 18-above are added together (v3.0.291)
+        if (!((fb.length > 1 && fb.every(x => /single|joint|18[\s\-]*(below|above)/i.test(x.sheet))) || plan === 'KOOPAMILYA')) {   // SII LAB 18-below + 18-above are added together (v3.0.292)
           fb.forEach(x => { x.ml = readMembers(x.rows, x.parsed, null, 0); });
           use = [fb.filter(x => x.ml).sort((a, b) => b.ml.rows.length - a.ml.rows.length)[0]].filter(Boolean);
           if (fb.length > 1 && use.length) notes.push(`${plan}: used "${use[0].sheet}" (most members); also found ${fb.filter(x => x !== use[0]).map(x => '"' + x.sheet + '"').join(', ')}`);
@@ -5046,7 +5046,7 @@ const MON={};
         use.forEach((x, k) => { const ml = x.ml || readMembers(x.rows, x.parsed, null, k); if (!ml) return;
           if (!ml.ok) ok = false; hasStatus = hasStatus || ml.hasStatus; netCol = netCol || ml.netCol;
           rowsAll.push.apply(rowsAll, ml.rows); srcs.push(x.sheet.trim());
-          if (plan === 'SIP') ml.rows.forEach(m => { if (!m.typed) { m.typed = 'F'; m.auto = false; } });   // SIP follows the gender in the file, blank = female (v3.0.291)
+          if (plan === 'SIP') ml.rows.forEach(m => { if (!m.typed) { m.typed = 'F'; m.auto = false; } });   // SIP follows the gender in the file, blank = female (v3.0.292)
           if (ml.rep !== null && ml.rep > 0) anyRep = true; /* a footer of 0 is an empty template, not a figure */ repSum += ml.rep !== null ? ml.rep : r2(ml.sumPr); });
         if (!rowsAll.length) continue;   // numbered rows without any name: nothing to count
         const ml = { rows: rowsAll, hasStatus, ok, scale, netCol };
@@ -5054,7 +5054,7 @@ const MON={};
         plans[plan] = { mc: t.mc, msa: t.msa, mp: t.mp, fc: t.fc, fsa: t.fsa, fp: t.fp, nw: hasStatus ? t.st.New : 0, src: `${srcs.join(' + ')}, counted from the member list`, list: ml, fromList: true };
         { let adj = null, src = 'foot';
           if (anyRep) adj = r2(repSum - (t.mp + t.fp));
-          if (sumMap && sumMap[plan] !== undefined) {   // the Life summary total of the plan wins when the footer does not reach it (v3.0.291)
+          if (sumMap && sumMap[plan] !== undefined) {   // the Life summary total of the plan wins when the footer does not reach it (v3.0.292)
             const sa = r2(sumMap[plan] - (t.mp + t.fp));
             if ((adj === null || Math.abs(sa - adj) > 1) && Math.abs(sa) <= 0.3 * (t.mp + t.fp)) { adj = sa; src = 'summary'; } }
           if (adj !== null && Math.abs(adj) >= 0.005 && Math.abs(adj) < (src === 'summary' ? 1e7 : 100000)) { plans[plan].adj = adj; plans[plan].adjSrc = src; } }
@@ -5127,7 +5127,7 @@ function sgNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^
   const PR_RE = [/net\s*prem/i, /premium\s*due/i, /premium\s*paid/i, /gross\s*prem/i, /^\s*premium\s*$/i];
   function colByHeader(rows, ps, res) {
     const hs = [rows[ps.hr - 1] || [], rows[ps.hr] || []];
-    const mr = (() => { for (const H of hs) for (let c = 0; c < H.length; c++) if (typeof H[c] === 'string' && /monthly\s*report/i.test(H[c])) return c; return 1e9; })();   // columns right of MONTHLY REPORT are the UA's own computations (v3.0.291)
+    const mr = (() => { for (const H of hs) for (let c = 0; c < H.length; c++) if (typeof H[c] === 'string' && /monthly\s*report/i.test(H[c])) return c; return 1e9; })();   // columns right of MONTHLY REPORT are the UA's own computations (v3.0.292)
     if (res === PR_RE) { for (const H of hs) for (let c = 0; c < Math.min(H.length, mr, 60); c++) if (typeof H[c] === 'string' && /premium\s*paid/i.test(H[c]) && !/net/i.test(H[c]) && hs.every(h => !/net\s*prem/i.test(txt(h.slice(0, mr).join(' '))))) return { c, net: false }; }
     for (const re of res) for (const H of hs) for (let c = 0; c < Math.min(H.length, mr, 60); c++) if (typeof H[c] === 'string' && re.test(H[c])) return { c, net: /net/i.test(H[c]) };
     return { c: -1, net: false };
@@ -5144,7 +5144,7 @@ function sgNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^
     const list = []; let gap = 0, started = false;
     for (let r = ps.hr; r < rows.length; r++) {
       const row = rows[r] || [];
-      const altMem = started && typeof row[nc] === 'string' && row[nc].trim() && !/^\d+$/.test(row[nc].trim()) && /^\d{4,}$/.test(txt(row[nc + 1]).trim()) && /[a-zñ]/i.test(txt(row[nc + 2]));   // a member whose No. was typed wrong ("V"), v3.0.291
+      const altMem = started && typeof row[nc] === 'string' && row[nc].trim() && !/^\d+$/.test(row[nc].trim()) && /^\d{4,}$/.test(txt(row[nc + 1]).trim()) && /[a-zñ]/i.test(txt(row[nc + 2]));   // a member whose No. was typed wrong ("V"), v3.0.292
       if (!isMem(row) && !altMem) { if (started && ++gap > 8) break; continue; }
       gap = 0; started = true;
       const useNm = fn >= 0 && nm >= 0 && !txt(row[fn]).trim() && !!txt(row[nm]).trim(), fc = useNm || fn < 0 ? nm : fn;   // split name columns can be empty, with the full name in the Name column (MBA sheets, v3.0.290)
