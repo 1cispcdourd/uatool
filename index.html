@@ -840,8 +840,9 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 <div id="rsApp" class="tool-off" aria-label="FICCO SRRS"><div class="rs-in">
 <h1>FICCO SRRS</h1>
 <p class="rs-sub">FICCO Smart Remittance Review System</p>
-<p>Reads the monthly Life and LPPI / SII report files of the FICCO branches and prepares the figures for the <b>JCTA</b> sheet of the URD FICCO monitoring. Check the preview, then copy a block and paste it into the Google Sheet yourself. Nothing is written to the sheet by this tool, and the files stay in your browser.</p>
+<p>Reads the monthly Life and LPPI / SII report files of the FICCO branches and prepares the figures for <b id="rsSheet">your UA</b> sheet of the URD FICCO monitoring. Check the preview, then copy a block and paste it into the Google Sheet yourself. Nothing is written to the sheet by this tool, and the files stay in your browser.</p>
 <div class="rs-set">
+  <label class="rs-f"><span>UA sheet</span><select id="rsUa"><option value="">Choose…</option><option>JCTA</option><option>JLJS</option><option>KRMO</option><option>HCOO</option></select></label>
   <label class="rs-f"><span>Month covered</span><select id="rsMonth"></select></label>
   <label class="rs-f"><span>First row of the first branch (ALUBIJID)</span><input type="number" id="rsRow" min="1" value="5" inputmode="numeric"></label>
 </div>
@@ -2740,7 +2741,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.287";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.288";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5415,7 +5416,27 @@ $('#rsClear').addEventListener('click', e => {
   files = []; cache = null; sel = ''; edits.IA = {}; edits.IK = {}; paint(); say('All files cleared. Ready for the next batch.');
 });
 monthSel.addEventListener('change', () => { if (files.length) paint(); });
-$('#rsRow').addEventListener('change', () => { if (files.length) paint(); });
+/* the sheet follows the logged-in UA (v3.0.288); each UA keeps its own first row */
+const uaSel = $('#rsUa'), rowKey = () => 'uwn_rs_row_' + uaSel.value;
+let uaFor = null;
+function showUa() {
+  $('#rsSheet').textContent = uaSel.value ? 'the ' + uaSel.value : 'your UA';
+  let v = null; try { v = uaSel.value && localStorage.getItem(rowKey()); } catch (e) { }
+  $('#rsRow').value = v || '5';
+  if (files.length) paint();
+}
+function followUser() {
+  const u = (typeof AUTH !== 'undefined' && AUTH.user) || '';
+  if (u === uaFor) return;
+  uaFor = u;
+  const code = String(u).trim().split(/\s+/).map(w => w.charAt(0)).join('').toUpperCase().replace(/^HCUO$/, 'HCOO');
+  uaSel.value = ['JCTA', 'JLJS', 'KRMO', 'HCOO'].includes(code) ? code : '';
+  showUa();
+}
+uaSel.addEventListener('change', showUa);
+new MutationObserver(followUser).observe(root, { attributes: true, attributeFilter: ['class'] });
+followUser();
+$('#rsRow').addEventListener('change', () => { try { if (uaSel.value) localStorage.setItem(rowKey(), $('#rsRow').value); } catch (e) { } if (files.length) paint(); });
 root.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.ov !== undefined) { ovr[t.dataset.ov] = t.value; paint(); }
