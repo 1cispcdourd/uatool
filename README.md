@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.303
+**Current version:** v3.0.304
 
 ## Tools
 
@@ -48,6 +48,8 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Values are shown exactly as the Google Sheet displays them (percent signs, dates). Empty cells are left out. Header labels come from the sheet, so new columns appear without changing the page. Columns are matched by the header row (NAME OF COOPERATIVE) of each tab, so a new plan tab is picked up too; hidden tabs are ignored.
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+
+**v3.0.304:** FICCO SRRS keeps the report files, month, UA sheet and typed entries after a page refresh; logging out clears them. The loading message is shown once.
 
 **v3.0.303:** FICCO SRRS: the "LPPI adjustment, if any" box is removed. The adjustment read from the report file is still copied and used in LIFE and TOTAL; correct a wrong one in the Google Sheet.
 
@@ -201,6 +203,7 @@ Every tool keeps its last data when the page is refreshed (session storage of th
 - **Premium Calculator:** rates and settings, member rows, the open tab, pro-rated entries and the letter type picks.
 - **Age Calculator:** the four dates.
 - **Name Checker:** the opened files (kept in the browser's IndexedDB), the chosen columns, the year of coverage, the option and the ticked possible matches.
+- **FICCO SRRS:** the report files (kept in the browser's IndexedDB), the month, UA sheet, branch picks, typed amounts and gender choices.
 - **Name Splitter:** the opened workbook (kept in the browser's IndexedDB), the ticked sheets, the chosen name columns and the options.
 - **Underwriting FAQ:** the search words, section filter and expand state.
 - **Summary Report:** see below.

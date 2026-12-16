@@ -942,7 +942,7 @@ return m=>{m=unescape(encodeURIComponent(m));const l=m.length,w=[];for(let i=0;i
 for(let j=0;j<n;j+=16){const x=w.slice(j,j+16),o=h;h=h.slice(0,8);for(let i=0;i<64;i++){const a=h[0],e=h[4],x15=x[i-15],x2=x[i-2];const t1=h[7]+(R(e,6)^R(e,11)^R(e,25))+(e&h[5]^~e&h[6])+K[i]+(x[i]=i<16?x[i]:x[i-16]+(R(x15,7)^R(x15,18)^x15>>>3)+x[i-7]+(R(x2,17)^R(x2,19)^x2>>>10)|0);const t2=(R(a,2)^R(a,13)^R(a,22))+(a&h[1]^a&h[2]^h[1]&h[2]);h=[t1+t2|0].concat(h);h[4]=h[4]+t1|0}
 for(let i=0;i<8;i++)h[i]=h[i]+o[i]|0}
 return h.slice(0,8).map(v=>(v>>>0).toString(16).padStart(8,"0")).join("")}})();
-window.uwnSrClear=()=>{window.uwnMemOff=true;try{["uwn_sr_f","uwn_sr_o","uwn_rep","uwn_pc","uwn_ag","uwn_faq","uwn_ns","uwn_nc"].forEach(k=>sessionStorage.removeItem(k))}catch(e){}try{if(window.indexedDB){indexedDB.deleteDatabase("uwn_ns");indexedDB.deleteDatabase("uwn_nc")}}catch(e){}};
+window.uwnSrClear=()=>{window.uwnMemOff=true;try{["uwn_sr_f","uwn_sr_o","uwn_rep","uwn_pc","uwn_ag","uwn_faq","uwn_ns","uwn_nc","uwn_rs"].forEach(k=>sessionStorage.removeItem(k))}catch(e){}try{if(window.indexedDB){indexedDB.deleteDatabase("uwn_ns");indexedDB.deleteDatabase("uwn_nc");indexedDB.deleteDatabase("uwn_rs")}}catch(e){}};
 const AUTH={key:"uwn_user",user:null,tok:null,pending:false,expire:null};
 try{const q=(sessionStorage.getItem(AUTH.key)||"").split("|"),u=q[0];if(u&&UA.includes(u)&&/^[0-9a-f]{64}$/.test(q[1]||"")){AUTH.user=u;AUTH.tok=q[1];AUTH.pending=true}}catch(e){}
 if(!AUTH.user)document.body.classList.add("lk");
@@ -2749,7 +2749,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.303";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.304";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5315,19 +5315,19 @@ function useBranches(found) {
   $('#rsRow').readOnly = !!found;
   $('#rsFirst').textContent = 'First row of the first branch (' + C.BRANCHES[0] + ')';
   if (window.XLSX) files.forEach(f => { if (!C.BRANCHES.includes(f.branch)) f.branch = C.detectBranch(window.XLSX, f.name, f.wb); });
-  cache = null; sel = '';
+  cache = null;
   if (files.length) paint();
 }
 const askScript = async (a, o) => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), 150000); try { const r = await fetch(DIR_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: a, key: DIR_KEY, token: AUTH.tok }, o)), signal: ac.signal }); return await r.json(); } catch (e) { return null; } finally { clearTimeout(t); } };
 async function loadBranches(force) {
   const ua = uaSel.value;
   if (!ua || root.classList.contains('tool-off') || typeof AUTH === 'undefined' || !AUTH.tok || (!force && askedUa === ua)) return;
-  askedUa = ua; say('Reading the ' + ua + ' branches from the Google Sheet…'); if (!sheetUa) showMine('Reading the ' + ua + ' branches…');
+  askedUa = ua; if (!sheetUa) showMine('Reading the ' + ua + ' branches…'); else say('Reading the ' + ua + ' branches from the Google Sheet…');
   const s = await askScript('ficcosrc'), src = s && s.ok && s.sources && s.sources[s.sources.length - 1];
   const r = src ? await askScript('ficcoraw', { id: src.id }) : null;
   if (uaSel.value !== ua) return;
   const found = r && r.ok && Array.isArray(r.tabs) ? branchesOf(r.tabs, ua) : null;
-  if (!found) { askedUa = ''; say('Could not read the ' + ua + ' branches from the Google Sheet' + (r && r.ok ? ' (no rows for ' + ua + ')' : '') + '. Press Refresh branches to try again.', true); if (!sheetUa) showMine('Could not read the ' + ua + ' branches. Press Refresh branches to try again.', true); return; }
+  if (!found) { askedUa = ''; const why = 'Could not read the ' + ua + ' branches from the Google Sheet' + (r && r.ok ? ' (no rows for ' + ua + ')' : '') + '. Press Refresh branches to try again.'; if (!sheetUa) showMine(why, true); else say(why, true); return; }
   useBranches(found); showMine();
   const n = Object.keys(found.bad).length;
   say(found.list.length + ' ' + ua + ' branches read from ' + src.label + (n ? '. Check the plan rows of: ' + Object.keys(found.bad).join(', ') : '.'), !!n);
@@ -5375,14 +5375,14 @@ async function addFiles(list) {
       say('Reading ' + (i + 1) + ' of ' + arr.length + ': ' + f.name + '…');
       await new Promise(r => setTimeout(r, 20));
       try {
-        const wb = XL.read(await readBuf(f), { type: 'array' });
-        files.push({ id: nid++, name: f.name, wb, branch: C.detectBranch(XL, f.name, wb) });
+        const buf = await readBuf(f), wb = XL.read(buf, { type: 'array' });
+        files.push({ id: nid++, name: f.name, buf, wb, branch: C.detectBranch(XL, f.name, wb) });
         ok++;
       } catch (e) { say('Could not read ' + f.name + ': ' + (e && e.message || e), true); await new Promise(r => setTimeout(r, 900)); }
     }
     const m = guessMonth(files.map(x => x.name));
     if (m !== null) monthSel.value = String(m);
-    cache = null; paint();
+    cache = null; paint(); saveFiles();
     say(ok ? ok + ' file' + (ok === 1 ? '' : 's') + ' read. Pick a branch below to preview it.' : 'No file could be read.', !ok);
   } catch (e) { say(e && e.message || String(e), true); }
   finally { busy = false; $('#rsPick').disabled = false; }
@@ -5445,6 +5445,7 @@ const fold = (k, title, bad, body) => '<details class="rs-fold" data-fold="' + k
 $('#rsOut').addEventListener('toggle', e => { const k = e.target.dataset.fold; if (k) opened[k] = e.target.open; }, true);
 
 function paint() {
+  mem.later();
   $('#rsClear').hidden = !files.length;
   $('#rsFiles').innerHTML = files.map(f => '<div class="rs-file"><b>' + esc(f.name) + '</b><select data-br="' + f.id + '" aria-label="Branch of ' + esc(f.name) + '">'
     + '<option value="">(branch not found)</option>' + C.BRANCHES.map(b => '<option' + (b === f.branch ? ' selected' : '') + '>' + b + '</option>').join('')
@@ -5521,12 +5522,50 @@ $('#rsClear').addEventListener('click', e => {
   const b = e.currentTarget;
   if (!armed) { b.textContent = 'Click again to clear all'; b.classList.add('p'); armed = setTimeout(() => { armed = 0; b.textContent = 'Clear all'; b.classList.remove('p'); }, 4000); return; }
   clearTimeout(armed); armed = 0; b.textContent = 'Clear all'; b.classList.remove('p');
-  files = []; cache = null; sel = ''; edits.IA = {}; paint(); say('All files cleared. Ready for the next batch.');
+  files = []; cache = null; sel = ''; edits.IA = {}; paint(); saveFiles(); say('All files cleared. Ready for the next batch.');
 });
-monthSel.addEventListener('change', () => { if (files.length) paint(); });
+monthSel.addEventListener('change', () => { mem.later(); if (files.length) paint(); });
 /* the sheet follows the logged-in UA (v3.0.288); each UA keeps its own first row */
 const uaSel = $('#rsUa'), rowKey = () => 'uwn_rs_row_' + uaSel.value;
 let uaFor = null;
+/* v3.0.304: the files and entries are kept for a page refresh (IndexedDB + session storage); cleared on log out */
+const idb = async (mode, run) => {
+  const d = await new Promise((ok, no) => { const r = indexedDB.open('uwn_rs', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  return new Promise((ok, no) => { const t = d.transaction('f', mode), q = run(t.objectStore('f')); t.oncomplete = () => { d.close(); ok(q.result); }; t.onerror = t.onabort = () => { d.close(); no(t.error); }; });
+};
+let tok = '', restoring = null;
+const mem = window.uwnMem('uwn_rs', () => restoring || (AUTH.user ? { owner: AUTH.user, tok: files.length ? tok : '', ua: uaSel.value, month: monthSel.value, sel, IA: edits.IA, ovr, useList, useGuess, br: files.map(f => f.branch) } : null));
+function saveFiles() {
+  const t = tok = Date.now().toString(36) + Math.random().toString(36).slice(2), list = files.map(f => ({ name: f.name, buf: f.buf }));
+  mem.later();
+  idb('readwrite', o => o.put({ tok: t, files: list }, 'cur')).then(mem.now).catch(() => { if (tok === t) tok = ''; mem.now(); });
+}
+function forget() {
+  files = []; cache = null; sel = ''; tok = ''; restoring = null; edits.IA = {}; useList = true; useGuess = false;
+  for (const k in ovr) delete ovr[k];
+  monthSel.value = String((new Date().getMonth() + 11) % 12); say(''); paint();
+}
+function restore() {
+  const m = window.uwnMemLoad('uwn_rs');
+  if (!m || !m.owner || m.owner !== AUTH.user) return;
+  monthSel.value = m.month; sel = m.sel || ''; edits.IA = m.IA || {}; Object.assign(ovr, m.ovr); useList = m.useList !== false; useGuess = !!m.useGuess;
+  if (m.ua && m.ua !== uaSel.value) { uaSel.value = m.ua; showUa(); }
+  if (!m.tok || !window.indexedDB) return;
+  restoring = m; busy = true; say('Bringing back your report files…');
+  (async () => {
+    try {
+      const r = await idb('readonly', o => o.get('cur'));
+      if (r && r.tok === m.tok) {
+        const XL = await loadXL();
+        if (restoring !== m) return;   // logged out meanwhile
+        files = r.files.map((f, i) => ({ id: nid++, name: f.name, buf: f.buf, wb: XL.read(f.buf, { type: 'array' }), branch: m.br[i] || '' }));
+        tok = m.tok; cache = null; paint();
+      }
+      say('');
+    } catch (e) { say('Could not bring back your report files. Add them again.', true); }
+    finally { busy = false; restoring = null; mem.later(); }
+  })();
+}
 function showUa() {
   $('#rsArt').textContent = uaSel.value ? 'the' : 'your'; $('#rsSheet').textContent = uaSel.value || 'UA';
   let v = null; try { v = uaSel.value && localStorage.getItem(rowKey()); } catch (e) { }
@@ -5537,17 +5576,19 @@ function showUa() {
 function followUser() {
   const u = (typeof AUTH !== 'undefined' && AUTH.user) || '';
   if (u === uaFor) return;
+  if (uaFor) forget();   // logged out or another UA: nothing of the last one stays on screen
   uaFor = u;
   const code = String(u).trim().split(/\s+/).map(w => w.charAt(0)).join('').toUpperCase().replace(/^HCUO$/, 'HCOO');
   uaSel.value = ['JCTA', 'JLJS', 'KRMO', 'HCOO'].includes(code) ? code : '';
   useBranches(null); askedUa = '';
   showUa();
 }
-uaSel.addEventListener('change', () => { useBranches(null); askedUa = ''; showUa(); loadBranches(); });
+uaSel.addEventListener('change', () => { mem.later(); useBranches(null); askedUa = ''; showUa(); loadBranches(); });
 $('#rsReload').addEventListener('click', () => loadBranches(true));
 const seen = new MutationObserver(() => { followUser(); loadBranches(); });
 [root, document.body].forEach(el => seen.observe(el, { attributes: true, attributeFilter: ['class'] }));
 followUser();
+restore();
 loadBranches();
 $('#rsRow').addEventListener('change', () => { try { if (uaSel.value) localStorage.setItem(rowKey(), $('#rsRow').value); } catch (e) { } if (files.length) paint(); });
 root.addEventListener('change', e => {
@@ -5559,12 +5600,12 @@ root.addEventListener('change', e => {
   else if (t.dataset.ed) {
     const raw = amtRaw(t.value);
     if (raw === '' && t.value.trim() !== '') say('That is not an amount, so the box was cleared.', true);
-    edits[t.dataset.ed][sel] = raw; t.value = money(raw);
+    edits[t.dataset.ed][sel] = raw; t.value = money(raw); mem.later();
   }
 });
 root.addEventListener('click', e => {
   const rm = e.target.closest('[data-rm]');
-  if (rm) { files = files.filter(x => x.id !== +rm.dataset.rm); cache = null; paint(); return; }
+  if (rm) { files = files.filter(x => x.id !== +rm.dataset.rm); cache = null; paint(); saveFiles(); return; }
   const pk = e.target.closest('[data-pick]');
   if (pk && !e.target.closest('button')) { sel = pk.dataset.pick; paint(); const o = $('#rsOut h2:nth-of-type(2)'); if (o && o.scrollIntoView) o.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   const a = e.target.closest('[data-act]'); if (!a) return;
