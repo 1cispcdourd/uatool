@@ -312,11 +312,8 @@ body.lk #cvApp{display:none!important}
 #rsApp .rs-f input[type=number]{width:110px}
 #rsApp .rs-f[hidden]{display:none}
 #rsApp #rsMine{margin:0 0 12px;font-size:13px;color:var(--mu)}
+#rsApp #rsMine:empty{display:none}
 #rsApp #rsMine.err{color:var(--ns-err);font-weight:600}
-#rsApp .rs-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;padding:0;list-style:none}
-#rsApp .rs-chips li{border:1px solid var(--bd);border-radius:8px;background:var(--card);padding:3px 9px;color:var(--tx)}
-#rsApp .rs-chips small{color:var(--mu);margin-left:6px;font-variant-numeric:tabular-nums}
-#rsApp .rs-chips li.bad{border-color:var(--ns-warnfg);background:var(--ns-warn)}
 #rsApp .rs-drop{border:2px dashed var(--bd);border-radius:12px;background:var(--card);padding:16px;transition:border-color .15s,background .15s}
 #rsApp .rs-drop.over{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card))}
 #rsApp .rs-drop h2{margin:0 0 6px}
@@ -2752,7 +2749,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.301";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.302";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5304,8 +5301,7 @@ function showMine(note, err) {
   const box = $('#rsMine'), ua = $('#rsUa').value, mine = !!sheetUa && sheetUa === ua;
   $('#rsFirst').parentNode.hidden = mine || ua !== 'JCTA';   // the first row is only typed by hand when JCTA's sheet was not read
   box.classList.toggle('err', !!err);
-  if (note || !mine) { box.textContent = note || (ua ? '' : 'Choose a UA sheet to see its branches.'); return; }
-  box.innerHTML = ua + ' branches and sheet rows (' + C.BRANCHES.length + ')<ul class="rs-chips">' + C.BRANCHES.map(b => '<li' + (badBr[b] ? ' class="bad" title="Check the plan rows"' : '') + '><b>' + esc(b) + '</b><small>' + sheetRows[b] + '\u2013' + (sheetRows[b] + 23) + '</small></li>').join('') + '</ul>';
+  box.textContent = note || (ua ? '' : 'Choose a UA sheet to see its branches.');   // the branch list is not shown (v3.0.302)
 }
 /* why the rows of a branch cannot be trusted for pasting, or '' */
 function blocked(b) {
