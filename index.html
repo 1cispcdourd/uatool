@@ -5,7 +5,7 @@
   © 2026 Daigo. All rights reserved.
   Copying, redistributing or presenting this work as your own, in whole or in part, is not permitted without the written permission of Daigo.
 -->
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.297</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.298</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#5d6670;--bd:#d5d9df;--ac:#1f5fa8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -2743,7 +2743,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.297";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.298";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5245,13 +5245,13 @@ function ficaOf(p) {
 }
 const ficaFig = r => { const f = ficaOf(r.plans['LPPI']), file = r.plans['LPPI FICA'] ? r.plans['LPPI FICA'].fica : null;
   return { v: f.v !== null ? f.v : file, computed: f.v !== null, file, why: f.why }; };
-/* LPPI LIFE = LPPI net premium (male + female + adjustment); TOTAL = LIFE + FICA (v3.0.296) */
+/* TOTAL = LPPI net premium (male + female + adjustment); LIFE = TOTAL - FICA (v3.0.298) */
 function lifeFica(b, r) {
   const f = ficaFig(r), raw = r.plans['LPPI'], p = raw && eff(b, 'LPPI', raw);
   if (!p) return { life: null, fica: f.v, total: null, fileLife: null };
   const adj = edits.IK[b] !== undefined && edits.IK[b] !== '' ? parseFloat(edits.IK[b]) || 0 : p.adj || 0;
-  const life = C.r2((p.mp || 0) + (p.fp || 0) + adj);
-  return { life, fica: f.v, total: f.v === null ? null : C.r2(life + f.v), fileLife: raw.life !== undefined ? raw.life : null };
+  const total = C.r2((p.mp || 0) + (p.fp || 0) + adj), fileLife = raw.life !== undefined ? raw.life : null;
+  return { life: f.v === null ? fileLife : C.r2(total - f.v), fica: f.v, total: f.v === null ? null : total, fileLife };
 }
 let files = [], nid = 1, sel = '', cache = null, busy = false;
 const edits = { IA: {}, IK: {} };            // typed values per branch
@@ -5436,7 +5436,7 @@ function preview(b, r, cl) {
   const nt = r.notes.slice();
   if (!r.remitted) nt.push('The total of the Life summary was not found.');
   if (lp && !fic.computed) nt.push('LPPI FICA was not computed: ' + fic.why + '.' + (fic.file !== null ? ' The FICA figure of the file is shown.' : ''));
-  if (lf.life !== null && lf.fileLife !== null && Math.abs(lf.life - lf.fileLife) >= 1) nt.push('The LPPI net premium (LIFE) ' + fmt(lf.life, 2) + ' differs from the LIFE in the file, ' + fmt(lf.fileLife, 2) + '.');
+  if (lf.life !== null && lf.fileLife !== null && Math.abs(lf.life - lf.fileLife) >= 1) nt.push('The computed LIFE ' + fmt(lf.life, 2) + ' differs from the LIFE in the file, ' + fmt(lf.fileLife, 2) + '.');
   if (fic.computed && fic.file !== null && Math.abs(fic.v - fic.file) >= 1) nt.push('The computed LPPI FICA ' + fmt(fic.v, 2) + ' differs from the FICA in the file, ' + fmt(fic.file, 2) + '.');
   nt.push('GYRT and IBLISS-type member lists are not read: type those rows yourself.');
   h += fold('nt', 'Notes for this branch (' + nt.length + ')', lp && (!fic.computed || (fic.file !== null && Math.abs(fic.v - fic.file) >= 1)) ? 1 : 0, '<ul>' + nt.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>');
