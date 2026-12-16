@@ -2752,7 +2752,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.300";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.301";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5235,6 +5235,9 @@ const $ = s => root.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (v, d) => (v === null || v === undefined || v === '' || v === 0) ? '' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const plain = v => (v ? String(Math.round(v * 100) / 100) : '');
+/* amount boxes show 1,223,106.30; the stored and copied value stays a plain number (v3.0.301) */
+const amtRaw = v => { const t = String(v === undefined || v === null ? '' : v).replace(/[\s,\u20b1]/g, ''); return /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? t : ''; };
+const money = v => { const t = amtRaw(v); return t === '' ? '' : Number(t).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
 const colName = n => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
 
 let useList = true, useGuess = false; const ovr = {};
@@ -5479,8 +5482,8 @@ function preview(b, r, cl) {
   if (edits.IA[b] === undefined) edits.IA[b] = rem === null ? '' : String(rem);
   const lp = r.plans['LPPI'], fic = ficaFig(r), lf = lifeFica(b, r), hasLife = lf.life !== null;
   let h = '<h2>' + b + ' · rows ' + r0 + '–' + (r0 + 23) + '</h2>';
-  h += '<div class="rs-set"><label class="rs-f"><span>Premium amount indicated in D.S (' + cl.IA + r0 + ')</span><input type="number" step="0.01" data-ed="IA" value="' + esc(edits.IA[b]) + '" inputmode="decimal"></label>'
-    + '<label class="rs-f"><span>LPPI adjustment, if any (' + cl.IK + (r0 + 12) + ')</span><input type="number" step="0.01" data-ed="IK" value="' + esc(edits.IK[b] === undefined ? '' : edits.IK[b]) + '" inputmode="decimal"></label></div>';
+  h += '<div class="rs-set"><label class="rs-f"><span>Premium amount indicated in D.S (' + cl.IA + r0 + ')</span><input type="text" data-ed="IA" value="' + money(edits.IA[b]) + '" inputmode="decimal"></label>'
+    + '<label class="rs-f"><span>LPPI adjustment, if any (' + cl.IK + (r0 + 12) + ')</span><input type="text" data-ed="IK" value="' + money(edits.IK[b]) + '" inputmode="decimal"></label></div>';
   if (rem !== null) h += '<p class="rs-mut">Life summary total ' + fmt(rem, 2) + ' is shown only as a suggestion for the deposit slip amount. Please check it against your deposit slip.</p>';
   h += '<div class="rs-wrap"><table><thead><tr><th>Row</th><th>Plan</th><th class="n">Male</th><th class="n">Sum insured</th><th class="n">Premium</th><th class="n">Female</th><th class="n">Sum insured</th><th class="n">Premium</th><th class="n">Adjust.</th><th class="n">New</th><th class="n">' + cl.IR + ' (typed)</th><th>Read from</th></tr></thead><tbody>';
   C.PLANS.forEach((pl, i) => {
@@ -5558,7 +5561,11 @@ root.addEventListener('change', e => {
   if (t.dataset.uselist) { useList = t.checked; paint(); }
   if (t.dataset.useguess) { useGuess = t.checked; paint(); }
   if (t.dataset.br) { const f = files.find(x => x.id === +t.dataset.br); if (f) { f.branch = t.value; cache = null; paint(); } }
-  else if (t.dataset.ed) { edits[t.dataset.ed][sel] = t.value; }
+  else if (t.dataset.ed) {
+    const raw = amtRaw(t.value);
+    if (raw === '' && t.value.trim() !== '') say('That is not an amount, so the box was cleared.', true);
+    edits[t.dataset.ed][sel] = raw; t.value = money(raw);
+  }
 });
 root.addEventListener('click', e => {
   const rm = e.target.closest('[data-rm]');
