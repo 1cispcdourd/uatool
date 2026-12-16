@@ -2112,7 +2112,7 @@ function buildFME(){const c=fmex(),B=[],nm=String(c.name||"").trim(),co=S.co||"1
  B.push({t:"h",x:"Name: "+nm});
  const body=c.rows.map(r=>[String(r.ref||"").trim()+(r.rdate?" dated "+rd(r.rdate):""),rd(r.eff),rd(r.exp),money(num(r.si))]);
  const tot=(c.rows.length>1||String(c.agg||"").trim())?[[String(c.agg||"").trim()?"Total aggregate (all in-force loans)":"Total aggregate",money(agg),1]]:[];
- B.push({t:"table",hdr:["A.R Reference","Effectivity","Expiry","Sum Insured"],w:[34,22,22,22],body,totals:tot,np:1,bc:[0,1,2,3]});
+ B.push({t:"table",hdr:["A.R Reference","Effectivity","Expiry","Sum Insured"],w:[34,22,22,22],body,totals:tot,np:1,bc:[0,1,2,3],rc:[3]});
  B.push({t:"ol",items:fmeItems(c)});
  B.push(Pb("Note: For Blood Chemistry: requires 10-12 hours of fasting prior to blood extraction, no food and water intake, the proposed insured may eat or drink after specimen collection."+(L>=3?" For the Treadmill Test: sports attire and no heavy meal 2 hours before the test.":"")+" "+co+" reserves the right to require additional requirements on a case-to-case basis.",{z:16}));
  B.push(Pb(mk("Please submit the complete requirement within **"+days+"** from receipt of this letter. **Note that all medical examination results have a validity period of "+(String(c.val||"").trim()||"six (6) months")+" (which starts upon date of medical examination).** Failure to comply with the said requirement within the grace period, the proposed insured will be required to submit new medical results.")));
@@ -2740,7 +2740,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.285";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.286";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
