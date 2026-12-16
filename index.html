@@ -310,6 +310,13 @@ body.lk #cvApp{display:none!important}
 #rsApp .rs-f{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mu);font-weight:600;margin:0}
 #rsApp .rs-f select,#rsApp .rs-f input{font-size:14px;padding:6px 8px;font-weight:400;color:var(--tx);width:auto;max-width:100%;min-width:0}
 #rsApp .rs-f input[type=number]{width:110px}
+#rsApp .rs-f[hidden]{display:none}
+#rsApp #rsMine{margin:0 0 12px;font-size:13px;color:var(--mu)}
+#rsApp #rsMine.err{color:var(--ns-err);font-weight:600}
+#rsApp .rs-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0;padding:0;list-style:none}
+#rsApp .rs-chips li{border:1px solid var(--bd);border-radius:8px;background:var(--card);padding:3px 9px;color:var(--tx)}
+#rsApp .rs-chips small{color:var(--mu);margin-left:6px;font-variant-numeric:tabular-nums}
+#rsApp .rs-chips li.bad{border-color:var(--ns-warnfg);background:var(--ns-warn)}
 #rsApp .rs-drop{border:2px dashed var(--bd);border-radius:12px;background:var(--card);padding:16px;transition:border-color .15s,background .15s}
 #rsApp .rs-drop.over{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card))}
 #rsApp .rs-drop h2{margin:0 0 6px}
@@ -847,8 +854,9 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
   <label class="rs-f"><span>UA sheet</span><select id="rsUa"><option value="">Choose…</option><option>JCTA</option><option>JLJS</option><option>KRMO</option><option>HCOO</option></select></label>
   <label class="rs-f"><span>Month covered</span><select id="rsMonth"></select></label>
   <label class="rs-f"><span id="rsFirst">First row of the first branch (ALUBIJID)</span><input type="number" id="rsRow" min="1" value="5" inputmode="numeric"></label>
-  <button type="button" id="rsReload">Read branches</button>
+  <button type="button" id="rsReload">Refresh branches</button>
 </div>
+<div id="rsMine" aria-live="polite"></div>
 <div class="rs-drop" id="rsDrop">
   <h2>Branch report files</h2>
   <p class="rs-mut">Life and LPPI / SII reports (.xlsx, .xlsm or .xls).</p>
@@ -2744,7 +2752,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.299";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.300";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5288,10 +5296,18 @@ function branchesOf(tabs, ua) {
   }
   return best;
 }
+/* the signed-in UA's branches, shown under the settings (v3.0.300) */
+function showMine(note, err) {
+  const box = $('#rsMine'), ua = $('#rsUa').value, mine = !!sheetUa && sheetUa === ua;
+  $('#rsFirst').parentNode.hidden = mine || ua !== 'JCTA';   // the first row is only typed by hand when JCTA's sheet was not read
+  box.classList.toggle('err', !!err);
+  if (note || !mine) { box.textContent = note || (ua ? '' : 'Choose a UA sheet to see its branches.'); return; }
+  box.innerHTML = ua + ' branches and sheet rows (' + C.BRANCHES.length + ')<ul class="rs-chips">' + C.BRANCHES.map(b => '<li' + (badBr[b] ? ' class="bad" title="Check the plan rows"' : '') + '><b>' + esc(b) + '</b><small>' + sheetRows[b] + '\u2013' + (sheetRows[b] + 23) + '</small></li>').join('') + '</ul>';
+}
 /* why the rows of a branch cannot be trusted for pasting, or '' */
 function blocked(b) {
   if (sheetUa && sheetUa === uaSel.value) return badBr[b] ? 'The plan rows of ' + b + ' in the Google Sheet are not in the expected 24-row order, so nothing was copied.' : '';
-  return uaSel.value === 'JCTA' ? '' : 'The branches of this UA have not been read from the Google Sheet, so nothing was copied. Press Read branches.';
+  return uaSel.value === 'JCTA' ? '' : 'The branches of this UA have not been read from the Google Sheet, so nothing was copied. Press Refresh branches.';
 }
 function useBranches(found) {
   C.BRANCHES.splice(0, C.BRANCHES.length, ...(found ? found.list : JCTA_BRANCHES));
@@ -5307,13 +5323,13 @@ const askScript = async (a, o) => { const ac = new AbortController(), t = setTim
 async function loadBranches(force) {
   const ua = uaSel.value;
   if (!ua || root.classList.contains('tool-off') || typeof AUTH === 'undefined' || !AUTH.tok || (!force && askedUa === ua)) return;
-  askedUa = ua; say('Reading the ' + ua + ' branches from the Google Sheet…');
+  askedUa = ua; say('Reading the ' + ua + ' branches from the Google Sheet…'); if (!sheetUa) showMine('Reading the ' + ua + ' branches…');
   const s = await askScript('ficcosrc'), src = s && s.ok && s.sources && s.sources[s.sources.length - 1];
   const r = src ? await askScript('ficcoraw', { id: src.id }) : null;
   if (uaSel.value !== ua) return;
   const found = r && r.ok && Array.isArray(r.tabs) ? branchesOf(r.tabs, ua) : null;
-  if (!found) { askedUa = ''; say('Could not read the ' + ua + ' branches from the Google Sheet' + (r && r.ok ? ' (no rows for ' + ua + ')' : '') + '. Press Read branches to try again.', true); return; }
-  useBranches(found);
+  if (!found) { askedUa = ''; say('Could not read the ' + ua + ' branches from the Google Sheet' + (r && r.ok ? ' (no rows for ' + ua + ')' : '') + '. Press Refresh branches to try again.', true); if (!sheetUa) showMine('Could not read the ' + ua + ' branches. Press Refresh branches to try again.', true); return; }
+  useBranches(found); showMine();
   const n = Object.keys(found.bad).length;
   say(found.list.length + ' ' + ua + ' branches read from ' + src.label + (n ? '. Check the plan rows of: ' + Object.keys(found.bad).join(', ') : '.'), !!n);
 }
@@ -5517,6 +5533,7 @@ function showUa() {
   $('#rsArt').textContent = uaSel.value ? 'the' : 'your'; $('#rsSheet').textContent = uaSel.value || 'UA';
   let v = null; try { v = uaSel.value && localStorage.getItem(rowKey()); } catch (e) { }
   $('#rsRow').value = v || '5';
+  showMine();
   if (files.length) paint();
 }
 function followUser() {
@@ -5530,7 +5547,8 @@ function followUser() {
 }
 uaSel.addEventListener('change', () => { useBranches(null); askedUa = ''; showUa(); loadBranches(); });
 $('#rsReload').addEventListener('click', () => loadBranches(true));
-new MutationObserver(() => { followUser(); loadBranches(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
+const seen = new MutationObserver(() => { followUser(); loadBranches(); });
+[root, document.body].forEach(el => seen.observe(el, { attributes: true, attributeFilter: ['class'] }));
 followUser();
 loadBranches();
 $('#rsRow').addEventListener('change', () => { try { if (uaSel.value) localStorage.setItem(rowKey(), $('#rsRow').value); } catch (e) { } if (files.length) paint(); });

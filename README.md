@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.299
+**Current version:** v3.0.300
 
 ## Tools
 
@@ -48,6 +48,8 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Values are shown exactly as the Google Sheet displays them (percent signs, dates). Empty cells are left out. Header labels come from the sheet, so new columns appear without changing the page. Columns are matched by the header row (NAME OF COOPERATIVE) of each tab, so a new plan tab is picked up too; hidden tabs are ignored.
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+
+**v3.0.300:** FICCO SRRS lists the signed-in UA's branches and sheet rows under the settings, also after signing in while the tool is open. The first-row box shows only when JCTA's sheet was not read; Read branches is now Refresh branches. No Apps Script change.
 
 **v3.0.299:** FICCO SRRS reads each UA's assigned branches and row numbers from that UA's rows in the last FICCO Google Sheet of the list (UA, branch and plan in columns A to C). Read branches reads it again. Copying is blocked when the rows cannot be trusted. No Apps Script change.
 
