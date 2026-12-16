@@ -314,6 +314,9 @@ body.lk #cvApp{display:none!important}
 #rsApp #rsMine{margin:0 0 12px;font-size:13px;color:var(--mu)}
 #rsApp #rsMine:empty{display:none}
 #rsApp #rsMine.err{color:var(--ns-err);font-weight:600}
+#rsApp button.rs-done,#rsApp button.rs-done:hover{background:#1b7a3d;border-color:#1b7a3d;color:#fff;animation:rsPop .35s ease}
+@keyframes rsPop{0%{transform:scale(1)}35%{transform:scale(.93)}70%{transform:scale(1.05)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#rsApp button.rs-done{animation:none}}
 #rsApp .rs-drop{border:2px dashed var(--bd);border-radius:12px;background:var(--card);padding:16px;transition:border-color .15s,background .15s}
 #rsApp .rs-drop.over{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card))}
 #rsApp .rs-drop h2{margin:0 0 6px}
@@ -2749,7 +2752,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.304";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.305";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5408,7 +5411,7 @@ function cells(b, plan, p) {
 const block = (b, res) => C.PLANS.map(pl => cells(b, pl, res.plans[pl]).join('\t')).join('\n');
 const sumPrem = res => { let s = 0; for (const [p, v] of Object.entries(res.plans)) if (p !== 'LPPI FICA') s += (v.mp || 0) + (v.fp || 0); return C.r2(s); };
 
-async function copy(text, what) {
+async function copy(text, what, btn) {
   try { await navigator.clipboard.writeText(text); }
   catch (e) {
     const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -5417,6 +5420,11 @@ async function copy(text, what) {
     ta.remove(); if (!ok) { say('Copy was blocked by the browser. Allow clipboard access and try again.', true); return; }
   }
   say('Copied ' + what + '. Click the cell in the Google Sheet and press Ctrl+V.');
+  if (!btn) return;
+  clearTimeout(btn.rsT); if (!btn.rsLabel) btn.rsLabel = btn.textContent;
+  btn.classList.remove('rs-done'); void btn.offsetWidth;   // restarts the animation on a second click
+  btn.classList.add('rs-done'); btn.textContent = '\u2713 Copied';
+  btn.rsT = setTimeout(() => { btn.classList.remove('rs-done'); btn.textContent = btn.rsLabel; }, 2000);
 }
 
 /* member list check (v3.0.285): counts the members itself, identifies a missing gender from the first name, status R or blank = Renewal, N or other = New */
@@ -5614,10 +5622,10 @@ root.addEventListener('click', e => {
   if (a.dataset.act === 'all') {
     if (C.BRANCHES.some(b => !R[b])) return;
     const why = C.BRANCHES.map(blocked).find(x => x); if (why) { say(why, true); return; }
-    copy(C.BRANCHES.map(b => block(b, R[b])).join('\n'), 'all branches (' + cl.IE + ':' + cl.IL + ')');
-  } else if (r && a.dataset.act === 'blk') copy(block(sel, r), sel + ' ' + cl.IE + ':' + cl.IL);
-  else if (r && a.dataset.act === 'ia') { const v = parseFloat(edits.IA[sel]); if (!isFinite(v)) { say('Type the amount first.', true); return; } copy(String(Math.round(v * 100) / 100), sel + ' amount'); }
-  else if (r && a.dataset.act === 'ir') { const lp = r.plans['LPPI'], f = lifeFica(sel, r), life = f.life !== null; if (f.fica !== null) copy((life ? plain(f.life) + '\n' : '') + plain(f.fica), sel + (life ? ' LPPI and LPPI FICA' : ' LPPI FICA')); }
+    copy(C.BRANCHES.map(b => block(b, R[b])).join('\n'), 'all branches (' + cl.IE + ':' + cl.IL + ')', a);
+  } else if (r && a.dataset.act === 'blk') copy(block(sel, r), sel + ' ' + cl.IE + ':' + cl.IL, a);
+  else if (r && a.dataset.act === 'ia') { const v = parseFloat(edits.IA[sel]); if (!isFinite(v)) { say('Type the amount first.', true); return; } copy(String(Math.round(v * 100) / 100), sel + ' amount', a); }
+  else if (r && a.dataset.act === 'ir') { const lp = r.plans['LPPI'], f = lifeFica(sel, r), life = f.life !== null; if (f.fica !== null) copy((life ? plain(f.life) + '\n' : '') + plain(f.fica), sel + (life ? ' LPPI and LPPI FICA' : ' LPPI FICA'), a); }
 });
 }
 
