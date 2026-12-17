@@ -2780,7 +2780,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.1.0";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.1.1";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5772,7 +5772,7 @@ function members(rows) {
   const head = [];
   for (let i = (rows[h - 1] || []).some(c => /(client|cilent) ?id/i.test(c || '')) ? h - 1 : h; i < h + 2; i++) (rows[i] || []).forEach((c, k) => { if (typeof c === 'string') head[k] = (head[k] || '') + ' ' + c.replace(/\s+/g, ' '); });
   const col = (...res) => { for (const re of res) { const k = head.findIndex(t => t && re.test(t)); if (k >= 0) return k; } return -1; };
-  const C_ = { id: col(/(client|cilent) ?id|id ?(no|#)/i), bd: col(/birth/i), age: col(/\bage\b/i), sex: col(/gender/i), st: col(/status of|status \(/i), sum: col(/sum insured|amount of cov/i), eff: col(/effectiv/i), exp: col(/expir/i), term: col(/\bterm\b/i), prem: col(/^ *cisp/i, /net premium/i, /premium paid/i, /premium/i), full: col(/last ?name ?\/ ?first/i) };
+  const C_ = { id: col(/(client|cilent) ?id|id ?(no|#)/i), bd: col(/birth/i), age: col(/\bage\b/i), sex: col(/gender/i), st: col(/status of|status \(/i), sum: col(/sum insured|amount of cov/i), eff: col(/effectiv/i, /payment date/i), exp: col(/expir/i), term: col(/\bterm\b/i), prem: col(/^ *cisp/i, /net premium/i, /premium paid/i, /premium/i), full: col(/last ?name ?\/ ?first/i) };
   const out = [];
   for (let i = h + 1; i < rows.length; i++) {
     const r = rows[i]; if (!r) continue;
@@ -5824,8 +5824,9 @@ g('cfBuild').onclick = async () => {
   const head = [['CONSOLIDATED FICCO REMITTANCE - ' + MN[m] + ' ' + year], ['MONTH','ID No.','S.I No.','S.I Date','Coop Name','Insured Name','Birthdate','Age','Gender (M/F)','Status (R/N)','Plan','Sum Assured','Premium','MICRO/NON MICRO','Coverage Period','','Term (months)','Group : Reference # (Yyyy-Mm- Plan - Term)','Adjustments'], ['','','','','','','','','','','','','','','Start','End','','','(common amt. only)']];
   const ws = X.utils.aoa_to_sheet(head.concat(data));
   for (let r = 3; r < data.length + 3; r++) for (const c of [6, 14, 15]) { const x = ws[X.utils.encode_cell({ r, c })]; if (x && x.t === 'n') x.z = 'yyyy-mm-dd'; }
+  for (let r = 3; r < data.length + 3; r++) for (const c of [11, 12]) { const x = ws[X.utils.encode_cell({ r, c })]; if (x && x.t === 'n') x.z = '_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)'; }
   ws['!merges'] = [X.utils.decode_range('O2:P2')];
-  ws['!cols'] = [11,10,13,12,14,42,12,5,8,8,22,13,11,10,12,12,8,34,14].map(wch => ({ wch }));
+  ws['!cols'] = [11,10,13,12,14,42,12,5,8,8,22,17,15,10,12,12,8,34,14].map(wch => ({ wch }));
   ws['!autofilter'] = { ref: 'A3:S' + (data.length + 3) };
   const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'LIFE');
   say('Saving ' + data.length.toLocaleString('en-US') + ' rows\u2026'); await new Promise(r => setTimeout(r, 50));
