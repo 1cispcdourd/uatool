@@ -879,13 +879,17 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 </div>
 <div class="rs-drop" id="cfDrop">
   <h2>Branch report files</h2>
-  <p class="rs-mut">Upload your FICCO Remittances (.xlsx, .xlsm or .xls).</p>
+  <p class="rs-mut">Drag and drop your FICCO Remittances (.xlsx, .xlsm or .xls) here, paste copied files with Ctrl+V, or use the button.</p>
   <input type="file" id="cfAdd" accept=".xlsx,.xlsm,.xls" multiple hidden>
   <button class="p" id="cfPick" type="button">Add report files</button>
   <button id="cfClear" type="button">Clear all</button>
   <div class="rs-files" id="cfFiles"></div>
 </div>
 <p id="cfStatus" role="status"></p>
+<div class="rs-set">
+  <label class="rs-f"><span>Save location</span><select id="cfSvm"><option value="as">Save as… (ask each time)</option><option value="dir">Save to a chosen folder</option><option value="dl">Browser download</option></select></label>
+  <button type="button" id="cfDir" hidden>Choose folder</button><span class="rs-mut" id="cfDirName"></span>
+</div>
 <div class="rs-bar"><button class="p" type="button" id="cfBuild">Consolidate and download Excel</button></div>
 <div id="cfNotes"></div>
 </div></div>
@@ -903,7 +907,7 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 <div id="rsMine" aria-live="polite"></div>
 <div class="rs-drop" id="rsDrop">
   <h2>Branch report files</h2>
-  <p class="rs-mut">Upload your FICCO Remittances (.xlsx, .xlsm or .xls).</p>
+  <p class="rs-mut">Drag and drop your FICCO Remittances (.xlsx, .xlsm or .xls) here, paste copied files with Ctrl+V, or use the button.</p>
   <input type="file" id="rsFile" accept=".xlsx,.xlsm,.xls" multiple hidden>
   <button class="p" id="rsPick" type="button">Add report files</button>
   <button id="rsClear" type="button" hidden>Clear all</button>
@@ -1911,6 +1915,13 @@ F.addEventListener("keydown",e=>{const z=izOf(e.target);if(z&&e.target==z&&(e.ke
 F.addEventListener("focusin",e=>{const z=izOf(e.target);if(z)IZ=z.dataset.imgz});
 F.addEventListener("mouseover",e=>{const z=izOf(e.target);if(z)IZH=z.dataset.imgz});
 F.addEventListener("mouseout",e=>{const z=izOf(e.target);if(z&&!z.contains(e.relatedTarget))IZH=null});
+/* v4.2.3: drop or paste report files anywhere on a tool page. stopPropagation keeps the picture-box handlers below from refusing the drop. */
+function fileDrop(page,box,take){
+ ["dragenter","dragover","dragleave","drop"].forEach(t=>page.addEventListener(t,e=>{if(!e.dataTransfer||![...e.dataTransfer.types].includes("Files"))return;e.preventDefault();e.stopPropagation();
+  if(t=="dragleave"){if(!page.contains(e.relatedTarget))box.classList.remove("over");return}
+  box.classList.toggle("over",t!="drop");if(t=="drop")take(e.dataTransfer.files);else e.dataTransfer.dropEffect="copy"}));
+ document.addEventListener("paste",e=>{const f=e.clipboardData&&e.clipboardData.files;if(!f||!f.length||page.classList.contains("tool-off")||document.body.classList.contains("lk"))return;e.preventDefault();take(f)});
+}
 const hasFiles=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes("Files");
 const izClear=k=>document.querySelectorAll(".imgz.on").forEach(x=>x!==k&&x.classList.remove("on"));
 document.addEventListener("dragover",e=>{if(!hasFiles(e))return;e.preventDefault();const z=izOf(e.target);izClear(z);if(z){z.classList.add("on");e.dataTransfer.dropEffect="copy"}else e.dataTransfer.dropEffect="none"});
@@ -2796,7 +2807,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.2.1";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.2.6";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5740,9 +5751,7 @@ async function send(values, row, col, what, btn, bk) {
 $('#rsPick').addEventListener('click', () => $('#rsFile').click());
 $('#rsFile').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); });
 const dz = $('#rsDrop');
-['dragenter', 'dragover'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.add('over'); }));
-['dragleave', 'drop'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); dz.classList.remove('over'); }));
-dz.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+fileDrop(document.getElementById('rsApp'), dz, addFiles);
 let armed = 0;
 $('#rsClear').addEventListener('click', e => {
   const b = e.currentTarget;
@@ -5820,6 +5829,13 @@ function planName(s) {
 }
 const day = v => { if (typeof v === 'number') return v > 1000 && v < 80000 ? Math.floor(v) : null; const t = Date.parse(v); return /\d{4}|\d+\/\d+\/\d+/.test(String(v || '')) && !isNaN(t) ? Math.round((t - new Date(t).getTimezoneOffset() * 6e4) / 864e5) + 25569 : null; };
 const num = v => { const n = Number(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; };
+/* v4.2.4: a client ID typed inside the name goes to the ID No. column */
+function splitId(s) {
+  let id = '';
+  const name = String(s).replace(/(^\s*\d{3,}|\d{4,})(-\d+)*[\s.:)\-\u2013_#]*/g, m => { if (!id) id = m.replace(/^\s+|[\s.:)\-\u2013_#]+$/g, ''); return ' '; })
+    .replace(/\(\s*\)/g, ' ').replace(/\s+/g, ' ').replace(/[\s\-\u2013#(]+$/, '').trim();
+  return { id, name };
+}
 function members(rows) {
   const h = rows.findIndex(r => r && r.some(c => /birth/i.test(c || '')));
   if (h < 0) return [];
@@ -5830,14 +5846,30 @@ function members(rows) {
   const out = [];
   for (let i = h + 1; i < rows.length; i++) {
     const r = rows[i]; if (!r) continue;
-    const oth = /^others?$/i.test(String(r[C_.bd]).trim()), bd = oth ? String(r[C_.bd]).trim() : day(r[C_.bd]); if (bd === null || (oth && !(num(r[C_.id]) > 0))) continue;
+    const oth = /^others?$/i.test(String(r[C_.bd]).trim()), bd = oth ? String(r[C_.bd]).trim() : day(r[C_.bd]); if ((bd === null && !(num(r[C_.sum]) > 0 && /[A-Za-z\u00d1\u00f1.]\s*,\s*[A-Za-z]/.test(r.join(' ')))) || (oth && !(num(r[C_.id]) > 0 || r.some(c => /^\s*\d{3,}\s*[A-Za-z\u00d1\u00f1]/.test(String(c)))))) continue;
     const parts = r.slice(Math.max(C_.id, 0) + 1, C_.bd).map(c => String(c == null ? '' : c).trim()).filter(c => c && !/^[ab]\.$|^(married|single|widow)/i.test(c));
     let name = C_.full >= 0 ? String(r[C_.full] || '').trim() : '';
     if (!name) name = parts.find((p, k) => k && p.indexOf(parts[0]) === 0) || parts.join(' ');
+    const cut = splitId(name); name = cut.name;
     if (!name) continue;
     if (out.length && r.some(c => String(c).trim() === 'b.')) { out[out.length - 1].name += ' Joint -  ' + name; continue; }
     const eff = day(r[C_.eff]), exp = day(r[C_.exp]);
-    out.push({ id: String(r[C_.id] == null ? '' : r[C_.id]).trim(), name, bd, age: oth ? String(r[C_.age] || '') : num(r[C_.age]), sex: String(r[C_.sex] || '').trim().charAt(0).toUpperCase(), st: String(r[C_.st] || '').trim().charAt(0).toUpperCase(), sum: num(r[C_.sum]), prem: num(r[C_.prem]), eff, exp, term: num(r[C_.term]) || (eff && exp ? Math.max(1, Math.round((exp - eff) / 30.44)) : '') });
+    /* v4.2.5: fill in what the branch file left blank, and remember what was filled */
+    const fill = [], born = bd === null ? '' : bd;
+    if (born === '') fill.push('no birthdate, please check');
+    let age = oth ? String(r[C_.age] || '') : num(r[C_.age]) || '';
+    if (age === '' && typeof born === 'number' && eff) { age = Math.round((eff - born) / 365); fill.push('age ' + age); }
+    let sex = String(r[C_.sex] || '').trim().charAt(0).toUpperCase();
+    if (sex !== 'M' && sex !== 'F') {
+      const main = name.split(' Joint -')[0], g = gnGuess(main.includes(',') ? main.split(',')[1] : main.split(' ').slice(1).join(' '));
+      sex = g || 'F'; fill.push('gender ' + sex + (g ? ' (from first name)' : ' (name unclear, set to F)'));
+    }
+    const raw = String(r[C_.st] || '').trim().toUpperCase();
+    let st = /^(RI\b|REIN)/.test(raw) ? 'RI' : raw.charAt(0);
+    if (!st) { st = 'R'; fill.push('status R (was blank)'); }
+    let term = num(r[C_.term]);
+    if (!term) { term = eff && exp ? Math.max(1, Math.round((exp - eff) / (365 / 12))) : ''; if (term) fill.push('term ' + term); }
+    out.push({ id: String(r[C_.id] == null ? '' : r[C_.id]).trim() || cut.id, name, bd: born, age, sex, st, sum: num(r[C_.sum]), prem: num(r[C_.prem]), eff, exp, term, fill });
   }
   return out;
 }
@@ -5845,10 +5877,7 @@ function show() { g('cfFiles').innerHTML = list.map((f, i) => '<div class="rs-fi
 g('cfFiles').addEventListener('change', e => { list[e.target.dataset.i].branch = e.target.value; });
 g('cfClear').onclick = () => { list = []; show(); say(''); g('cfNotes').innerHTML = ''; };
 g('cfPick').onclick = () => g('cfAdd').click();
-['dragover', 'dragleave', 'drop'].forEach(t => g('cfDrop').addEventListener(t, e => {
-  e.preventDefault(); g('cfDrop').classList.toggle('over', t === 'dragover');
-  if (t === 'drop' && e.dataTransfer.files.length) g('cfAdd').onchange({ target: { files: [...e.dataTransfer.files].filter(f => /\.xls[xm]?$/i.test(f.name)), value: '' } });
-}));
+fileDrop(g('cfApp'), g('cfDrop'), files => g('cfAdd').onchange({ target: { files: [...files].filter(f => /\.(xlsx|xlsm|xls)$/i.test(f.name)), value: '' } }));
 g('cfAdd').onchange = async e => {
   const picked = [...e.target.files]; e.target.value = '';
   try {
@@ -5862,12 +5891,34 @@ g('cfAdd').onchange = async e => {
     say(list.length + ' file(s) added. Check the branch of each file.');
   } catch (x) { say(x.message, true); }
 };
+/* v4.2.2: shares the Save location setting with the letters */
+function svShow() {
+  const s = g('cfSvm');
+  s.options[0].disabled = !SVOK.as; s.options[1].disabled = !SVOK.dir; s.value = SVM;
+  g('cfDir').hidden = SVM !== 'dir'; g('cfDirName').textContent = SVM === 'dir' ? (SVH ? SVH.name : 'No folder chosen') : SVOK.as ? '' : 'Folder and Save as need Chrome or Edge on a computer.';
+}
+g('cfSvm').onchange = e => { SVM = e.target.value; try { localStorage.setItem(SVK, SVM); } catch (x) {} svShow(); svRefresh(); };
+g('cfDir').onclick = async () => {
+  try { SVH = await window.showDirectoryPicker({ mode: 'readwrite' }); await svPut(SVH); } catch (x) { if (x.name !== 'AbortError') say('Could not open the folder: ' + x.message, true); }
+  svShow(); svRefresh();
+};
+new MutationObserver(svShow).observe(g('cfApp'), { attributes: true, attributeFilter: ['class'] });
+svShow();
 g('cfBuild').onclick = async () => {
   if (!list.length || list.some(f => !f.branch)) return say('Add the report files and choose the branch of each one.', true);
   const m = +g('cfMonth').value, year = +g('cfYear').value, X = window.XLSX;
+  const fileName = String(m + 1).padStart(2, '0') + '_' + MN[m].slice(0, 3) + '_' + year + '_CONSOLIDATED_' + g('cfUa').value + '_FICCO.xlsx';
+  const mode = SVM; let target = null, dir = null;
+  if (mode === 'as') {
+    try { target = await window.showSaveFilePicker({ suggestedName: fileName, types: [{ description: 'Excel file', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } }] }); }
+    catch (x) { if (x.name === 'AbortError') return say(''); }
+  } else if (mode === 'dir') {
+    if (!SVH) return say('Choose a folder first.', true);
+    try { if (await SVH.requestPermission({ mode: 'readwrite' }) === 'granted') dir = SVH; } catch (x) {}
+  }
   g('cfBuild').disabled = true; say('Reading the monitoring sheet\u2026');
   const si = await askScript('ficcosi', { year, month: m, tab: g('cfUa').value });
-  const map = {}, notes = [], noSi = new Set(), data = [];
+  const map = {}, notes = [], noSi = new Set(), data = [], fills = [];
   if (si && si.ok) si.rows.forEach(r => { map[r[0].toUpperCase() + '|' + r[1].toUpperCase()] = [r[2], r[3]]; });
   else notes.push('S.I No. and S.I Date are blank: ' + (!si ? 'the Google Sheet could not be reached.' : si.error === 'action' ? 'paste and deploy the new directory-apps-script.gs.' : si.error === 'auth' ? 'log in as a UA.' : si.error === 'year' ? 'no saved FICCO ' + year + ' sheet (or its month dates are not ' + year + ').' : 'the ' + g('cfUa').value + ' tab could not be read.'));
   list.slice().sort((a, b) => a.branch.localeCompare(b.branch)).forEach(f => f.wb.SheetNames.forEach(sn => {
@@ -5875,25 +5926,56 @@ g('cfBuild').onclick = async () => {
     members(X.utils.sheet_to_json(f.wb.Sheets[sn], { header: 1, raw: true, defval: null, blankrows: true })).forEach(p => {
       const key = f.branch + '|', s = map[key + plan] || map[key + plan.replace(/ (SINGLE|JOINT)$/, '')] || ['', ''];
       if (!s[0]) noSi.add(f.branch + ' ' + plan);
+      if (p.fill.length) fills.push(f.branch + ' ' + plan + ' \u2013 ' + p.name + ': ' + p.fill.join(', '));
       data.push([MN[m], p.id, s[0], day(s[1]) || s[1], f.branch, p.name, p.bd, p.age, p.sex, p.st, plan, p.sum, p.prem, plan === 'KOOPAMILYA' ? 'MICRO' : 'NONMICRO', p.eff, p.exp, p.term, s[1] ? s[1].slice(0, 7) + '-' + plan + '-' + p.term : '', '']);
     });
   }));
   g('cfBuild').disabled = false;
   if (!data.length) return say('No member rows were found in these files.', true);
   say('Saving ' + data.length.toLocaleString('en-US') + ' rows\u2026'); await new Promise(r => setTimeout(r, 50));
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(await xlsxBlob(data));
-  link.download = String(m + 1).padStart(2, '0') + '_' + MN[m].slice(0, 3) + '_' + year + '_CONSOLIDATED_' + g('cfUa').value + '_FICCO.xlsx';
-  link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  const blob = await xlsxBlob(data);
+  let saved = '';
+  try {
+    if (dir) target = await dir.getFileHandle(fileName, { create: true });
+    if (target) { const w = await target.createWritable(); await w.write(blob); await w.close(); saved = dir ? 'saved to ' + dir.name + ': ' + target.name : 'saved: ' + target.name; }
+  } catch (x) {}
+  if (!saved) {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob); link.download = fileName;
+    link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    saved = mode === 'dl' ? 'downloaded' : 'downloaded (could not save to the chosen location)';
+  }
+  const noId = data.filter(r => r[1] === '').length;
+  if (noId) notes.push(noId.toLocaleString('en-US') + ' row(s) have no client ID in the report files, so ID No. is blank.');
   if (noSi.size && si && si.ok) notes.push('No S.I No. in the monitoring sheet for: ' + [...noSi].join(', ') + '.');
   const missing = C.BRANCHES.filter(b => !list.some(f => f.branch === b));
   if (missing.length) notes.push('No files added for: ' + missing.join(', ') + '.');
   const early = {}, first = Date.UTC(year, m, 1) / 864e5 + 25569;
   data.forEach(r => { if (r[14] && r[14] < first) { const k = r[4] + ' ' + r[10]; early[k] = (early[k] || 0) + 1; } });
   if (Object.keys(early).length) notes.push('Please check: rows that took effect before ' + MN[m] + ' ' + year + ' are included: ' + Object.keys(early).map(k => k.replace(/[&<>]/g, '') + ' (' + early[k] + ')').join(', ') + '.');
+  /* v4.2.6: compare the premiums read with the total premium in the FICCO monitoring sheet */
+  let check = '', checkSay = '';
+  if (si && si.ok && !si.prem) notes.push('Premium not checked: paste and deploy the new directory-apps-script.gs.');
+  else if (si && si.ok) {
+    const sheet = {}, mine = {}, added = new Set(list.map(f => f.branch.toUpperCase()));
+    si.prem.forEach(r => { const k = r[0].toUpperCase() + '|' + r[1].toUpperCase(); if (added.has(r[0].toUpperCase())) sheet[k] = (sheet[k] || 0) + r[2]; });
+    data.forEach(r => { let k = r[4].toUpperCase() + '|' + r[10]; if (!(k in sheet)) { const s = k.replace(/ (SINGLE|JOINT)$/, ''); if (s in sheet) k = s; } mine[k] = (mine[k] || 0) + r[12]; });
+    const money = v => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), bad = [];
+    let ok = 0;
+    [...new Set([...Object.keys(mine), ...Object.keys(sheet)])].sort().forEach(k => {
+      const a = mine[k], b = sheet[k], label = k.replace('|', ' ').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      if (a !== undefined && b !== undefined && Math.abs(a - b) < 0.05) ok++;
+      else bad.push(label + ': files ' + (a === undefined ? 'none' : money(a)) + ', sheet ' + (b === undefined ? 'none' : money(b)) + (a !== undefined && b !== undefined ? ', difference ' + money(a - b) : ''));
+    });
+    if (!Object.keys(sheet).length) notes.push('Premium not checked: the ' + g('cfUa').value + ' tab has no premium yet for these branches in ' + MN[m] + '.');
+    else {
+      checkSay = ' Premium check: ' + ok + ' match, ' + bad.length + ' to check.';
+      check = '<details' + (bad.length ? ' open' : '') + '><summary>Premium check against the FICCO sheet: ' + ok + ' match, ' + bad.length + ' to check</summary><ul>' + bad.map(t => '<li>' + t + '</li>').join('') + '</ul></details>';
+    }
+  }
   const counts = {}; data.forEach(r => { counts[r[4] + ' ' + r[10]] = (counts[r[4] + ' ' + r[10]] || 0) + 1; });
-  g('cfNotes').innerHTML = '<ul>' + notes.map(t => '<li>' + t + '</li>').join('') + '</ul><details><summary>Rows per branch and plan</summary><ul>' + Object.keys(counts).map(k => '<li>' + k.replace(/[&<>]/g, '') + ': ' + counts[k].toLocaleString('en-US') + '</li>').join('') + '</ul></details>';
-  say(data.length.toLocaleString('en-US') + ' rows consolidated and downloaded.');
+  g('cfNotes').innerHTML = '<ul>' + notes.map(t => '<li>' + t + '</li>').join('') + '</ul>' + check + (fills.length ? '<details><summary>Filled in or to check: ' + fills.length.toLocaleString('en-US') + ' member(s)</summary><ul>' + fills.map(t => '<li>' + t.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</li>').join('') + '</ul></details>' : '') + '<details><summary>Rows per branch and plan</summary><ul>' + Object.keys(counts).map(k => '<li>' + k.replace(/[&<>]/g, '') + ': ' + counts[k].toLocaleString('en-US') + '</li>').join('') + '</ul></details>';
+  say(data.length.toLocaleString('en-US') + ' rows consolidated and ' + saved + '.' + checkSay);
 };
 })();
 
