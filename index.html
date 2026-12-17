@@ -2769,7 +2769,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.321";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.323";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5372,12 +5372,14 @@ const monthSel = $('#rsMonth');
 monthSel.innerHTML = C.MONTHS.map((m, i) => '<option value="' + i + '">' + m.charAt(0) + m.slice(1).toLowerCase() + '</option>').join('');
 monthSel.value = String((new Date().getMonth() + 11) % 12);   // the month before today (v3.0.289)
 const cols = () => { const s = 4 + 23 * (+monthSel.value); return { IA: colName(s + 1), IE: colName(s + 5), IL: colName(s + 12), IK: colName(s + 11), IR: colName(s + 18) }; };
+/* the year of the report month: the nearest past-or-current occurrence of the month (v3.0.323) */
+const repYear = () => { const n = new Date(); return +monthSel.value > n.getMonth() ? n.getFullYear() - 1 : n.getFullYear(); };
 const firstRow = () => Math.max(1, parseInt($('#rsRow').value, 10) || 5);
 const startRow = b => sheetUa && sheetRows[b] ? sheetRows[b] : firstRow() + 24 * C.BRANCHES.indexOf(b);
 
 /* each UA's assigned branches and their rows come from the UA's tab of the saved FICCO Google Sheet (v3.0.299) */
 const JCTA_BRANCHES = C.BRANCHES.slice();
-let sheetUa = '', sheetRows = {}, badBr = {}, askedUa = '';
+let sheetUa = '', sheetRows = {}, badBr = {}, askedUa = '', brYear = 0;
 /* rows A:C of a tab: UA, branch, plan. Data starts at sheet row 5 */
 function branchesOf(tabs, ua) {
   const norm = v => String(v == null ? '' : v).trim().toUpperCase().replace(/\s+/g, ' '), key = v => norm(v).replace(/[^A-Z0-9]/g, '');
@@ -5424,10 +5426,10 @@ async function loadBranches(force) {
   if (!ua || root.classList.contains('tool-off') || typeof AUTH === 'undefined' || !AUTH.tok || (!force && askedUa === ua)) return;
   askedUa = ua;
   /* v3.0.318: the branches saved on this device show at once, then the sheet is checked */
-  const saveKey = 'uwn_rs_br_' + ua;
+  const yr = repYear(), saveKey = 'uwn_rs_br_' + ua + '_' + yr; brYear = yr;
   if (!sheetUa) { let c = null; try { c = JSON.parse(localStorage.getItem(saveKey)); } catch (e) { } if (c && c.list && c.list.length && c.at && c.bad) { useBranches(c); showMine(); } }
   if (!sheetUa) showMine('Reading the ' + ua + ' branches…'); else say('Checking the Google Sheet for changes to the ' + ua + ' branches…');
-  let r = await askScript('ficcobr'), src = r && r.ok ? { label: r.label } : null;   // reads columns A to C only
+  let r = await askScript('ficcobr', { year: yr }), src = r && r.ok ? { label: r.label } : null;   // reads columns A to C only
   if (!src) {   // the script has not been updated yet: the slower full read
     const s = await askScript('ficcosrc'); src = s && s.ok && s.sources && s.sources[s.sources.length - 1];
     r = src ? await askScript('ficcoraw', { id: src.id }) : null;
@@ -5526,6 +5528,7 @@ function cells(b, plan, p, sp) {
   const ik = p.adj ? plain(p.adj) : '';
   return [plain(p.mc), plain(p.msa), plain(p.mp), plain(p.fc), plain(p.fsa), plain(p.fp), ik, plain(p.nw)];
 }
+const blockArr = (b, res) => { const sp = ficaSplit(b, res); return C.PLANS.map(pl => cells(b, pl, res.plans[pl], sp)); };
 const block = (b, res) => { const sp = ficaSplit(b, res); return C.PLANS.map(pl => cells(b, pl, res.plans[pl], sp).join('\t')).join('\n'); };
 const sumPrem = res => { let s = 0; for (const [p, v] of Object.entries(res.plans)) if (p !== 'LPPI FICA') s += (v.mp || 0) + (v.fp || 0); return C.r2(s); };
 
@@ -5596,13 +5599,14 @@ function paint() {
   h = fold('br', 'Branches (' + loaded.length + ' of ' + C.BRANCHES.length + ' loaded)', bad, h);
   const all = loaded.length === C.BRANCHES.length && C.BRANCHES.every((b, i) => startRow(b) === startRow(C.BRANCHES[0]) + 24 * i);
   h += '<div class="rs-bar"><div class="rs-cp"><button type="button" data-act="all"' + (all ? '' : ' disabled') + '>Copy all branches (' + cl.IE + ':' + cl.IL + ')</button><small>'
-    + (all ? 'Paste at ' + cl.IE + startRow(C.BRANCHES[0]) + '. All ' + C.BRANCHES.length + ' branches are loaded.' : 'Available when all ' + C.BRANCHES.length + ' branches are loaded and their rows are continuous (' + loaded.length + ' loaded now). Until then copy branch by branch, so nothing already in the sheet is overwritten.') + '</small></div></div>';
+    + (all ? 'Paste at ' + cl.IE + startRow(C.BRANCHES[0]) + '. All ' + C.BRANCHES.length + ' branches are loaded.' : 'Available when all ' + C.BRANCHES.length + ' branches are loaded and their rows are continuous (' + loaded.length + ' loaded now). Until then copy branch by branch, so nothing already in the sheet is overwritten.') + '</small></div>'
+    + '<div class="rs-cp"><button type="button" data-act="sall"' + (all && sheetUa && sheetUa === uaSel.value && !C.BRANCHES.some(canSend0) ? '' : ' disabled') + '>Send all branches to Google Sheet</button><small>Same rules as Copy all branches, and the branch rows must be read from the Google Sheet.</small></div></div>';
   for (const b of loaded) h += '<section data-b="' + b + '">' + preview(b, R[b], cl) + '</section>';
   out.innerHTML = h;
 }
 
 function preview(b, r, cl) {
-  const r0 = startRow(b), rem = r.remitted ? r.remitted.v : null;
+  const r0 = startRow(b), rem = r.remitted ? r.remitted.v : null, cs = canSend(b), dis = cs ? '' : ' disabled';
   if (edits.IA[b] === undefined) edits.IA[b] = rem === null ? '' : String(rem);
   const lp = r.plans['LPPI'], fic = ficaFig(r), lf = lifeFica(b, r), sp = ficaSplit(b, r);
   let h = '<h2>' + b + ' · rows ' + r0 + '–' + (r0 + 23) + '</h2>' + lppBox(r);
@@ -5632,6 +5636,9 @@ function preview(b, r, cl) {
   h += '<div class="rs-bar">'
     + '<div class="rs-cp"><button class="p" type="button" data-act="blk">Copy Data (24 rows)</button><small>Paste at ' + cl.IE + r0 + '</small></div>'
     + '<div class="rs-cp"><button class="p" type="button" data-act="ia">Copy Deposit Slip (' + cl.IA + ')</button><small>Paste at ' + cl.IA + r0 + '</small></div>'
+    + '</div><div class="rs-bar">'
+    + '<div class="rs-cp"><button class="p" type="button" data-act="sblk"' + dis + '>Send Data to Google Sheet</button><small>' + (cs ? 'Writes at ' + cl.IE + r0 : 'Press Refresh branches first') + '</small></div>'
+    + '<div class="rs-cp"><button class="p" type="button" data-act="sia"' + dis + '>Send Deposit Slip to Google Sheet</button><small>' + (cs ? 'Writes at ' + cl.IA + r0 : 'Press Refresh branches first') + '</small></div>'
     + '</div>';
   const nt = r.notes.slice();
   if (!r.remitted) nt.push('The total of the Life summary was not found.');
@@ -5642,6 +5649,44 @@ function preview(b, r, cl) {
   nt.push('GYRT and IBLISS-type member lists are not read: type those rows yourself.');
   h += fold('nt' + b, 'Notes for this branch (' + nt.length + ')', lp && (fic.v === null || ficaDiffers) ? 1 : 0, '<ul>' + nt.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>');
   return h;
+}
+
+/* ---- send straight to the Google Sheet (v3.0.322) ---- */
+const canSend0 = b => !(sheetUa && sheetUa === uaSel.value) || !!badBr[b];   // true = cannot send
+const canSend = b => !canSend0(b);
+function sendErr(c) {
+  const e = c && c.error;
+  if (!c) return 'Could not reach the Google Sheet script. Check the internet connection and try again.';
+  if (e === 'action') return 'The Google Apps Script is not updated yet. Paste the new directory-apps-script.gs and deploy a new version.';
+  if (e === 'auth') return 'Your login has ended. Log in again.';
+  if (e === 'tab') return 'The ' + uaSel.value + ' tab was not found, or it is not the tab of the signed-in UA.';
+  if (e === 'rows') return 'The rows in the Google Sheet are not the ' + uaSel.value + ' rows any more. Press Refresh branches and try again.';
+  if (e === 'perm') return 'The script is not allowed to edit the Google Sheet. Share the sheet with the script\u2019s Google account as Editor.';
+  if (e === 'data') return 'The data could not be sent (wrong range or a value that is not a number).';
+  return 'Google Sheet error' + (c.detail ? ': ' + c.detail : '.');
+}
+async function send(values, row, col, what, btn, bk) {
+  const q = { tab: uaSel.value, row, col, blockCol: 4 + 23 * (+monthSel.value), values, year: repYear() };
+  if (btn) { btn.disabled = true; if (!btn.rsLabel) btn.rsLabel = btn.textContent; btn.textContent = 'Sending\u2026'; }
+  const back = () => { if (btn) { btn.disabled = false; btn.textContent = btn.rsLabel; } };
+  try {
+    say('Checking the Google Sheet\u2026');
+    const c = await askScript('ficcowrite', Object.assign({ mode: 'check' }, q));
+    if (!c || !c.ok) { say(sendErr(c), true); return back(); }
+    const mi = +monthSel.value, now = new Date(), expY = mi > now.getMonth() ? now.getFullYear() - 1 : now.getFullYear();
+    const mm = /^([A-Za-z]+)\s+(\d{4})$/.exec(c.month || '');
+    if (!mm || mm[1].toUpperCase() !== C.MONTHS[mi]) { say('The column in the Google Sheet is ' + (c.month || 'not labelled with a month') + ', not ' + C.MONTHS[mi].charAt(0) + C.MONTHS[mi].slice(1).toLowerCase() + '. Nothing was sent.', true); return back(); }
+    const warn = [];
+    if (+mm[2] !== expY) warn.push('The sheet column is ' + c.month + ', but the report month looks like ' + C.MONTHS[mi].charAt(0) + C.MONTHS[mi].slice(1).toLowerCase() + ' ' + expY + '.');
+    if (c.over > 0) warn.push(c.over + ' cell(s) that already have a different value will be replaced' + (c.sample && c.sample.length ? ' (for example ' + c.sample.map(x => colName(x.c) + x.r + ': ' + x.old + ' \u2192 ' + x.nw).join('; ') + ')' : '') + '.');
+    if (warn.length && !window.confirm('Send ' + what + ' to ' + c.tab + ' (' + c.label + '), ' + c.month + ', ' + c.a1 + '?\n\n' + warn.join('\n') + '\n\nPress OK to send.')) { say('Nothing was sent.'); return back(); }
+    say('Sending to the Google Sheet\u2026');
+    const w = await askScript('ficcowrite', Object.assign({ mode: 'write' }, q));
+    if (!w || !w.ok) { say(sendErr(w), true); return back(); }
+    say('Sent ' + what + ' to ' + w.tab + ' (' + w.label + '), ' + w.month + ', ' + w.a1 + ': ' + w.add + ' new, ' + w.over + ' replaced, ' + w.same + ' unchanged' + (w.skipFormula ? ', ' + w.skipFormula + ' formula cell(s) left alone' : '') + '. Blank values never clear a cell.');
+    remind(bk);
+    if (btn) { btn.classList.remove('rs-done'); void btn.offsetWidth; btn.classList.add('rs-done'); btn.disabled = false; btn.textContent = '\u2713 Sent'; clearTimeout(btn.rsT); btn.rsT = setTimeout(() => { btn.classList.remove('rs-done'); btn.textContent = btn.rsLabel; }, 2500); }
+  } catch (e) { say('Could not send to the Google Sheet.', true); back(); }
 }
 
 /* ---- events ---- */
@@ -5658,7 +5703,7 @@ $('#rsClear').addEventListener('click', e => {
   clearTimeout(armed); armed = 0; b.textContent = 'Clear all'; b.classList.remove('p');
   files = []; cache = null; sel = ''; edits.IA = {}; paint(); saveFiles(); say('All files cleared. Ready for the next batch.');
 });
-monthSel.addEventListener('change', () => { mem.later(); if (files.length) paint(); });
+monthSel.addEventListener('change', () => { mem.later(); if (brYear && repYear() !== brYear) { useBranches(null); askedUa = ''; loadBranches(); } if (files.length) paint(); });
 /* the sheet follows the logged-in UA (v3.0.288); each UA keeps its own first row */
 const uaSel = $('#rsUa'), rowKey = () => 'uwn_rs_row_' + uaSel.value;
 let uaFor = null;
@@ -5748,12 +5793,20 @@ root.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   const bk = (a.closest('[data-b]') || {}).dataset?.b;
   const R = results(), cl = cols(), r = R[bk];
-  if (a.dataset.act !== 'all' && blocked(bk)) { say(blocked(bk), true); return; }
+  const isAll = a.dataset.act === 'all' || a.dataset.act === 'sall';
+  if (!isAll && blocked(bk)) { say(blocked(bk), true); return; }
+  if (!isAll && /^s/.test(a.dataset.act) && !canSend(bk)) { say('Press Refresh branches first: sending needs the rows read from the Google Sheet.', true); return; }
   if (a.dataset.act === 'all') {
     if (C.BRANCHES.some(b => !R[b])) return;
     const why = C.BRANCHES.map(blocked).find(x => x); if (why) { say(why, true); return; }
     copy(C.BRANCHES.map(b => block(b, R[b])).join('\n'), 'all branches (' + cl.IE + ':' + cl.IL + ')', a);
-  } else if (r && a.dataset.act === 'blk') copy(block(bk, r), bk + ' ' + cl.IE + ':' + cl.IL, a);
+  } else if (a.dataset.act === 'sall') {
+    if (C.BRANCHES.some(b => !R[b]) || C.BRANCHES.some(canSend0)) return;
+    const f0 = startRow(C.BRANCHES[0]); if (!C.BRANCHES.every((b, i) => startRow(b) === f0 + 24 * i)) { say('The branch rows are not continuous, so send branch by branch.', true); return; }
+    send([].concat(...C.BRANCHES.map(b => blockArr(b, R[b]))), f0, 4 + 23 * (+monthSel.value) + 5, 'all branches (' + cl.IE + ':' + cl.IL + ')', a, '');
+  } else if (r && a.dataset.act === 'sblk') send(blockArr(bk, r), startRow(bk), 4 + 23 * (+monthSel.value) + 5, bk + ' ' + cl.IE + ':' + cl.IL, a, bk);
+  else if (r && a.dataset.act === 'sia') { const v = parseFloat(edits.IA[bk]); if (!isFinite(v)) { say('Type the amount first.', true); return; } send([[String(Math.round(v * 100) / 100)]], startRow(bk), 4 + 23 * (+monthSel.value) + 1, bk + ' deposit slip amount', a, bk); }
+  else if (r && a.dataset.act === 'blk') copy(block(bk, r), bk + ' ' + cl.IE + ':' + cl.IL, a);
   else if (r && a.dataset.act === 'ia') { const v = parseFloat(edits.IA[bk]); if (!isFinite(v)) { say('Type the amount first.', true); return; } copy(String(Math.round(v * 100) / 100), bk + ' amount', a); }
 });
 }

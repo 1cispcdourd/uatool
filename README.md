@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v3.0.321
+**Current version:** v3.0.323
 
 ## Tools
 
@@ -48,6 +48,10 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Values are shown exactly as the Google Sheet displays them (percent signs, dates). Empty cells are left out. Header labels come from the sheet, so new columns appear without changing the page. Columns are matched by the header row (NAME OF COOPERATIVE) of each tab, so a new plan tab is picked up too; hidden tabs are ignored.
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+
+**v3.0.323:** FICCO SRRS reads and writes the saved FICCO sheet whose name has the report year (FICCO 2026, FICCO 2027), else the newest. **Paste and deploy the new directory-apps-script.gs.**
+
+**v3.0.322:** FICCO SRRS: Send Data / Send Deposit Slip / Send all branches buttons write straight into the UA's own tab of the newest FICCO sheet. **Needs the new directory-apps-script.gs and Editor access for the script account.**
 
 **v3.0.321:** FICCO SRRS also takes the adjustment of plans with a summary block as Summary Breakdown total less listing premium.
 
