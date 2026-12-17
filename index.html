@@ -2769,7 +2769,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.316";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.317";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5593,7 +5593,7 @@ function paint() {
 function preview(b, r, cl) {
   const r0 = startRow(b), rem = r.remitted ? r.remitted.v : null;
   if (edits.IA[b] === undefined) edits.IA[b] = rem === null ? '' : String(rem);
-  const lp = r.plans['LPPI'], fic = ficaFig(r), lf = lifeFica(b, r), hasLife = lf.life !== null, sp = ficaSplit(b, r);
+  const lp = r.plans['LPPI'], fic = ficaFig(r), lf = lifeFica(b, r), sp = ficaSplit(b, r);
   let h = '<h2>' + b + ' · rows ' + r0 + '–' + (r0 + 23) + '</h2>' + lppBox(r);
   h += '<div class="rs-set"><label class="rs-f"><span>Premium amount indicated in D.S (' + cl.IA + r0 + ')</span><input type="text" data-ed="IA" value="' + money(edits.IA[b]) + '" inputmode="decimal"></label>'
     + '</div>';
@@ -5617,13 +5617,11 @@ function preview(b, r, cl) {
       + tot + '<td class="rs-src">' + (pl === 'LPPI FICA' && fic.computed ? 'computed: sum insured / 1,000 × 0.19 × loan term, per member' : p ? esc(p.src) : '') + '</td></tr>';
   });
   h += '</tbody></table></div>';
-  if (lf.total !== null) h += '<div class="rs-wrap" style="max-width:280px"><table><tbody>' + [['LIFE', lf.life], ['FICA', lf.fica], ['TOTAL', lf.total]].map(x => '<tr><td><b>' + x[0] + '</b></td><td class="n">' + fmt(x[1], 2) + '</td></tr>').join('') + '</tbody></table></div>';
   h += memberCheck(b, r);
   h += '<div class="rs-bar">'
     + '<div class="rs-cp"><button class="p" type="button" data-act="blk">Copy Data (24 rows)</button><small>Paste at ' + cl.IE + r0 + '</small></div>'
     + '<div class="rs-cp"><button class="p" type="button" data-act="ia">Copy Deposit Slip (' + cl.IA + ')</button><small>Paste at ' + cl.IA + r0 + '</small></div>'
-    + '<div class="rs-cp"><button class="p" type="button" data-act="ir"' + (fic.v !== null ? '' : ' disabled') + '>' + (hasLife ? 'Copy Net of LPPI and FICA' : 'Copy Net of FICA') + ' (' + cl.IR + ')</button><small>'
-    + (fic.v === null ? 'LPPI FICA could not be computed, see Notes' : hasLife ? 'Paste at ' + cl.IR + (r0 + 12) + ' (2 rows)' : 'Paste at ' + cl.IR + (r0 + 13) + '. The LIFE amount was not found, type it yourself') + '</small></div></div>';
+    + '</div>';
   const nt = r.notes.slice();
   if (!r.remitted) nt.push('The total of the Life summary was not found.');
   if (lp && fic.v === null) nt.push('LPPI FICA was not computed: ' + fic.why + '.');
@@ -5746,7 +5744,6 @@ root.addEventListener('click', e => {
     copy(C.BRANCHES.map(b => block(b, R[b])).join('\n'), 'all branches (' + cl.IE + ':' + cl.IL + ')', a);
   } else if (r && a.dataset.act === 'blk') copy(block(bk, r), bk + ' ' + cl.IE + ':' + cl.IL, a);
   else if (r && a.dataset.act === 'ia') { const v = parseFloat(edits.IA[bk]); if (!isFinite(v)) { say('Type the amount first.', true); return; } copy(String(Math.round(v * 100) / 100), bk + ' amount', a); }
-  else if (r && a.dataset.act === 'ir') { const lp = r.plans['LPPI'], f = lifeFica(bk, r), life = f.life !== null; if (f.fica !== null) copy((life ? plain(f.life) + '\n' : '') + plain(f.fica), bk + (life ? ' LPPI and LPPI FICA' : ' LPPI FICA'), a); }
 });
 }
 
