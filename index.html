@@ -332,6 +332,7 @@ body.lk #cvApp{display:none!important}
 #rsApp #rsRemind em{font-style:normal;font-weight:600;white-space:nowrap}
 @keyframes rsIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#rsApp #rsRemind{animation:none}}
+#rsApp .rs-full{margin:-6px 0 8px;font-size:15px;font-weight:600;color:var(--mu)}
 #rsApp .rs-drop{border:2px dashed var(--bd);border-radius:12px;background:var(--card);padding:16px;transition:border-color .15s,background .15s}
 #rsApp .rs-drop.over{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card))}
 #rsApp .rs-drop h2{margin:0 0 6px}
@@ -863,6 +864,7 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 <div id="pcApp" class="tool-off" aria-label="Premium calculator"><div class="pc-in" id="pcRoot"></div></div>
 <div id="rsApp" class="tool-off" aria-label="FICCO SRRS"><div class="rs-in">
 <h1>FICCO SRRS</h1>
+<div class="rs-full">FICCO Smart Remittance Review System</div>
 
 <p>Add the branch report files, check the preview, then paste each block into <span id="rsArt">your</span> <b id="rsSheet">UA</b> sheet.</p>
 <div class="rs-set">
@@ -874,7 +876,7 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 <div id="rsMine" aria-live="polite"></div>
 <div class="rs-drop" id="rsDrop">
   <h2>Branch report files</h2>
-  <p class="rs-mut">Life and LPPI / SII reports (.xlsx, .xlsm or .xls).</p>
+  <p class="rs-mut">Please upload files (.xlsx, .xlsm or .xls).</p>
   <input type="file" id="rsFile" accept=".xlsx,.xlsm,.xls" multiple hidden>
   <button class="p" id="rsPick" type="button">Add report files</button>
   <button id="rsClear" type="button" hidden>Clear all</button>
@@ -2767,7 +2769,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.312";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.313";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
