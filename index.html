@@ -317,6 +317,9 @@ body.lk #cvApp{display:none!important}
 #rsApp button.rs-done,#rsApp button.rs-done:hover{background:#1b7a3d;border-color:#1b7a3d;color:#fff;animation:rsPop .35s ease}
 @keyframes rsPop{0%{transform:scale(1)}35%{transform:scale(.93)}70%{transform:scale(1.05)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){#rsApp button.rs-done{animation:none}}
+#rsApp .rs-lpp{border:2px solid var(--ns-warnfg);background:var(--ns-warn);border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:13px;color:var(--tx)}
+#rsApp .rs-lpp p{margin:6px 0}
+#rsApp .rs-lpp .rs-wrap{background:var(--card);margin:6px 0 0;max-height:260px;overflow:auto}
 #rsApp .rs-drop{border:2px dashed var(--bd);border-radius:12px;background:var(--card);padding:16px;transition:border-color .15s,background .15s}
 #rsApp .rs-drop.over{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card))}
 #rsApp .rs-drop h2{margin:0 0 6px}
@@ -2752,7 +2755,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.309";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.310";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5154,6 +5157,8 @@ function sgNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^
     if (!isMem(H2)) H2.forEach((v, c) => { const t = txt(v).toLowerCase().trim(); if (/^first/.test(t) && fn < 0) fn = c; else if (/^last/.test(t) && ln < 0) ln = c; });
     let tc = -1;   // loan term column, for LPPI FICA (v3.0.294)
     for (const R of [H, H2, rows[ps.hr - 2] || []]) R.forEach((v, c) => { if (tc < 0 && c < 60 && typeof v === 'string' && /\bterms?\b/i.test(v)) tc = c; });
+    let ac = -1, bc = -1;   // age and birth date columns, for the LPPI coverage check (v3.0.310)
+    for (const R of [H, H2, rows[ps.hr - 2] || []]) R.forEach((v, c) => { if (c >= 60 || typeof v !== 'string') return; if (ac < 0 && /\bage\b/i.test(v) && !/range|limit|bracket/i.test(v)) ac = c; if (bc < 0 && /birth|b[\s\-]?day|\bd\.?o\.?b\b/i.test(v)) bc = c; });
     const list = []; let gap = 0, started = false;
     for (let r = ps.hr; r < rows.length; r++) {
       const row = rows[r] || [];
@@ -5167,7 +5172,7 @@ function sgNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^
       const name = ((ln >= 0 && !useNm ? txt(row[ln]) + ', ' : '') + txt(row[fc])).trim();
       if (!/[a-zñ]/i.test(name) || /no\s*enrollee/i.test(name)) continue;   // numbered row without a name (a client number is not a name: MBA reversal rows, v3.0.290), or "NO ENROLLEES"
       const ga = typed ? { g: typed } : sgGuessAuto(first);
-      list.push({ r: r + 1, name, typed, g: ga.g, gn: ga.g, gs: sgStrict(first), low: !!ga.low, auto: !typed, st: sc >= 0 ? stOf(row[sc]) : 'Renewal', term: tc >= 0 ? parseFloat(String(row[tc]).replace(/,/g, '')) || 0 : 0, row });
+      list.push({ r: r + 1, name, typed, g: ga.g, gn: ga.g, gs: sgStrict(first), low: !!ga.low, auto: !typed, st: sc >= 0 ? stOf(row[sc]) : 'Renewal', term: tc >= 0 ? parseFloat(String(row[tc]).replace(/,/g, '')) || 0 : 0, age: ac >= 0 ? parseInt(row[ac], 10) || 0 : 0, bd: bc >= 0 ? row[bc] : null, row });
     }
     if (!list.length) return null;
     const maxC = Math.min(60, Math.max.apply(null, list.map(m => m.row.length)));
@@ -5262,6 +5267,46 @@ function ficaOf(p) {
 const ficaFig = r => { const lp = r.plans['LPPI'], f = ficaOf(lp), raw = r.plans['LPPI FICA'] ? r.plans['LPPI FICA'].fica : null;
   const file = raw !== null && raw > 0 && (!lp || raw < (lp.mp || 0) + (lp.fp || 0) + (lp.adj || 0)) ? raw : null;
   return { v: f.v !== null ? f.v : file, computed: f.v !== null, file, calc: f.v, why: f.why }; };
+/* approved LPPI (LPP) schedule of coverage (v3.0.310): [from age, NEL, NML, maximum coverage] */
+const LPP_AGES = [[86, 250000, 550000, 550000], [81, 250000, 1000000, 1000000], [76, 250000, 1550000, 0], [66, 500000, 2000000, 0], [18, 5000000, 5000000, 0]];
+function ageOf(x, asOf) {
+  if (x.age > 0) return x.age;
+  const v = x.bd;
+  if (v === null || v === undefined || v === '') return 0;
+  const d = v instanceof Date ? v : typeof v === 'number' ? new Date(Math.round((v - 25569) * 864e5)) : new Date(v);
+  if (isNaN(d)) return 0;
+  const a = asOf.getFullYear() - d.getFullYear() - (asOf.getMonth() < d.getMonth() || (asOf.getMonth() === d.getMonth() && asOf.getDate() < d.getDate()) ? 1 : 0);
+  return a > 0 && a < 120 ? a : 0;
+}
+/* loans of one member are added together before comparing */
+function lppCheck(rows, asOf) {
+  const by = new Map();
+  rows.forEach(x => { if (!(x.si > 0)) return; const age = ageOf(x, asOf), k = String(x.name).toLowerCase() + '|' + age, m = by.get(k) || { name: x.name, age, si: 0 }; m.si += x.si; by.set(k, m); });
+  const out = [], noAge = [];
+  for (const m of by.values()) {
+    if (!m.age) { if (m.si > 250000) noAge.push(m); continue; }
+    const b = LPP_AGES.find(a => m.age >= a[0]); if (!b) continue;
+    const [, nel, nml, max] = b;
+    if (max && m.si > max) out.push(Object.assign(m, { lv: 3, what: 'Above the maximum coverage of ' + max.toLocaleString('en-US') }));
+    else if (m.si > nml) out.push(Object.assign(m, { lv: 2, what: 'Above NML ' + nml.toLocaleString('en-US') + ': reinsurance approval, health and financial documents' }));
+    else if (m.si > nel) out.push(Object.assign(m, { lv: 1, what: 'Above NEL ' + nel.toLocaleString('en-US') + ': within NML' }));
+  }
+  out.sort((a, b) => b.lv - a.lv || b.si - a.si);
+  return { out, noAge };
+}
+function lppBox(r) {
+  const lp = r.plans['LPPI'];
+  if (!lp) return '';
+  if (!lp.list || !lp.list.ok) return '<div class="rs-lpp">\u26a0 LPPI coverage limits were not checked: the member list or loan amounts were not read.</div>';
+  const now = new Date(), m = +monthSel.value, asOf = new Date(now.getFullYear() - (m > now.getMonth() ? 1 : 0), m + 1, 0);
+  const c = lppCheck(lp.list.rows, asOf);
+  let h = '';
+  if (c.out.length) h += '<b>\u26a0 ' + c.out.length + ' LPPI member(s) need compliance</b><p>Coverage above the NML is subject to reinsurance approval and further evaluation of health and financial documents. It may be accepted, declined, rated substandard or granted with adjusted coverage.</p>'
+    + '<div class="rs-wrap"><table><thead><tr><th>Member</th><th class="n">Age</th><th class="n">Loan amount</th><th>Compliance</th></tr></thead><tbody>'
+    + c.out.map(x => '<tr><td>' + esc(x.name) + '</td><td class="n">' + x.age + '</td><td class="n">' + fmt(x.si, 2) + '</td><td>' + x.what + '</td></tr>').join('') + '</tbody></table></div>';
+  if (c.noAge.length) h += '<p>\u26a0 ' + c.noAge.length + ' member(s) with a loan above 250,000 have no age or birth date, so they were not checked: ' + c.noAge.map(x => esc(x.name)).join('; ') + '</p>';
+  return h ? '<div class="rs-lpp" role="alert">' + h + '</div>' : '';
+}
 /* TOTAL = LPPI net premium (male + female + adjustment); LIFE = TOTAL - FICA (v3.0.298) */
 function lifeFica(b, r) {
   const f = ficaFig(r), raw = r.plans['LPPI'], p = raw && eff(b, 'LPPI', raw);
@@ -5490,7 +5535,7 @@ function preview(b, r, cl) {
   const r0 = startRow(b), rem = r.remitted ? r.remitted.v : null;
   if (edits.IA[b] === undefined) edits.IA[b] = rem === null ? '' : String(rem);
   const lp = r.plans['LPPI'], fic = ficaFig(r), lf = lifeFica(b, r), hasLife = lf.life !== null;
-  let h = '<h2>' + b + ' · rows ' + r0 + '–' + (r0 + 23) + '</h2>';
+  let h = '<h2>' + b + ' · rows ' + r0 + '–' + (r0 + 23) + '</h2>' + lppBox(r);
   h += '<div class="rs-set"><label class="rs-f"><span>Premium amount indicated in D.S (' + cl.IA + r0 + ')</span><input type="text" data-ed="IA" value="' + money(edits.IA[b]) + '" inputmode="decimal"></label>'
     + '</div>';
   if (rem !== null) h += '<p class="rs-mut">Life summary total ' + fmt(rem, 2) + ' is shown only as a suggestion for the deposit slip amount. Please check it against your deposit slip.</p>';
