@@ -876,7 +876,7 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 <div id="rsMine" aria-live="polite"></div>
 <div class="rs-drop" id="rsDrop">
   <h2>Branch report files</h2>
-  <p class="rs-mut">Please upload files (.xlsx, .xlsm or .xls).</p>
+  <p class="rs-mut">Upload your FICCO Remittances (.xlsx, .xlsm or .xls).</p>
   <input type="file" id="rsFile" accept=".xlsx,.xlsm,.xls" multiple hidden>
   <button class="p" id="rsPick" type="button">Add report files</button>
   <button id="rsClear" type="button" hidden>Clear all</button>
@@ -2769,7 +2769,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.317";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.319";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5419,13 +5419,21 @@ const askScript = async (a, o) => { const ac = new AbortController(), t = setTim
 async function loadBranches(force) {
   const ua = uaSel.value;
   if (!ua || root.classList.contains('tool-off') || typeof AUTH === 'undefined' || !AUTH.tok || (!force && askedUa === ua)) return;
-  askedUa = ua; if (!sheetUa) showMine('Reading the ' + ua + ' branches…'); else say('Reading the ' + ua + ' branches from the Google Sheet…');
-  const s = await askScript('ficcosrc'), src = s && s.ok && s.sources && s.sources[s.sources.length - 1];
-  const r = src ? await askScript('ficcoraw', { id: src.id }) : null;
+  askedUa = ua;
+  /* v3.0.318: the branches saved on this device show at once, then the sheet is checked */
+  const saveKey = 'uwn_rs_br_' + ua;
+  if (!sheetUa) { let c = null; try { c = JSON.parse(localStorage.getItem(saveKey)); } catch (e) { } if (c && c.list && c.list.length && c.at && c.bad) { useBranches(c); showMine(); } }
+  if (!sheetUa) showMine('Reading the ' + ua + ' branches…'); else say('Checking the Google Sheet for changes to the ' + ua + ' branches…');
+  let r = await askScript('ficcobr'), src = r && r.ok ? { label: r.label } : null;   // reads columns A to C only
+  if (!src) {   // the script has not been updated yet: the slower full read
+    const s = await askScript('ficcosrc'); src = s && s.ok && s.sources && s.sources[s.sources.length - 1];
+    r = src ? await askScript('ficcoraw', { id: src.id }) : null;
+  }
   if (uaSel.value !== ua) return;
   const found = r && r.ok && Array.isArray(r.tabs) ? branchesOf(r.tabs, ua) : null;
-  if (!found) { askedUa = ''; const why = 'Could not read the ' + ua + ' branches from the Google Sheet' + (r && r.ok ? ' (no rows for ' + ua + ')' : '') + '. Press Refresh branches to try again.'; if (!sheetUa) showMine(why, true); else say(why, true); return; }
+  if (!found) { askedUa = ''; const why = 'Could not read the ' + ua + ' branches from the Google Sheet' + (r && r.ok ? ' (no rows for ' + ua + ')' : '') + '. Press Refresh branches to try again.'; if (!sheetUa) showMine(why, true); else say(why + ' The branches saved on this device are being used.', true); return; }
   useBranches(found); showMine();
+  try { localStorage.setItem(saveKey, JSON.stringify(found)); } catch (e) { }
   const n = Object.keys(found.bad).length;
   say(found.list.length + ' ' + ua + ' branches read from ' + src.label + (n ? '. Check the plan rows of: ' + Object.keys(found.bad).join(', ') : '.'), !!n);
 }
