@@ -362,6 +362,9 @@ body.lk #cvApp{display:none!important}
 #rsApp .rs-cp{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
 #rsApp .rs-neg{color:#c62828;font-weight:600}
 #rsApp .rs-pos{color:#2e7d32;font-weight:600}
+#rsApp .rs-adj{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
+#rsAdjTip{position:fixed;z-index:9999;max-width:240px;padding:7px 10px;border-radius:6px;background:#1f2937;color:#fff;font-size:12.5px;font-weight:600;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}
+#rsAdjTip[hidden]{display:none}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #rsApp .rs-neg{color:#ff8a80}:root:not([data-theme="light"]) #rsApp .rs-pos{color:#81c784}}
 #rsApp .rs-cp small{color:var(--mu);font-size:12px}
 #rsApp .rs-warn{color:var(--ns-warnfg);background:var(--ns-warn);border-radius:6px;padding:6px 10px;font-size:12.5px;margin-top:8px}
@@ -2772,7 +2775,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.326";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.0.0";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5269,7 +5272,24 @@ if (root) {
 const $ = s => root.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /* a negative adjustment shows in red with brackets; the copied and sent value stays a plain number (v3.0.324) */
-const adjHtml = v => { const t = Math.abs(Number(v)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return Number(v) < 0 ? '<span class="rs-neg">(' + t + ')</span>' : '<span class="rs-pos">' + t + '</span>'; };
+const adjHtml = v => { const t = Math.abs(Number(v)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return Number(v) < 0 ? '<span class="rs-neg rs-adj" tabindex="0" aria-describedby="rsAdjTip">(' + t + ')</span>' : '<span class="rs-pos rs-adj" tabindex="0" aria-describedby="rsAdjTip">' + t + '</span>'; };
+/* notice shown when the cursor points to an adjustment (v4.0.0); fixed position so the table's scroll box cannot clip it */
+const adjTip = document.createElement('div');
+adjTip.id = 'rsAdjTip'; adjTip.setAttribute('role', 'tooltip'); adjTip.hidden = true;
+adjTip.textContent = 'Please verify the details against the actual listing';
+document.body.appendChild(adjTip);
+const tipOn = e => {
+  const a = e.target.closest && e.target.closest('.rs-adj');
+  if (!a) return;
+  adjTip.hidden = false;
+  const r = a.getBoundingClientRect(), w = adjTip.offsetWidth, h = adjTip.offsetHeight;
+  adjTip.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px';
+  adjTip.style.top = (r.top - h - 6 >= 8 ? r.top - h - 6 : r.bottom + 6) + 'px';
+};
+const tipOff = () => { adjTip.hidden = true; };
+root.addEventListener('mouseover', tipOn); root.addEventListener('focusin', tipOn);
+root.addEventListener('mouseout', tipOff); root.addEventListener('focusout', tipOff);
+addEventListener('scroll', tipOff, true);
 const fmt = (v, d) => (v === null || v === undefined || v === '' || v === 0) ? '' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const plain = v => (v ? String(Math.round(v * 100) / 100) : '');
 /* amount boxes show 1,223,106.30; the stored and copied value stays a plain number (v3.0.301) */
