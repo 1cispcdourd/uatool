@@ -299,80 +299,80 @@ body.lk #cvApp{display:none!important}
 #cvApp #cvLog{font-size:12px;color:var(--mu);max-height:150px;overflow:auto;margin-top:6px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace}
 @media print{#cfApp,#nsApp,#cvApp,#ncApp,#rsApp,#pcApp,#faqApp,#agApp,#srApp,.top .tl,.top #srDd{display:none!important}}
 /* ===== FICCO SRRS - FICCO Smart Remittance Review System (v3.0.285) ===== */
-#rsApp{padding:16px}
-#rsApp .rs-in{max-width:1100px;margin:0 auto}
-#rsApp h1{font-size:clamp(22px,4vw,30px);line-height:1.15;margin:0 0 4px;font-weight:700}
-#rsApp h2{font-size:17px;margin:22px 0 8px;font-weight:700}
-#rsApp p{margin:0 0 10px;max-width:72ch}
-#rsApp .rs-sub{color:var(--mu);font-size:13px;margin:0 0 12px}
-#rsApp .rs-mut{color:var(--mu);font-size:13px}
-#rsApp .rs-set{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px;margin:12px 0}
-#rsApp .rs-f{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mu);font-weight:600;margin:0}
-#rsApp .rs-f select,#rsApp .rs-f input{font-size:14px;padding:6px 8px;font-weight:400;color:var(--tx);width:auto;max-width:100%;min-width:0}
-#rsApp .rs-f input[type=number]{width:110px}
-#rsApp .rs-f[hidden]{display:none}
-#rsApp #rsMine{margin:0 0 12px;font-size:13px;color:var(--mu)}
-#rsApp #rsMine:empty{display:none}
-#rsApp #rsMine.err{color:var(--ns-err);font-weight:600}
-#rsApp button.rs-done,#rsApp button.rs-done:hover{background:#1b7a3d;border-color:#1b7a3d;color:#fff;animation:rsPop .35s ease}
+:is(#rsApp,#cfApp){padding:16px}
+:is(#rsApp,#cfApp) .rs-in{max-width:1100px;margin:0 auto}
+:is(#rsApp,#cfApp) h1{font-size:clamp(22px,4vw,30px);line-height:1.15;margin:0 0 4px;font-weight:700}
+:is(#rsApp,#cfApp) h2{font-size:17px;margin:22px 0 8px;font-weight:700}
+:is(#rsApp,#cfApp) p{margin:0 0 10px;max-width:72ch}
+:is(#rsApp,#cfApp) .rs-sub{color:var(--mu);font-size:13px;margin:0 0 12px}
+:is(#rsApp,#cfApp) .rs-mut{color:var(--mu);font-size:13px}
+:is(#rsApp,#cfApp) .rs-set{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px;margin:12px 0}
+:is(#rsApp,#cfApp) .rs-f{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mu);font-weight:600;margin:0}
+:is(#rsApp,#cfApp) .rs-f select,:is(#rsApp,#cfApp) .rs-f input{font-size:14px;padding:6px 8px;font-weight:400;color:var(--tx);width:auto;max-width:100%;min-width:0}
+:is(#rsApp,#cfApp) .rs-f input[type=number]{width:110px}
+:is(#rsApp,#cfApp) .rs-f[hidden]{display:none}
+:is(#rsApp,#cfApp) #rsMine{margin:0 0 12px;font-size:13px;color:var(--mu)}
+:is(#rsApp,#cfApp) #rsMine:empty{display:none}
+:is(#rsApp,#cfApp) #rsMine.err{color:var(--ns-err);font-weight:600}
+:is(#rsApp,#cfApp) button.rs-done,:is(#rsApp,#cfApp) button.rs-done:hover{background:#1b7a3d;border-color:#1b7a3d;color:#fff;animation:rsPop .35s ease}
 @keyframes rsPop{0%{transform:scale(1)}35%{transform:scale(.93)}70%{transform:scale(1.05)}100%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){#rsApp button.rs-done{animation:none}}
-#rsApp .rs-lpp{border:2px solid var(--ns-warnfg);background:var(--ns-warn);border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:13px;color:var(--tx)}
-#rsApp .rs-lpp p{margin:6px 0}
-#rsApp .rs-lpp .rs-wrap{background:var(--card);margin:6px 0 0;max-height:260px;overflow:auto}
-#rsApp #rsRemind{position:fixed;z-index:50;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 32px));box-sizing:border-box;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-top:5px solid #e8a100;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:12px;animation:rsIn .25s ease}
-#rsApp #rsRemind .rs-rh{display:flex;gap:10px;align-items:flex-start}
-#rsApp #rsRemind .rs-rh div{flex:1;min-width:0}
-#rsApp #rsRemind i{flex:none;width:28px;height:28px;border-radius:50%;background:#e8a100;color:#1c1c1c;font:700 16px/28px sans-serif;text-align:center}
-#rsApp #rsRemind small{display:block;color:var(--mu);font-size:12px;font-weight:400}
-#rsApp #rsRemind [data-unremind]{flex:none;border:0;background:none;color:var(--mu);font-size:22px;line-height:1;padding:0 4px;min-height:32px;cursor:pointer}
-#rsApp #rsRemind ul{list-style:none;margin:10px 0 0;padding:0;max-height:40vh;overflow:auto}
-#rsApp #rsRemind li{margin:6px 0 0}
-#rsApp #rsRemind [data-see]{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);padding:8px 10px;cursor:pointer}
-#rsApp #rsRemind em{font-style:normal;font-weight:600;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){:is(#rsApp,#cfApp) button.rs-done{animation:none}}
+:is(#rsApp,#cfApp) .rs-lpp{border:2px solid var(--ns-warnfg);background:var(--ns-warn);border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:13px;color:var(--tx)}
+:is(#rsApp,#cfApp) .rs-lpp p{margin:6px 0}
+:is(#rsApp,#cfApp) .rs-lpp .rs-wrap{background:var(--card);margin:6px 0 0;max-height:260px;overflow:auto}
+:is(#rsApp,#cfApp) #rsRemind{position:fixed;z-index:50;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 32px));box-sizing:border-box;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-top:5px solid #e8a100;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:12px;animation:rsIn .25s ease}
+:is(#rsApp,#cfApp) #rsRemind .rs-rh{display:flex;gap:10px;align-items:flex-start}
+:is(#rsApp,#cfApp) #rsRemind .rs-rh div{flex:1;min-width:0}
+:is(#rsApp,#cfApp) #rsRemind i{flex:none;width:28px;height:28px;border-radius:50%;background:#e8a100;color:#1c1c1c;font:700 16px/28px sans-serif;text-align:center}
+:is(#rsApp,#cfApp) #rsRemind small{display:block;color:var(--mu);font-size:12px;font-weight:400}
+:is(#rsApp,#cfApp) #rsRemind [data-unremind]{flex:none;border:0;background:none;color:var(--mu);font-size:22px;line-height:1;padding:0 4px;min-height:32px;cursor:pointer}
+:is(#rsApp,#cfApp) #rsRemind ul{list-style:none;margin:10px 0 0;padding:0;max-height:40vh;overflow:auto}
+:is(#rsApp,#cfApp) #rsRemind li{margin:6px 0 0}
+:is(#rsApp,#cfApp) #rsRemind [data-see]{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);padding:8px 10px;cursor:pointer}
+:is(#rsApp,#cfApp) #rsRemind em{font-style:normal;font-weight:600;white-space:nowrap}
 @keyframes rsIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#rsApp #rsRemind{animation:none}}
-#rsApp .rs-full{margin:-6px 0 8px;font-size:15px;font-weight:600;color:var(--mu)}
-#rsApp .rs-drop{border:2px dashed var(--bd);border-radius:12px;background:var(--card);padding:16px;transition:border-color .15s,background .15s}
-#rsApp .rs-drop.over{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card))}
-#rsApp .rs-drop h2{margin:0 0 6px}
-#rsApp button:disabled{opacity:.5;cursor:default}
-#rsApp #rsStatus{min-height:1.5em;margin:12px 0 0;font-size:13px;color:var(--mu);max-width:none}
-#rsApp #rsStatus.err{color:var(--ns-err);font-weight:600}
-#rsApp .rs-files{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-#rsApp .rs-file{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border:1px solid var(--bd);border-radius:10px;padding:8px 12px;background:var(--card)}
-#rsApp .rs-file b{flex:1 1 220px;word-break:break-all;font-weight:600;font-size:13px}
-#rsApp .rs-file select{font-size:13px;padding:4px 8px;width:auto;max-width:100%}
-#rsApp .rs-file button{padding:3px 10px;font-size:12px}
-#rsApp .rs-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;margin-top:10px;-webkit-overflow-scrolling:touch}
-#rsApp table{border-collapse:collapse;width:100%;font-size:13px}
-#rsApp th,#rsApp td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
-#rsApp th{font-weight:600;color:var(--mu);background:color-mix(in srgb,var(--bd) 35%,var(--card))}
-#rsApp td.n,#rsApp th.n{text-align:right;font-variant-numeric:tabular-nums}
-#rsApp tr:last-child td{border-bottom:0}
-#rsApp tr.sel td{background:color-mix(in srgb,var(--ac) 10%,var(--card))}
-#rsApp tr[data-pick]{cursor:pointer}
-#rsApp .rs-ok{color:var(--ns-f);font-weight:600}
-#rsApp .rs-chk{color:var(--ns-warnfg);font-weight:600}
-#rsApp .rs-no{color:var(--mu)}
-#rsApp .rs-fold{margin-top:12px}
-#rsApp .rs-fold>summary{cursor:pointer;font-weight:700;padding:10px 12px;background:var(--card);border:1px solid var(--bd);border-radius:10px}
-#rsApp .rs-src{color:var(--mu);font-size:12px}
-#rsApp .rs-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;margin-top:14px}
-#rsApp .rs-cp{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
-#rsApp .rs-neg{color:#c62828;font-weight:600}
-#rsApp .rs-pos{color:#2e7d32;font-weight:600}
-#rsApp .rs-adj{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){:is(#rsApp,#cfApp) #rsRemind{animation:none}}
+:is(#rsApp,#cfApp) .rs-full{margin:-6px 0 8px;font-size:15px;font-weight:600;color:var(--mu)}
+:is(#rsApp,#cfApp) .rs-drop{border:2px dashed var(--bd);border-radius:12px;background:var(--card);padding:16px;transition:border-color .15s,background .15s}
+:is(#rsApp,#cfApp) .rs-drop.over{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card))}
+:is(#rsApp,#cfApp) .rs-drop h2{margin:0 0 6px}
+:is(#rsApp,#cfApp) button:disabled{opacity:.5;cursor:default}
+:is(#rsApp #rsStatus,#cfApp #cfStatus){min-height:1.5em;margin:12px 0 0;font-size:13px;color:var(--mu);max-width:none}
+:is(#rsApp #rsStatus,#cfApp #cfStatus).err{color:var(--ns-err);font-weight:600}
+:is(#rsApp,#cfApp) .rs-files{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+:is(#rsApp,#cfApp) .rs-file{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border:1px solid var(--bd);border-radius:10px;padding:8px 12px;background:var(--card)}
+:is(#rsApp,#cfApp) .rs-file b{flex:1 1 220px;word-break:break-all;font-weight:600;font-size:13px}
+:is(#rsApp,#cfApp) .rs-file select{font-size:13px;padding:4px 8px;width:auto;max-width:100%}
+:is(#rsApp,#cfApp) .rs-file button{padding:3px 10px;font-size:12px}
+:is(#rsApp,#cfApp) .rs-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;margin-top:10px;-webkit-overflow-scrolling:touch}
+:is(#rsApp,#cfApp) table{border-collapse:collapse;width:100%;font-size:13px}
+:is(#rsApp,#cfApp) th,:is(#rsApp,#cfApp) td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--bd);white-space:nowrap}
+:is(#rsApp,#cfApp) th{font-weight:600;color:var(--mu);background:color-mix(in srgb,var(--bd) 35%,var(--card))}
+:is(#rsApp,#cfApp) td.n,:is(#rsApp,#cfApp) th.n{text-align:right;font-variant-numeric:tabular-nums}
+:is(#rsApp,#cfApp) tr:last-child td{border-bottom:0}
+:is(#rsApp,#cfApp) tr.sel td{background:color-mix(in srgb,var(--ac) 10%,var(--card))}
+:is(#rsApp,#cfApp) tr[data-pick]{cursor:pointer}
+:is(#rsApp,#cfApp) .rs-ok{color:var(--ns-f);font-weight:600}
+:is(#rsApp,#cfApp) .rs-chk{color:var(--ns-warnfg);font-weight:600}
+:is(#rsApp,#cfApp) .rs-no{color:var(--mu)}
+:is(#rsApp,#cfApp) .rs-fold{margin-top:12px}
+:is(#rsApp,#cfApp) .rs-fold>summary{cursor:pointer;font-weight:700;padding:10px 12px;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+:is(#rsApp,#cfApp) .rs-src{color:var(--mu);font-size:12px}
+:is(#rsApp,#cfApp) .rs-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;margin-top:14px}
+:is(#rsApp,#cfApp) .rs-cp{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+:is(#rsApp,#cfApp) .rs-neg{color:#c62828;font-weight:600}
+:is(#rsApp,#cfApp) .rs-pos{color:#2e7d32;font-weight:600}
+:is(#rsApp,#cfApp) .rs-adj{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
 #rsAdjTip{position:fixed;z-index:9999;max-width:240px;padding:7px 10px;border-radius:6px;background:#1f2937;color:#fff;font-size:12.5px;font-weight:600;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}
 #rsAdjTip[hidden]{display:none}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #rsApp .rs-neg{color:#ff8a80}:root:not([data-theme="light"]) #rsApp .rs-pos{color:#81c784}}
-#rsApp .rs-cp small{color:var(--mu);font-size:12px}
-#rsApp .rs-warn{color:var(--ns-warnfg);background:var(--ns-warn);border-radius:6px;padding:6px 10px;font-size:12.5px;margin-top:8px}
-#rsApp details{margin-top:14px}
-#rsApp details summary{cursor:pointer;font-weight:600}
-#rsApp details ul{margin:10px 0 0;padding-left:20px}
-@media (max-width:600px){#rsApp{padding:12px}#rsApp .rs-f input[type=number]{width:100%}#rsApp .rs-set{gap:10px}#rsApp .rs-bar{flex-direction:column;align-items:stretch}#rsApp .rs-cp{align-items:stretch}#rsApp .rs-cp button{width:100%;min-height:40px}#rsApp th,#rsApp td{padding:6px 8px}}
-body.lk #rsApp{display:none!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#rsApp,#cfApp) .rs-neg{color:#ff8a80}:root:not([data-theme="light"]) :is(#rsApp,#cfApp) .rs-pos{color:#81c784}}
+:is(#rsApp,#cfApp) .rs-cp small{color:var(--mu);font-size:12px}
+:is(#rsApp,#cfApp) .rs-warn{color:var(--ns-warnfg);background:var(--ns-warn);border-radius:6px;padding:6px 10px;font-size:12.5px;margin-top:8px}
+:is(#rsApp,#cfApp) details{margin-top:14px}
+:is(#rsApp,#cfApp) details summary{cursor:pointer;font-weight:600}
+:is(#rsApp,#cfApp) details ul{margin:10px 0 0;padding-left:20px}
+@media (max-width:600px){:is(#rsApp,#cfApp){padding:12px}:is(#rsApp,#cfApp) .rs-f input[type=number]{width:100%}:is(#rsApp,#cfApp) .rs-set{gap:10px}:is(#rsApp,#cfApp) .rs-bar{flex-direction:column;align-items:stretch}:is(#rsApp,#cfApp) .rs-cp{align-items:stretch}:is(#rsApp,#cfApp) .rs-cp button{width:100%;min-height:40px}:is(#rsApp,#cfApp) th,:is(#rsApp,#cfApp) td{padding:6px 8px}}
+body.lk :is(#rsApp,#cfApp){display:none!important}
 /* ===== Name Checker (v3.0.223) ===== */
 #ncApp{padding:16px}
 #ncApp .nc-in{max-width:980px;margin:0 auto}
@@ -868,11 +868,27 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 
 </div></div>
 <div id="pcApp" class="tool-off" aria-label="Premium calculator"><div class="pc-in" id="pcRoot"></div></div>
-<div id="cfApp" class="tool-off" aria-label="FICCO ConsoFlow"><div style="max-width:1100px;margin:0 auto;padding:16px">
-<h1 style="margin:0">FICCO ConsoFlow</h1><p style="margin:0 0 14px;color:var(--mu)">Automated Remittance Consolidation System</p>
-<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end"><label>UA sheet<br><select id="cfUa"><option>JCTA</option><option>JLJS</option><option>KRMO</option><option>HCOO</option></select></label><label>Month covered<br><select id="cfMonth"></select></label><label>Year<br><input id="cfYear" type="number" min="2026" max="2099" style="width:90px"></label></div>
-<p style="margin:14px 0 6px"><label>Add branch report files (.xlsx, .xlsm, .xls)<br><input id="cfAdd" type="file" multiple accept=".xlsx,.xlsm,.xls"></label></p><div id="cfFiles"></div>
-<p><button type="button" id="cfBuild">Consolidate and download Excel</button> <button type="button" id="cfClear">Clear</button></p><p id="cfStatus" role="status"></p><div id="cfNotes"></div></div></div>
+<div id="cfApp" class="tool-off" aria-label="FICCO ConsoFlow"><div class="rs-in">
+<h1>FICCO ConsoFlow</h1>
+<div class="rs-full">Automated Remittance Consolidation System</div>
+<p>Add the branch report files, check each branch, then download one consolidated Excel file.</p>
+<div class="rs-set">
+  <label class="rs-f"><span>UA sheet</span><select id="cfUa"><option>JCTA</option><option>JLJS</option><option>KRMO</option><option>HCOO</option></select></label>
+  <label class="rs-f"><span>Month covered</span><select id="cfMonth"></select></label>
+  <label class="rs-f"><span>Year</span><input id="cfYear" type="number" min="2026" max="2099" style="width:90px"></label>
+</div>
+<div class="rs-drop" id="cfDrop">
+  <h2>Branch report files</h2>
+  <p class="rs-mut">Upload your FICCO Remittances (.xlsx, .xlsm or .xls).</p>
+  <input type="file" id="cfAdd" accept=".xlsx,.xlsm,.xls" multiple hidden>
+  <button class="p" id="cfPick" type="button">Add report files</button>
+  <button id="cfClear" type="button">Clear all</button>
+  <div class="rs-files" id="cfFiles"></div>
+</div>
+<p id="cfStatus" role="status"></p>
+<div class="rs-bar"><button class="p" type="button" id="cfBuild">Consolidate and download Excel</button></div>
+<div id="cfNotes"></div>
+</div></div>
 <div id="rsApp" class="tool-off" aria-label="FICCO SRRS"><div class="rs-in">
 <h1>FICCO SRRS</h1>
 <div class="rs-full">FICCO Smart Remittance Review System</div>
@@ -2780,7 +2796,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.1.1";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.2.1";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5740,6 +5756,44 @@ monthSel.addEventListener('change', () => { mem.later(); if (brYear && repYear()
 /* ===== FICCO ConsoFlow - Automated Remittance Consolidation System (v4.1.0) ===== */
 (() => {
 const g = id => document.getElementById(id), MN = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+const TPL = { pk: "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", cols: "<cols><col min=\"1\" max=\"1\" width=\"11.140625\" style=\"8\" bestFit=\"1\" customWidth=\"1\"/><col min=\"2\" max=\"2\" width=\"8.85546875\" style=\"8\"/><col min=\"3\" max=\"3\" width=\"12.42578125\" style=\"42\" bestFit=\"1\" customWidth=\"1\"/><col min=\"4\" max=\"4\" width=\"11.5703125\" style=\"21\" bestFit=\"1\" customWidth=\"1\"/><col min=\"5\" max=\"5\" width=\"18.7109375\" style=\"8\" bestFit=\"1\" customWidth=\"1\"/><col min=\"6\" max=\"6\" width=\"38\" style=\"22\" customWidth=\"1\"/><col min=\"7\" max=\"7\" width=\"11.5703125\" style=\"23\" bestFit=\"1\" customWidth=\"1\"/><col min=\"8\" max=\"8\" width=\"5\" style=\"24\" customWidth=\"1\"/><col min=\"9\" max=\"9\" width=\"8.140625\" style=\"25\" bestFit=\"1\" customWidth=\"1\"/><col min=\"10\" max=\"10\" width=\"10.140625\" style=\"25\" bestFit=\"1\" customWidth=\"1\"/><col min=\"11\" max=\"11\" width=\"21.85546875\" style=\"25\" bestFit=\"1\" customWidth=\"1\"/><col min=\"12\" max=\"12\" width=\"14.28515625\" style=\"25\" bestFit=\"1\" customWidth=\"1\"/><col min=\"13\" max=\"13\" width=\"11.5703125\" style=\"25\" bestFit=\"1\" customWidth=\"1\"/><col min=\"14\" max=\"14\" width=\"14.5703125\" style=\"8\" hidden=\"1\" customWidth=\"1\"/><col min=\"15\" max=\"15\" width=\"12.5703125\" style=\"21\" customWidth=\"1\"/><col min=\"16\" max=\"16\" width=\"12.140625\" style=\"21\" customWidth=\"1\"/><col min=\"17\" max=\"17\" width=\"10.5703125\" style=\"19\" bestFit=\"1\" customWidth=\"1\"/><col min=\"18\" max=\"18\" width=\"30\" style=\"8\" hidden=\"1\" customWidth=\"1\"/><col min=\"19\" max=\"19\" width=\"14.5703125\" style=\"3\" hidden=\"1\" customWidth=\"1\"/><col min=\"20\" max=\"16384\" width=\"8.85546875\" style=\"4\"/></cols>", head: "<row r=\"1\" spans=\"1:19\"><c r=\"A1\" s=\"5\"/><c r=\"B1\" s=\"5\"/><c r=\"C1\" s=\"39\"/><c r=\"D1\" s=\"6\"/><c r=\"E1\" s=\"5\"/><c r=\"F1\" s=\"7\"/><c r=\"G1\" s=\"26\"/><c r=\"H1\" s=\"27\"/><c r=\"I1\" s=\"28\"/><c r=\"J1\" s=\"28\"/><c r=\"K1\" s=\"28\"/><c r=\"L1\" s=\"28\"/><c r=\"M1\" s=\"28\"/><c r=\"N1\" s=\"5\"/><c r=\"O1\" s=\"6\"/><c r=\"P1\" s=\"6\"/><c r=\"Q1\" s=\"4\"/><c r=\"S1\" s=\"1\"/></row><row r=\"2\" spans=\"1:19\" s=\"33\" customFormat=\"1\" ht=\"15.75\"><c r=\"A2\" s=\"56\" t=\"inlineStr\"><is><t xml:space=\"preserve\">MONTH</t></is></c><c r=\"B2\" s=\"56\" t=\"inlineStr\"><is><t xml:space=\"preserve\">ID No.</t></is></c><c r=\"C2\" s=\"61\" t=\"inlineStr\"><is><t xml:space=\"preserve\">S.I No.</t></is></c><c r=\"D2\" s=\"63\" t=\"inlineStr\"><is><t xml:space=\"preserve\">S.I Date</t></is></c><c r=\"E2\" s=\"56\" t=\"inlineStr\"><is><t xml:space=\"preserve\">Coop Name</t></is></c><c r=\"F2\" s=\"56\" t=\"inlineStr\"><is><t xml:space=\"preserve\">Insured Name</t></is></c><c r=\"G2\" s=\"63\" t=\"inlineStr\"><is><t xml:space=\"preserve\">Birthdate</t></is></c><c r=\"H2\" s=\"56\" t=\"inlineStr\"><is><t xml:space=\"preserve\">Age</t></is></c><c r=\"I2\" s=\"56\" t=\"inlineStr\"><is><t xml:space=\"preserve\">Gender (M/F)</t></is></c><c r=\"J2\" s=\"56\" t=\"inlineStr\"><is><t xml:space=\"preserve\">Status (R/N)</t></is></c><c r=\"K2\" s=\"56\" t=\"inlineStr\"><is><t xml:space=\"preserve\">Plan</t></is></c><c r=\"L2\" s=\"59\" t=\"inlineStr\"><is><t xml:space=\"preserve\">Sum Assured</t></is></c><c r=\"M2\" s=\"59\" t=\"inlineStr\"><is><t xml:space=\"preserve\">Premium</t></is></c><c r=\"N2\" s=\"59\" t=\"inlineStr\"><is><t xml:space=\"preserve\">MICRO/NON MICRO</t></is></c><c r=\"O2\" s=\"65\" t=\"inlineStr\"><is><t xml:space=\"preserve\">Coverage Period</t></is></c><c r=\"P2\" s=\"66\"/><c r=\"Q2\" s=\"67\" t=\"inlineStr\"><is><t xml:space=\"preserve\">Term (months)</t></is></c><c r=\"R2\" s=\"58\" t=\"inlineStr\"><is><t xml:space=\"preserve\">Group : Reference # (Yyyy-Mm- Plan - Term)</t></is></c><c r=\"S2\" s=\"35\" t=\"inlineStr\"><is><t xml:space=\"preserve\">Adjustments</t></is></c></row><row r=\"3\" spans=\"1:19\" s=\"33\" customFormat=\"1\" ht=\"15.75\"><c r=\"A3\" s=\"57\"/><c r=\"B3\" s=\"57\"/><c r=\"C3\" s=\"62\"/><c r=\"D3\" s=\"64\"/><c r=\"E3\" s=\"57\"/><c r=\"F3\" s=\"57\"/><c r=\"G3\" s=\"64\"/><c r=\"H3\" s=\"57\"/><c r=\"I3\" s=\"57\"/><c r=\"J3\" s=\"57\"/><c r=\"K3\" s=\"57\"/><c r=\"L3\" s=\"60\"/><c r=\"M3\" s=\"60\"/><c r=\"N3\" s=\"60\"/><c r=\"O3\" s=\"34\" t=\"inlineStr\"><is><t xml:space=\"preserve\">Start</t></is></c><c r=\"P3\" s=\"34\" t=\"inlineStr\"><is><t xml:space=\"preserve\">End</t></is></c><c r=\"Q3\" s=\"68\"/><c r=\"R3\" s=\"58\"/><c r=\"S3\" s=\"36\" t=\"inlineStr\"><is><t xml:space=\"preserve\">(common amt. only)</t></is></c></row><row r=\"4\" spans=\"1:19\" s=\"9\" customFormat=\"1\"><c r=\"A4\" s=\"10\"/><c r=\"B4\" s=\"10\"/><c r=\"C4\" s=\"40\"/><c r=\"D4\" s=\"11\"/><c r=\"E4\" s=\"12\"/><c r=\"F4\" s=\"10\"/><c r=\"G4\" s=\"11\"/><c r=\"H4\" s=\"10\"/><c r=\"I4\" s=\"10\"/><c r=\"J4\" s=\"10\"/><c r=\"K4\" s=\"10\"/><c r=\"L4\" s=\"13\"/><c r=\"M4\" s=\"13\"/><c r=\"N4\" s=\"13\"/><c r=\"O4\" s=\"29\"/><c r=\"P4\" s=\"29\"/><c r=\"Q4\" s=\"14\"/><c r=\"R4\" s=\"15\"/><c r=\"S4\" s=\"2\"/></row>", mg: "<mergeCell ref=\"A2:A3\"/><mergeCell ref=\"B2:B3\"/><mergeCell ref=\"C2:C3\"/><mergeCell ref=\"D2:D3\"/><mergeCell ref=\"E2:E3\"/><mergeCell ref=\"F2:F3\"/><mergeCell ref=\"G2:G3\"/><mergeCell ref=\"H2:H3\"/><mergeCell ref=\"I2:I3\"/><mergeCell ref=\"J2:J3\"/><mergeCell ref=\"K2:K3\"/><mergeCell ref=\"L2:L3\"/><mergeCell ref=\"M2:M3\"/><mergeCell ref=\"N2:N3\"/><mergeCell ref=\"Q2:Q3\"/><mergeCell ref=\"R2:R3\"/><mergeCell ref=\"O2:P2\"/>", s: [8,16,42,21,8,18,17,16,16,16,25,31,32,16,30,30,19,8,3] };
+const crcT = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+/* writes the consolidated workbook with the styles of the original January file (v4.2.0) */
+async function xlsxBlob(data) {
+  const enc = new TextEncoder(), x = v => String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const gz = Uint8Array.from(atob(TPL.pk), c => c.charCodeAt(0));
+  const P = JSON.parse(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  const last = data.length + 4, L = 'ABCDEFGHIJKLMNOPQRS', NS = 'http://schemas.openxmlformats.org/', R = NS + 'officeDocument/2006/relationships';
+  const sheet = [enc.encode('<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="' + NS + 'spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>' + TPL.cols + '<sheetData>' + TPL.head)];
+  for (let i = 0; i < data.length; i += 5000) {
+    sheet.push(enc.encode(data.slice(i, i + 5000).map((row, j) => { const n = i + j + 5; return '<row r="' + n + '">' + row.map((v, c) => { const a = '<c r="' + L[c] + n + '" s="' + TPL.s[c] + '"'; return v === '' || v === null ? a + '/>' : typeof v === 'number' ? a + '><v>' + v + '</v></c>' : a + ' t="inlineStr"><is><t>' + x(v) + '</t></is></c>'; }).join('') + '</row>'; }).join('')));
+    await new Promise(r => setTimeout(r, 0));
+  }
+  sheet.push(enc.encode('</sheetData><autoFilter ref="A4:S' + last + '"/><mergeCells count="17">' + TPL.mg + '</mergeCells><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>'));
+  const rel = list => '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="' + NS + 'package/2006/relationships">' + list.map((r, i) => '<Relationship Id="rId' + (i + 1) + '" Type="' + R + '/' + r[0] + '" Target="' + r[1] + '"/>').join('') + '</Relationships>';
+  const ct = (p, t) => '<Override PartName="/xl/' + p + '" ContentType="application/vnd.openxmlformats-officedocument.' + t + '+xml"/>';
+  const files = [
+    ['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="' + NS + 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' + ct('workbook.xml', 'spreadsheetml.sheet.main') + ct('worksheets/sheet1.xml', 'spreadsheetml.worksheet') + ct('styles.xml', 'spreadsheetml.styles') + ct('theme/theme1.xml', 'theme') + '</Types>'],
+    ['_rels/.rels', rel([['officeDocument', 'xl/workbook.xml']])],
+    ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="' + NS + 'spreadsheetml/2006/main" xmlns:r="' + R + '"><sheets><sheet name="LIFE" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">LIFE!$A$4:$S$' + last + '</definedName></definedNames></workbook>'],
+    ['xl/_rels/workbook.xml.rels', rel([['worksheet', 'worksheets/sheet1.xml'], ['styles', 'styles.xml'], ['theme', 'theme/theme1.xml']])],
+    ['xl/styles.xml', P.st], ['xl/theme/theme1.xml', P.th], ['xl/worksheets/sheet1.xml', sheet]];
+  const out = [], dir = []; let at = 0;
+  const hdr = (size, fields) => { const b = new DataView(new ArrayBuffer(size)); let o = 0; fields.forEach(([v, n]) => { n === 2 ? b.setUint16(o, v, true) : b.setUint32(o, v, true); o += n; }); return new Uint8Array(b.buffer); };
+  for (const [name, body] of files) {
+    const parts = Array.isArray(body) ? body : [enc.encode(body)], nm = enc.encode(name);
+    let crc = 0xffffffff, len = 0;
+    for (const p of parts) { len += p.length; for (let k = 0; k < p.length; k++) crc = crcT[(crc ^ p[k]) & 255] ^ (crc >>> 8); }
+    crc = (crc ^ 0xffffffff) >>> 0;
+    const zd = new Uint8Array(await new Response(new Blob(parts).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+    const common = [[20, 2], [0, 2], [8, 2], [0, 2], [33, 2], [crc, 4], [zd.length, 4], [len, 4], [nm.length, 2], [0, 2]];
+    out.push(hdr(30, [[0x04034b50, 4], ...common]), nm, zd);
+    dir.push(hdr(46, [[0x02014b50, 4], [20, 2], ...common, [0, 2], [0, 2], [0, 2], [0, 4], [at, 4]]), nm);
+    at += 30 + nm.length + zd.length;
+  }
+  const dl = dir.reduce((a, b) => a + b.length, 0);
+  return new Blob([...out, ...dir, hdr(22, [[0x06054b50, 4], [0, 2], [0, 2], [files.length, 2], [files.length, 2], [dl, 4], [at, 4], [0, 2]])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
 let list = [];
 const now = new Date(), prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
 g('cfMonth').innerHTML = MN.map((m, i) => '<option value="' + i + '">' + m + '</option>').join('');
@@ -5790,6 +5844,11 @@ function members(rows) {
 function show() { g('cfFiles').innerHTML = list.map((f, i) => '<div class="rs-file"><b>' + f.file.name.replace(/[&<>]/g, '') + '</b><select data-i="' + i + '" aria-label="Branch"><option value="">(choose branch)</option>' + C.BRANCHES.map(b => '<option' + (b === f.branch ? ' selected' : '') + '>' + b + '</option>').join('') + '</select></div>').join(''); }
 g('cfFiles').addEventListener('change', e => { list[e.target.dataset.i].branch = e.target.value; });
 g('cfClear').onclick = () => { list = []; show(); say(''); g('cfNotes').innerHTML = ''; };
+g('cfPick').onclick = () => g('cfAdd').click();
+['dragover', 'dragleave', 'drop'].forEach(t => g('cfDrop').addEventListener(t, e => {
+  e.preventDefault(); g('cfDrop').classList.toggle('over', t === 'dragover');
+  if (t === 'drop' && e.dataTransfer.files.length) g('cfAdd').onchange({ target: { files: [...e.dataTransfer.files].filter(f => /\.xls[xm]?$/i.test(f.name)), value: '' } });
+}));
 g('cfAdd').onchange = async e => {
   const picked = [...e.target.files]; e.target.value = '';
   try {
@@ -5816,21 +5875,16 @@ g('cfBuild').onclick = async () => {
     members(X.utils.sheet_to_json(f.wb.Sheets[sn], { header: 1, raw: true, defval: null, blankrows: true })).forEach(p => {
       const key = f.branch + '|', s = map[key + plan] || map[key + plan.replace(/ (SINGLE|JOINT)$/, '')] || ['', ''];
       if (!s[0]) noSi.add(f.branch + ' ' + plan);
-      data.push([MN[m], p.id, s[0], s[1], f.branch, p.name, p.bd, p.age, p.sex, p.st, plan, p.sum, p.prem, plan === 'KOOPAMILYA' ? 'MICRO' : '', p.eff, p.exp, p.term, s[1] ? s[1].slice(0, 7) + '-' + plan + '-' + p.term : '', '']);
+      data.push([MN[m], p.id, s[0], day(s[1]) || s[1], f.branch, p.name, p.bd, p.age, p.sex, p.st, plan, p.sum, p.prem, plan === 'KOOPAMILYA' ? 'MICRO' : 'NONMICRO', p.eff, p.exp, p.term, s[1] ? s[1].slice(0, 7) + '-' + plan + '-' + p.term : '', '']);
     });
   }));
   g('cfBuild').disabled = false;
   if (!data.length) return say('No member rows were found in these files.', true);
-  const head = [['CONSOLIDATED FICCO REMITTANCE - ' + MN[m] + ' ' + year], ['MONTH','ID No.','S.I No.','S.I Date','Coop Name','Insured Name','Birthdate','Age','Gender (M/F)','Status (R/N)','Plan','Sum Assured','Premium','MICRO/NON MICRO','Coverage Period','','Term (months)','Group : Reference # (Yyyy-Mm- Plan - Term)','Adjustments'], ['','','','','','','','','','','','','','','Start','End','','','(common amt. only)']];
-  const ws = X.utils.aoa_to_sheet(head.concat(data));
-  for (let r = 3; r < data.length + 3; r++) for (const c of [6, 14, 15]) { const x = ws[X.utils.encode_cell({ r, c })]; if (x && x.t === 'n') x.z = 'yyyy-mm-dd'; }
-  for (let r = 3; r < data.length + 3; r++) for (const c of [11, 12]) { const x = ws[X.utils.encode_cell({ r, c })]; if (x && x.t === 'n') x.z = '_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)'; }
-  ws['!merges'] = [X.utils.decode_range('O2:P2')];
-  ws['!cols'] = [11,10,13,12,14,42,12,5,8,8,22,17,15,10,12,12,8,34,14].map(wch => ({ wch }));
-  ws['!autofilter'] = { ref: 'A3:S' + (data.length + 3) };
-  const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'LIFE');
   say('Saving ' + data.length.toLocaleString('en-US') + ' rows\u2026'); await new Promise(r => setTimeout(r, 50));
-  X.writeFile(wb, String(m + 1).padStart(2, '0') + '_' + MN[m].slice(0, 3) + '_' + year + '_CONSOLIDATED_' + g('cfUa').value + '_FICCO.xlsx', { compression: true });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(await xlsxBlob(data));
+  link.download = String(m + 1).padStart(2, '0') + '_' + MN[m].slice(0, 3) + '_' + year + '_CONSOLIDATED_' + g('cfUa').value + '_FICCO.xlsx';
+  link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 60000);
   if (noSi.size && si && si.ok) notes.push('No S.I No. in the monitoring sheet for: ' + [...noSi].join(', ') + '.');
   const missing = C.BRANCHES.filter(b => !list.some(f => f.branch === b));
   if (missing.length) notes.push('No files added for: ' + missing.join(', ') + '.');
