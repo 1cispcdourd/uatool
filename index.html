@@ -2752,7 +2752,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.307";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.308";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5247,18 +5247,21 @@ function eff(b, pl, p) {
   const t = C.tally(p.list, k => ovr[b + '|' + pl + '|' + k]);
   return Object.assign({}, p, { mc: t.mc, msa: t.msa, mp: t.mp, fc: t.fc, fsa: t.fsa, fp: t.fp, nw: p.list.hasStatus ? t.st.New : p.nw });
 }
-/* LPPI FICA = sum of (sum insured / 1,000 x 0.19 x loan term) of every member on the LPPI list (v3.0.294) */
+/* LPPI FICA = sum of (sum insured / 1,000 x 0.19 x loan term) of each LPPI member, single and joint.
+   Only a row with a premium counts: in a joint account that is the member on top (v3.0.308) */
 function ficaOf(p) {
   if (!p || !p.list || !p.list.ok) return { v: null, why: 'the LPPI member list or its sum insured was not read' };
-  const m = p.list.rows, miss = m.filter(x => !(x.term > 0) || !(x.si > 0)).length;
+  const all = p.list.rows, m = all.filter(x => x.pr > 0), n = (p.mc || 0) + (p.fc || 0);
+  if (!m.length) return { v: null, why: 'no LPPI member with a premium was read' };
+  const miss = m.filter(x => !(x.term > 0) || !(x.si > 0)).length;
   if (miss) return { v: null, why: miss + ' of ' + m.length + ' LPPI members have no loan term or sum insured' };
-  if (m.length !== (p.mc || 0) + (p.fc || 0)) return { v: null, why: 'the LPPI list has ' + m.length + ' members but the file total shows ' + ((p.mc || 0) + (p.fc || 0)) };
+  if (m.length !== n && all.length !== n) return { v: null, why: 'the LPPI list has ' + m.length + ' members with a premium but the file total shows ' + n };
   return { v: C.r2(m.reduce((q, x) => q + x.si / 1000 * 0.19 * x.term, 0)) };
 }
-/* the FICA written in the report file comes first; the formula is used only when the file has none (v3.0.306) */
+/* the computed FICA comes first; the figure written in the report file is used only when it cannot be computed (v3.0.308) */
 const ficaFig = r => { const lp = r.plans['LPPI'], f = ficaOf(lp), raw = r.plans['LPPI FICA'] ? r.plans['LPPI FICA'].fica : null;
   const file = raw !== null && raw > 0 && (!lp || raw < (lp.mp || 0) + (lp.fp || 0) + (lp.adj || 0)) ? raw : null;
-  return { v: file !== null ? file : f.v, computed: file === null && f.v !== null, file, calc: f.v, why: f.why }; };
+  return { v: f.v !== null ? f.v : file, computed: f.v !== null, file, calc: f.v, why: f.why }; };
 /* TOTAL = LPPI net premium (male + female + adjustment); LIFE = TOTAL - FICA (v3.0.298) */
 function lifeFica(b, r) {
   const f = ficaFig(r), raw = r.plans['LPPI'], p = raw && eff(b, 'LPPI', raw);
@@ -5515,7 +5518,7 @@ function preview(b, r, cl) {
   if (lp && fic.v === null) nt.push('LPPI FICA was not computed: ' + fic.why + '.');
   if (lf.life !== null && lf.fileLife !== null && Math.abs(lf.life - lf.fileLife) >= 1) nt.push('The computed LIFE ' + fmt(lf.life, 2) + ' differs from the LIFE in the file, ' + fmt(lf.fileLife, 2) + '.');
   const ficaDiffers = fic.file !== null && fic.calc !== null && Math.abs(fic.calc - fic.file) >= 1;
-  if (ficaDiffers) nt.push('LPPI FICA is taken from the file, ' + fmt(fic.file, 2) + '. The formula (sum insured / 1,000 × 0.19 × loan term) gives ' + fmt(fic.calc, 2) + '.');
+  if (ficaDiffers) nt.push('The computed LPPI FICA ' + fmt(fic.calc, 2) + ' differs from the FICA in the file, ' + fmt(fic.file, 2) + '.');
   nt.push('GYRT and IBLISS-type member lists are not read: type those rows yourself.');
   h += fold('nt' + b, 'Notes for this branch (' + nt.length + ')', lp && (fic.v === null || ficaDiffers) ? 1 : 0, '<ul>' + nt.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>');
   return h;
