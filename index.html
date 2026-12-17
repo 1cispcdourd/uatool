@@ -297,7 +297,7 @@ body.lk #cvApp{display:none!important}
 #cvApp #cvBar i{display:block;height:100%;width:0;background:var(--ac);transition:width .15s}
 #cvApp #cvSt{min-height:1.5em;margin:8px 0 0;font-size:13px;color:var(--mu)}#cvApp #cvSt.er{color:var(--ns-err);font-weight:600}#cvApp #cvSt.ok{color:var(--ns-f);font-weight:600}
 #cvApp #cvLog{font-size:12px;color:var(--mu);max-height:150px;overflow:auto;margin-top:6px;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace}
-@media print{#nsApp,#cvApp,#ncApp,#rsApp,#pcApp,#faqApp,#agApp,#srApp,.top .tl,.top #srDd{display:none!important}}
+@media print{#cfApp,#nsApp,#cvApp,#ncApp,#rsApp,#pcApp,#faqApp,#agApp,#srApp,.top .tl,.top #srDd{display:none!important}}
 /* ===== FICCO SRRS - FICCO Smart Remittance Review System (v3.0.285) ===== */
 #rsApp{padding:16px}
 #rsApp .rs-in{max-width:1100px;margin:0 auto}
@@ -868,6 +868,11 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 
 </div></div>
 <div id="pcApp" class="tool-off" aria-label="Premium calculator"><div class="pc-in" id="pcRoot"></div></div>
+<div id="cfApp" class="tool-off" aria-label="FICCO ConsoFlow"><div style="max-width:1100px;margin:0 auto;padding:16px">
+<h1 style="margin:0">FICCO ConsoFlow</h1><p style="margin:0 0 14px;color:var(--mu)">Automated Remittance Consolidation System</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end"><label>UA sheet<br><select id="cfUa"><option>JCTA</option><option>JLJS</option><option>KRMO</option><option>HCOO</option></select></label><label>Month covered<br><select id="cfMonth"></select></label><label>Year<br><input id="cfYear" type="number" min="2026" max="2099" style="width:90px"></label></div>
+<p style="margin:14px 0 6px"><label>Add branch report files (.xlsx, .xlsm, .xls)<br><input id="cfAdd" type="file" multiple accept=".xlsx,.xlsm,.xls"></label></p><div id="cfFiles"></div>
+<p><button type="button" id="cfBuild">Consolidate and download Excel</button> <button type="button" id="cfClear">Clear</button></p><p id="cfStatus" role="status"></p><div id="cfNotes"></div></div></div>
 <div id="rsApp" class="tool-off" aria-label="FICCO SRRS"><div class="rs-in">
 <h1>FICCO SRRS</h1>
 <div class="rs-full">FICCO Smart Remittance Review System</div>
@@ -2775,7 +2780,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.0.0";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.1.0";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -2786,6 +2791,7 @@ const TOOLS=[
  {id:"letters",label:"Letter Generator",el:()=>document.querySelector(".app")},
  {id:"calc",label:"Premium Calculator",el:()=>document.getElementById("pcApp")},
  {id:"srrs",label:"FICCO SRRS",el:()=>document.getElementById("rsApp")},
+ {id:"cflow",label:"FICCO ConsoFlow",el:()=>document.getElementById("cfApp")},
  {id:"age",label:"Age Calculator",el:()=>document.getElementById("agApp")},
  {id:"check",label:"Name Checker",el:()=>document.getElementById("ncApp")},
  {id:"split",label:"Name Splitter",el:()=>document.getElementById("nsApp")},
@@ -5730,6 +5736,112 @@ $('#rsClear').addEventListener('click', e => {
 });
 monthSel.addEventListener('change', () => { mem.later(); if (brYear && repYear() !== brYear) { useBranches(null); askedUa = ''; loadBranches(); } if (files.length) paint(); });
 /* the sheet follows the logged-in UA (v3.0.288); each UA keeps its own first row */
+
+/* ===== FICCO ConsoFlow - Automated Remittance Consolidation System (v4.1.0) ===== */
+(() => {
+const g = id => document.getElementById(id), MN = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+let list = [];
+const now = new Date(), prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+g('cfMonth').innerHTML = MN.map((m, i) => '<option value="' + i + '">' + m + '</option>').join('');
+g('cfMonth').value = prev.getMonth(); g('cfYear').value = prev.getFullYear();
+const say = (t, err) => { g('cfStatus').textContent = t; g('cfStatus').style.color = err ? 'var(--ns-err)' : ''; };
+function planName(s) {
+  const n = s.toUpperCase().replace(/\s+/g, ' ').trim(), j = /JOINT/.test(n);
+  if (/SUMMARY|BREAKDOWN|DEPOSIT|VOUCHER|OVER REM|UNDER REM|^INFO|REVERS/.test(n)) return null;
+  if (/^MBA/.test(n)) return 'KOOPAMILYA';
+  if (/LPP.*(PCL|PT ?CASH)/.test(n)) return 'LPPI PCL';
+  if (/TRINITY/.test(n)) return 'MSCF TRINITY';
+  const m = n.match(/(?:MSCF|PLAN) *(100|150|365|460|800)/); if (m) return 'MSCF ' + m[1];
+  if (/MAF.*(2|II)$/.test(n)) return 'MAF II';
+  if (/MAF.*(1|I)$/.test(n)) return 'MAF I';
+  if (/LPPI? GC/.test(n)) return 'LPPI GC ' + (j ? 'JOINT' : 'SINGLE');
+  if (/^LPP/.test(n)) return 'LPPI ' + (j ? 'JOINT' : 'SINGLE');
+  if (/SII.*LAB/.test(n)) return 'SII LAB';
+  if (/PREFER/.test(n)) return 'SII PREFERRED';
+  if (/INFRA/.test(n)) return 'SII INFRA ' + (j ? 'JOINT' : 'SINGLE');
+  if (/^SII/.test(n)) return 'SII ' + (j ? 'JOINT' : 'SINGLE');
+  if (/SIP/.test(n)) return 'SIP';
+  if (/I-?CARD/.test(n)) return 'ICARD';
+  return n;
+}
+const day = v => { if (typeof v === 'number') return v > 1000 && v < 80000 ? Math.floor(v) : null; const t = Date.parse(v); return /\d{4}|\d+\/\d+\/\d+/.test(String(v || '')) && !isNaN(t) ? Math.round((t - new Date(t).getTimezoneOffset() * 6e4) / 864e5) + 25569 : null; };
+const num = v => { const n = Number(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; };
+function members(rows) {
+  const h = rows.findIndex(r => r && r.some(c => /birth/i.test(c || '')));
+  if (h < 0) return [];
+  const head = [];
+  for (let i = (rows[h - 1] || []).some(c => /(client|cilent) ?id/i.test(c || '')) ? h - 1 : h; i < h + 2; i++) (rows[i] || []).forEach((c, k) => { if (typeof c === 'string') head[k] = (head[k] || '') + ' ' + c.replace(/\s+/g, ' '); });
+  const col = (...res) => { for (const re of res) { const k = head.findIndex(t => t && re.test(t)); if (k >= 0) return k; } return -1; };
+  const C_ = { id: col(/(client|cilent) ?id|id ?(no|#)/i), bd: col(/birth/i), age: col(/\bage\b/i), sex: col(/gender/i), st: col(/status of|status \(/i), sum: col(/sum insured|amount of cov/i), eff: col(/effectiv/i), exp: col(/expir/i), term: col(/\bterm\b/i), prem: col(/^ *cisp/i, /net premium/i, /premium paid/i, /premium/i), full: col(/last ?name ?\/ ?first/i) };
+  const out = [];
+  for (let i = h + 1; i < rows.length; i++) {
+    const r = rows[i]; if (!r) continue;
+    const oth = /^others?$/i.test(String(r[C_.bd]).trim()), bd = oth ? String(r[C_.bd]).trim() : day(r[C_.bd]); if (bd === null || (oth && !(num(r[C_.id]) > 0))) continue;
+    const parts = r.slice(Math.max(C_.id, 0) + 1, C_.bd).map(c => String(c == null ? '' : c).trim()).filter(c => c && !/^[ab]\.$|^(married|single|widow)/i.test(c));
+    let name = C_.full >= 0 ? String(r[C_.full] || '').trim() : '';
+    if (!name) name = parts.find((p, k) => k && p.indexOf(parts[0]) === 0) || parts.join(' ');
+    if (!name) continue;
+    if (out.length && r.some(c => String(c).trim() === 'b.')) { out[out.length - 1].name += ' Joint -  ' + name; continue; }
+    const eff = day(r[C_.eff]), exp = day(r[C_.exp]);
+    out.push({ id: String(r[C_.id] == null ? '' : r[C_.id]).trim(), name, bd, age: oth ? String(r[C_.age] || '') : num(r[C_.age]), sex: String(r[C_.sex] || '').trim().charAt(0).toUpperCase(), st: String(r[C_.st] || '').trim().charAt(0).toUpperCase(), sum: num(r[C_.sum]), prem: num(r[C_.prem]), eff, exp, term: num(r[C_.term]) || (eff && exp ? Math.max(1, Math.round((exp - eff) / 30.44)) : '') });
+  }
+  return out;
+}
+function show() { g('cfFiles').innerHTML = list.map((f, i) => '<div class="rs-file"><b>' + f.file.name.replace(/[&<>]/g, '') + '</b><select data-i="' + i + '" aria-label="Branch"><option value="">(choose branch)</option>' + C.BRANCHES.map(b => '<option' + (b === f.branch ? ' selected' : '') + '>' + b + '</option>').join('') + '</select></div>').join(''); }
+g('cfFiles').addEventListener('change', e => { list[e.target.dataset.i].branch = e.target.value; });
+g('cfClear').onclick = () => { list = []; show(); say(''); g('cfNotes').innerHTML = ''; };
+g('cfAdd').onchange = async e => {
+  const picked = [...e.target.files]; e.target.value = '';
+  try {
+    const X = await loadXL();
+    for (const file of picked) {
+      say('Reading ' + file.name + '\u2026');
+      const wb = X.read(await file.arrayBuffer(), { type: 'array' });
+      list.push({ file, wb, branch: C.detectBranch(X, file.name, wb) || '' });
+      show();
+    }
+    say(list.length + ' file(s) added. Check the branch of each file.');
+  } catch (x) { say(x.message, true); }
+};
+g('cfBuild').onclick = async () => {
+  if (!list.length || list.some(f => !f.branch)) return say('Add the report files and choose the branch of each one.', true);
+  const m = +g('cfMonth').value, year = +g('cfYear').value, X = window.XLSX;
+  g('cfBuild').disabled = true; say('Reading the monitoring sheet\u2026');
+  const si = await askScript('ficcosi', { year, month: m, tab: g('cfUa').value });
+  const map = {}, notes = [], noSi = new Set(), data = [];
+  if (si && si.ok) si.rows.forEach(r => { map[r[0].toUpperCase() + '|' + r[1].toUpperCase()] = [r[2], r[3]]; });
+  else notes.push('S.I No. and S.I Date are blank: ' + (!si ? 'the Google Sheet could not be reached.' : si.error === 'action' ? 'paste and deploy the new directory-apps-script.gs.' : si.error === 'auth' ? 'log in as a UA.' : si.error === 'year' ? 'no saved FICCO ' + year + ' sheet (or its month dates are not ' + year + ').' : 'the ' + g('cfUa').value + ' tab could not be read.'));
+  list.slice().sort((a, b) => a.branch.localeCompare(b.branch)).forEach(f => f.wb.SheetNames.forEach(sn => {
+    const plan = planName(sn); if (!plan) return;
+    members(X.utils.sheet_to_json(f.wb.Sheets[sn], { header: 1, raw: true, defval: null, blankrows: true })).forEach(p => {
+      const key = f.branch + '|', s = map[key + plan] || map[key + plan.replace(/ (SINGLE|JOINT)$/, '')] || ['', ''];
+      if (!s[0]) noSi.add(f.branch + ' ' + plan);
+      data.push([MN[m], p.id, s[0], s[1], f.branch, p.name, p.bd, p.age, p.sex, p.st, plan, p.sum, p.prem, plan === 'KOOPAMILYA' ? 'MICRO' : '', p.eff, p.exp, p.term, s[1] ? s[1].slice(0, 7) + '-' + plan + '-' + p.term : '', '']);
+    });
+  }));
+  g('cfBuild').disabled = false;
+  if (!data.length) return say('No member rows were found in these files.', true);
+  const head = [['CONSOLIDATED FICCO REMITTANCE - ' + MN[m] + ' ' + year], ['MONTH','ID No.','S.I No.','S.I Date','Coop Name','Insured Name','Birthdate','Age','Gender (M/F)','Status (R/N)','Plan','Sum Assured','Premium','MICRO/NON MICRO','Coverage Period','','Term (months)','Group : Reference # (Yyyy-Mm- Plan - Term)','Adjustments'], ['','','','','','','','','','','','','','','Start','End','','','(common amt. only)']];
+  const ws = X.utils.aoa_to_sheet(head.concat(data));
+  for (let r = 3; r < data.length + 3; r++) for (const c of [6, 14, 15]) { const x = ws[X.utils.encode_cell({ r, c })]; if (x && x.t === 'n') x.z = 'yyyy-mm-dd'; }
+  ws['!merges'] = [X.utils.decode_range('O2:P2')];
+  ws['!cols'] = [11,10,13,12,14,42,12,5,8,8,22,13,11,10,12,12,8,34,14].map(wch => ({ wch }));
+  ws['!autofilter'] = { ref: 'A3:S' + (data.length + 3) };
+  const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'LIFE');
+  say('Saving ' + data.length.toLocaleString('en-US') + ' rows\u2026'); await new Promise(r => setTimeout(r, 50));
+  X.writeFile(wb, String(m + 1).padStart(2, '0') + '_' + MN[m].slice(0, 3) + '_' + year + '_CONSOLIDATED_' + g('cfUa').value + '_FICCO.xlsx', { compression: true });
+  if (noSi.size && si && si.ok) notes.push('No S.I No. in the monitoring sheet for: ' + [...noSi].join(', ') + '.');
+  const missing = C.BRANCHES.filter(b => !list.some(f => f.branch === b));
+  if (missing.length) notes.push('No files added for: ' + missing.join(', ') + '.');
+  const early = {}, first = Date.UTC(year, m, 1) / 864e5 + 25569;
+  data.forEach(r => { if (r[14] && r[14] < first) { const k = r[4] + ' ' + r[10]; early[k] = (early[k] || 0) + 1; } });
+  if (Object.keys(early).length) notes.push('Please check: rows that took effect before ' + MN[m] + ' ' + year + ' are included: ' + Object.keys(early).map(k => k.replace(/[&<>]/g, '') + ' (' + early[k] + ')').join(', ') + '.');
+  const counts = {}; data.forEach(r => { counts[r[4] + ' ' + r[10]] = (counts[r[4] + ' ' + r[10]] || 0) + 1; });
+  g('cfNotes').innerHTML = '<ul>' + notes.map(t => '<li>' + t + '</li>').join('') + '</ul><details><summary>Rows per branch and plan</summary><ul>' + Object.keys(counts).map(k => '<li>' + k.replace(/[&<>]/g, '') + ': ' + counts[k].toLocaleString('en-US') + '</li>').join('') + '</ul></details>';
+  say(data.length.toLocaleString('en-US') + ' rows consolidated and downloaded.');
+};
+})();
+
 const uaSel = $('#rsUa'), rowKey = () => 'uwn_rs_row_' + uaSel.value;
 let uaFor = null;
 /* v3.0.304: the files and entries are kept for a page refresh (IndexedDB + session storage); cleared on log out */
