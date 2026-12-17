@@ -2807,7 +2807,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.2.9";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.2.10";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3686,6 +3686,7 @@ function gnGuess(fn){
  if(/(o|ito|ardo|ando|ero|ino|ric|rick|ard|ert|vin|win|ton|son|don|ldo)$/.test(w))return"M";
  return""}
 function gnNorm(v){const t=String(v==null?"":v).trim().toLowerCase().replace(/[^a-z]/g,"");return /^(m|male)$/.test(t)?"M":/^(f|female)$/.test(t)?"F":""}
+window.gnGuess=gnGuess; /* v4.2.10: FICCO ConsoFlow uses it too */
 function gnEff(i){const typed=gnNorm(rows[i].gn);if(typed)return{g:typed,guess:false};const g=gnGuess(rows[i].fn);return g?{g,guess:true}:{g:"O",guess:true,unk:true}}
 function gnCounts(){const c={M:0,F:0,O:0,gM:0,gF:0,unk:0};
  R.res.forEach((o,i)=>{if(!o||!o.active||typeof o.si!=="number")return;const e=gnEff(i);c[e.g]++;if(e.guess){if(e.g==="M")c.gM++;else if(e.g==="F")c.gF++;else c.unk++}});return c}
