@@ -5,7 +5,7 @@
   © 2026 Daigo. All rights reserved.
   Copying, redistributing or presenting this work as your own, in whole or in part, is not permitted without the written permission of Daigo.
 -->
-<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.299</title>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net blob: data: https://script.google.com https://script.googleusercontent.com; worker-src blob:; base-uri 'none'; form-action 'none'; object-src blob:"><meta name="referrer" content="no-referrer"><script>/* v3.0.320: no flash of the letter on refresh */try{var t=sessionStorage.getItem("uwn_tool");if(t&&/^[a-z]+$/.test(t))document.documentElement.setAttribute("data-tool",t)}catch(e){}</script><script>window.safeParse=t=>JSON.parse(t,(k,v)=>k==="__proto__"||k==="constructor"||k==="prototype"?undefined:v);/* v3.0.166: remember each tool's data for a page refresh (session storage, cleared on log out) */window.uwnMem=(key,get)=>{let t=0;const now=()=>{clearTimeout(t);if(window.uwnMemOff)return;try{const v=get();if(v==null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(v))}catch(e){}};const later=()=>{clearTimeout(t);t=setTimeout(now,350)};window.addEventListener("pagehide",now);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")now()});return{later,now}};window.uwnMemLoad=key=>{try{const v=safeParse(sessionStorage.getItem(key)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}</script><meta name="author" content="Daigo"><meta name="copyright" content="© 2026 Daigo. All rights reserved."><title>Underwriting Processing Tool v3.0.299</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#f4f5f7;--card:#fff;--tx:#1b1f24;--mu:#5d6670;--bd:#d5d9df;--ac:#1f5fa8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -241,7 +241,7 @@ input[type=password]::-ms-reveal,input[type=password]::-ms-clear{display:none}
 /* ===== Tool bar + Name splitter (v3.0.129) ===== */
 :root{--ns-s:#1F4E79;--ns-e:#8A5300;--ns-f:#1B6B4A;--ns-m:#7B3F99;--ns-warn:#FFF1D6;--ns-warnfg:#6B4500;--ns-err:#B3261E}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ns-s:#7FB3E6;--ns-e:#E0A84A;--ns-f:#5CC796;--ns-m:#C79AE0;--ns-warn:#3A2E12;--ns-warnfg:#F2CC85;--ns-err:#FF8A80}}
-.tool-off{display:none!important}
+.tool-off{display:none!important}html[data-tool]:not([data-tool="letters"]) .app{display:none!important}
 .top .tl{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
 .top .tl button{font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);padding:5px 12px;border-radius:999px}
 .top .tl button:hover{color:#fff;border-color:#fff;background:rgba(255,255,255,.22)}
@@ -2769,7 +2769,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.319";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.321";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -2794,7 +2794,7 @@ function show(id){
   TOOLS.forEach(t=>{const e=t.el();if(e)e.classList.toggle("tool-off",t.id!==id)});
   nav.querySelectorAll("button").forEach(b=>{const on=b.dataset.tool===id;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false")});
   const sb=document.getElementById("srBtn");if(sb)sb.classList.toggle("on",id==="sr");const tb=document.getElementById("toolDdBtn");if(tb)tb.classList.toggle("on",id!=="sr");
-  try{sessionStorage.setItem("uwn_tool",id)}catch(e){}
+  try{sessionStorage.setItem("uwn_tool",id)}catch(e){}document.documentElement.removeAttribute("data-tool");
   if(id==="letters"&&window.uwnRepaginate)setTimeout(window.uwnRepaginate,30);
 }
 window.uwnShowTool=show;
@@ -5096,6 +5096,9 @@ const MON={};
       plans[plan] = { mc: L.mc, msa: r2(L.msa), mp: r2(L.mp), fc: L.fc, fsa: r2(L.fsa), fp: r2(L.fp), nw: L.nw,
         src: `${best.sheet}, row ${L.r}` };
       try { const ml = readMembers(best.rows, best.parsed, L); if (ml) plans[plan].list = ml; } catch (e) { }
+      /* adjustment = Summary Breakdown total of the plan - premium of the listing (v3.0.321) */
+      if (sumMap && sumMap[plan] !== undefined) { const pp = plans[plan].mp + plans[plan].fp, sa = r2(sumMap[plan] - pp);
+        if (Math.abs(sa) >= 0.005 && Math.abs(sa) <= 0.3 * pp) { plans[plan].adj = sa; plans[plan].adjSrc = 'summary'; notes.push(`${plan}: adjustment ${sa.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} = Summary Breakdown total less the listing premium`); } }
       /* the coverage check needs every LPPI single and joint sheet, not only the one the totals come from (v3.0.311) */
       if (plan === 'LPPI') {
         const key = m => [m.name.toLowerCase(), m.si, m.term].join('|'), rows = plans[plan].list && plans[plan].list.ok ? plans[plan].list.rows.slice() : [], seen = new Set(rows.map(key)), bad = [];
