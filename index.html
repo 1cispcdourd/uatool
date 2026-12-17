@@ -2807,7 +2807,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.2.6";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.2.8";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5836,6 +5836,15 @@ function splitId(s) {
     .replace(/\(\s*\)/g, ' ').replace(/\s+/g, ' ').replace(/[\s\-\u2013#(]+$/, '').trim();
   return { id, name };
 }
+/* v4.2.7: put back the space between glued given and middle names (MaritesSabanal); surnames before a comma are left alone */
+function spaceName(s) {
+  if (s.indexOf(',') < 0) return s;
+  const head = s.slice(0, s.indexOf(',') + 1);
+  return head + s.slice(head.length).replace(/[A-Za-z\u00d1\u00f1]+(?![A-Za-z\u00d1\u00f1]|\s*,)/g,
+    w => w.replace(/([a-z\u00f1])(?=[A-Z\u00d1][a-z\u00f1])/g, (c, a, i) => /(^|[a-z\u00f1])(Mc|Mac|De|Di|Du|La|Le)$/.test(w.slice(0, i + 1)) ? c : c + ' '));
+}
+/* v4.2.8: the FICCO sheet row of a plan: MSCF 100 is on the MSCF 150 row, MSCF 365 on MSCF 460, single and joint together */
+const rowPlan = p => p.replace(/ (SINGLE|JOINT)$/, '').replace(/^MSCF 100$/, 'MSCF 150').replace(/^MSCF 365$/, 'MSCF 460');
 function members(rows) {
   const h = rows.findIndex(r => r && r.some(c => /birth/i.test(c || '')));
   if (h < 0) return [];
@@ -5850,7 +5859,7 @@ function members(rows) {
     const parts = r.slice(Math.max(C_.id, 0) + 1, C_.bd).map(c => String(c == null ? '' : c).trim()).filter(c => c && !/^[ab]\.$|^(married|single|widow)/i.test(c));
     let name = C_.full >= 0 ? String(r[C_.full] || '').trim() : '';
     if (!name) name = parts.find((p, k) => k && p.indexOf(parts[0]) === 0) || parts.join(' ');
-    const cut = splitId(name); name = cut.name;
+    const cut = splitId(name); name = spaceName(cut.name);
     if (!name) continue;
     if (out.length && r.some(c => String(c).trim() === 'b.')) { out[out.length - 1].name += ' Joint -  ' + name; continue; }
     const eff = day(r[C_.eff]), exp = day(r[C_.exp]);
@@ -5924,7 +5933,7 @@ g('cfBuild').onclick = async () => {
   list.slice().sort((a, b) => a.branch.localeCompare(b.branch)).forEach(f => f.wb.SheetNames.forEach(sn => {
     const plan = planName(sn); if (!plan) return;
     members(X.utils.sheet_to_json(f.wb.Sheets[sn], { header: 1, raw: true, defval: null, blankrows: true })).forEach(p => {
-      const key = f.branch + '|', s = map[key + plan] || map[key + plan.replace(/ (SINGLE|JOINT)$/, '')] || ['', ''];
+      const key = f.branch + '|', s = map[key + plan] || map[key + rowPlan(plan)] || ['', ''];
       if (!s[0]) noSi.add(f.branch + ' ' + plan);
       if (p.fill.length) fills.push(f.branch + ' ' + plan + ' \u2013 ' + p.name + ': ' + p.fill.join(', '));
       data.push([MN[m], p.id, s[0], day(s[1]) || s[1], f.branch, p.name, p.bd, p.age, p.sex, p.st, plan, p.sum, p.prem, plan === 'KOOPAMILYA' ? 'MICRO' : 'NONMICRO', p.eff, p.exp, p.term, s[1] ? s[1].slice(0, 7) + '-' + plan + '-' + p.term : '', '']);
@@ -5958,8 +5967,8 @@ g('cfBuild').onclick = async () => {
   if (si && si.ok && !si.prem) notes.push('Premium not checked: paste and deploy the new directory-apps-script.gs.');
   else if (si && si.ok) {
     const sheet = {}, mine = {}, added = new Set(list.map(f => f.branch.toUpperCase()));
-    si.prem.forEach(r => { const k = r[0].toUpperCase() + '|' + r[1].toUpperCase(); if (added.has(r[0].toUpperCase())) sheet[k] = (sheet[k] || 0) + r[2]; });
-    data.forEach(r => { let k = r[4].toUpperCase() + '|' + r[10]; if (!(k in sheet)) { const s = k.replace(/ (SINGLE|JOINT)$/, ''); if (s in sheet) k = s; } mine[k] = (mine[k] || 0) + r[12]; });
+    si.prem.forEach(r => { const k = r[0].toUpperCase() + '|' + r[1].toUpperCase().replace(/^LPPI FICA$/, 'LPPI'); if (added.has(r[0].toUpperCase())) sheet[k] = (sheet[k] || 0) + r[2]; });
+    data.forEach(r => { const k = r[4].toUpperCase() + '|' + rowPlan(r[10]); mine[k] = (mine[k] || 0) + r[12]; });
     const money = v => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), bad = [];
     let ok = 0;
     [...new Set([...Object.keys(mine), ...Object.keys(sheet)])].sort().forEach(k => {
