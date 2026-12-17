@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v4.2.10
+**Current version:** v4.2.14
 
 ## Tools
 
@@ -48,6 +48,10 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Values are shown exactly as the Google Sheet displays them (percent signs, dates). Empty cells are left out. Header labels come from the sheet, so new columns appear without changing the page. Columns are matched by the header row (NAME OF COOPERATIVE) of each tab, so a new plan tab is picked up too; hidden tabs are ignored.
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+
+**v4.2.14:** FICCO ConsoFlow: the word MEMBER (relationship column) no longer ends up in names, glued names are separated also without a comma, and a corrected copy of a file is recognized by ID number even when the names are written differently. No Apps Script change.\n\n**v4.2.13:** FICCO ConsoFlow: sheets with no premium amounts (for example an empty GYRT list) and sheets repeated in another file (a corrected copy, the same plan in two files) start as "Do not include", so the build is no longer blocked and nothing is counted twice. No Apps Script change.\n\n**v4.2.12:** FICCO ConsoFlow: hidden sheets with old coverage dates, adjustment sheets (name contains ADJ), Home Protect and sheets that are copies of another sheet in the same file start as "Do not include", with a note; change it in the Sheets list if needed. No Apps Script change.
+
+**v4.2.11:** FICCO ConsoFlow: SII premiums are read from "Premium Paid", no longer from the "CISP Computation / Monthly Report" column; the Student Insurance Plan title is recognized as SIP. No Apps Script change.
 
 **v4.2.10:** FICCO ConsoFlow: fixes "gnGuess is not defined" when building. No Apps Script change.
 

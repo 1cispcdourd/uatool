@@ -2807,7 +2807,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.2.10";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.2.14";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5827,7 +5827,7 @@ function matchPlan(text) {
   if (/PREF/.test(n)) return 'SII PREFERRED';
   if (/INFRA/.test(n)) return 'SII INFRA ' + j;
   if (/^(SII|SPP)/.test(n)) return 'SII ' + j;
-  if (/^SIP/.test(n)) return 'SIP';
+  if (/^SIP|STUDENTINSURANCE/.test(n)) return 'SIP';
   if (/IBLIS/.test(n)) return 'IBLISS';
   if (/ICARD/.test(n)) return 'ICARD';
   if (/^RS(IS|PLAN)/.test(n)) return 'RS/IS';
@@ -5843,11 +5843,40 @@ function planOfSheet(name, rows) {
   for (let i = 0; !p && i < h; i++) for (const c of rows[i] || []) if (!p && typeof c === 'string' && /[a-z]{3}/i.test(c)) p = matchPlan(c);
   return p;
 }
+/* v4.2.13: a sheet whose rows already came from a sheet of an earlier file (a corrected copy, the same plan sent twice) is not counted twice */
+function dropRepeats(f, earlier) {
+  f.sheets.forEach(x => {
+    if (x.plan === 'skip' || x.manual || learned()[squash(x.sn)]) return;
+    for (const g of earlier) for (const y of g.sheets) {
+      if (y.plan === 'skip') continue;
+      y.set = y.set || new Set(y.keys); y.iset = y.iset || new Set(y.ik);
+      if (x.keys.filter(k => y.set.has(k)).length >= 0.9 * x.n || x.ik.filter(k => k.slice(0, 2) === 'ID' && y.iset.has(k)).length >= 0.9 * x.n) { x.plan = 'skip'; x.note = 'same rows as ' + g.file.name.slice(0, 28) + ' / ' + y.sn; return; }
+    }
+  });
+}
 function readSheets(X, wb) {
-  return wb.SheetNames.filter(sn => !skipSheet(sn)).map(sn => {
-    const rows = X.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: null, blankrows: true }), n = members(rows).length;
-    return n ? { sn, rows, n, plan: planOfSheet(sn, rows) } : null;
-  }).filter(Boolean);
+  /* v4.2.12: hidden sheets, adjustment sheets and copies of another sheet start as "Do not include" (you can change it) */
+  const hid = i => !!(wb.Workbook && wb.Workbook.Sheets && wb.Workbook.Sheets[i] && wb.Workbook.Sheets[i].Hidden);
+  const out = [];
+  wb.SheetNames.forEach((sn, i) => {
+    if (skipSheet(sn)) return;
+    const rows = X.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: null, blankrows: true }), m = members(rows);
+    if (!m.length) return;
+    const x = { sn, rows, n: m.length, plan: planOfSheet(sn, rows), note: '', med: (() => { const d = m.map(p => p.eff).filter(v => typeof v === 'number').sort((a, b) => a - b); return d.length ? d[d.length >> 1] : 0; })(), keys: m.map(p => squash(p.name) + '|' + (+p.prem || 0).toFixed(2)), ik: m.map(p => (p.id ? 'ID' + p.id + '|' : '') + (+p.prem || 0).toFixed(2)) };
+    x.hid = hid(i);
+    if (x.hid) x.note = 'hidden sheet';
+    if (!learned()[squash(sn)] && /ADJ|HOMEPROTECT/.test(squash(sn))) { x.plan = 'skip'; x.note = 'adjustment or non-life sheet'; }
+    out.push(x);
+  });
+  out.forEach(x => { if (x.plan !== 'skip' && !learned()[squash(x.sn)] && x.keys.every(k => !(+k.split('|')[1]))) { x.plan = 'skip'; x.note = 'no premium amounts'; } });
+  const latest = Math.max(0, ...out.filter(x => !x.hid).map(x => x.med));
+  out.forEach(x => { if (x.hid && x.med && latest && x.med < latest - 62 && !learned()[squash(x.sn)]) { x.plan = 'skip'; x.note = 'hidden sheet with old coverage dates'; } });
+  const seen = new Set();
+  out.slice().sort((a, b) => b.n - a.n).forEach(x => {
+    if (x.plan !== 'skip' && !learned()[squash(x.sn)] && x.n >= 3 && x.keys.filter(k => seen.has(k)).length >= 0.9 * x.n) { x.plan = 'skip'; x.note = 'copy of another sheet'; }
+    if (x.plan !== 'skip') x.keys.forEach(k => seen.add(k));
+  });
+  return out;
 }
 const day = v => { if (typeof v === 'number') return v > 1000 && v < 80000 ? Math.floor(v) : null; const t = Date.parse(v); return /\d{4}|\d+\/\d+\/\d+/.test(String(v || '')) && !isNaN(t) ? Math.round((t - new Date(t).getTimezoneOffset() * 6e4) / 864e5) + 25569 : null; };
 const num = v => { const n = Number(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; };
@@ -5860,8 +5889,7 @@ function splitId(s) {
 }
 /* v4.2.7: put back the space between glued given and middle names (MaritesSabanal); surnames before a comma are left alone */
 function spaceName(s) {
-  if (s.indexOf(',') < 0) return s;
-  const head = s.slice(0, s.indexOf(',') + 1);
+  const head = s.indexOf(',') < 0 ? '' : s.slice(0, s.indexOf(',') + 1);
   return head + s.slice(head.length).replace(/[A-Za-z\u00d1\u00f1]+(?![A-Za-z\u00d1\u00f1]|\s*,)/g,
     w => w.replace(/([a-z\u00f1])(?=[A-Z\u00d1][a-z\u00f1])/g, (c, a, i) => /(^|[a-z\u00f1])(Mc|Mac|De|Di|Du|La|Le)$/.test(w.slice(0, i + 1)) ? c : c + ' '));
 }
@@ -5873,12 +5901,12 @@ function members(rows) {
   const head = [];
   for (let i = (rows[h - 1] || []).some(c => /(client|cilent) ?id/i.test(c || '')) ? h - 1 : h; i < h + 2; i++) (rows[i] || []).forEach((c, k) => { if (typeof c === 'string') head[k] = (head[k] || '') + ' ' + c.replace(/\s+/g, ' '); });
   const col = (...res) => { for (const re of res) { const k = head.findIndex(t => t && re.test(t)); if (k >= 0) return k; } return -1; };
-  const C_ = { id: col(/(client|cilent) ?id|id ?(no|#)/i), bd: col(/birth/i), age: col(/\bage\b/i), sex: col(/gender/i), st: col(/status of|status \(/i), sum: col(/sum insured|amount of cov/i), eff: col(/effectiv/i, /payment date/i), exp: col(/expir/i), term: col(/\bterm\b/i), prem: col(/^ *cisp/i, /net premium/i, /premium paid/i, /premium/i), full: col(/last ?name ?\/ ?first/i) };
+  const C_ = { id: col(/(client|cilent) ?id|id ?(no|#)/i), bd: col(/birth/i), age: col(/\bage\b/i), sex: col(/gender/i), st: col(/status of|status \(/i), sum: col(/sum insured|amount of cov/i), eff: col(/effectiv/i, /payment date/i), exp: col(/expir/i), term: col(/\bterm\b/i), prem: col(/^ *cisp(?! *comput)/i, /net premium/i, /premium paid/i, /premium/i), full: col(/last ?name ?\/ ?first/i) };
   const out = [];
   for (let i = h + 1; i < rows.length; i++) {
     const r = rows[i]; if (!r) continue;
     const oth = /^others?$/i.test(String(r[C_.bd]).trim()), bd = oth ? String(r[C_.bd]).trim() : day(r[C_.bd]); if ((bd === null && !(num(r[C_.sum]) > 0 && /[A-Za-z\u00d1\u00f1.]\s*,\s*[A-Za-z]/.test(r.join(' ')))) || (oth && !(num(r[C_.id]) > 0 || r.some(c => /^\s*\d{3,}\s*[A-Za-z\u00d1\u00f1]/.test(String(c)))))) continue;
-    const parts = r.slice(Math.max(C_.id, 0) + 1, C_.bd).map(c => String(c == null ? '' : c).trim()).filter(c => c && !/^[ab]\.$|^(married|single|widow)/i.test(c));
+    const parts = r.slice(Math.max(C_.id, 0) + 1, C_.bd).map(c => String(c == null ? '' : c).trim()).filter(c => c && !/^[ab]\.$|^(married|single|widow)|^(member|spouse|child|son|daughter|principal|dependent|beneficiary|non-?member)$/i.test(c));
     let name = C_.full >= 0 ? String(r[C_.full] || '').trim() : '';
     if (!name) name = parts.find((p, k) => k && p.indexOf(parts[0]) === 0) || parts.join(' ');
     const cut = splitId(name); name = spaceName(cut.name);
@@ -5911,13 +5939,13 @@ function show() {
     const ask = f.sheets.filter(x => !x.plan).length;
     return '<div class="rs-file"><b>' + safe(f.file.name) + '</b><select data-i="' + i + '" aria-label="Branch">' + opt('', '(choose branch)', f.branch) + C.BRANCHES.map(b => opt(b, b, f.branch)).join('') + '</select></div>'
       + '<details' + (ask ? ' open' : '') + '><summary>Sheets: ' + f.sheets.length + (ask ? ', ' + ask + ' need your choice' : ', all identified') + '</summary>'
-      + f.sheets.map((x, k) => '<label style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;margin:4px 0">' + safe(x.sn) + ' (' + x.n + ')<select style="max-width:100%" data-i="' + i + '" data-s="' + k + '">' + opt('', '(choose plan)', x.plan) + opt('skip', 'Do not include', x.plan) + CF_PLANS.map(p => opt(p, p, x.plan)).join('') + '</select></label>').join('') + '</details>';
+      + f.sheets.map((x, k) => '<label style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;margin:4px 0">' + safe(x.sn) + ' (' + x.n + ')' + (x.note ? ' <i>- ' + x.note + '</i>' : '') + '<select style="max-width:100%" data-i="' + i + '" data-s="' + k + '">' + opt('', '(choose plan)', x.plan) + opt('skip', 'Do not include', x.plan) + CF_PLANS.map(p => opt(p, p, x.plan)).join('') + '</select></label>').join('') + '</details>';
   }).join('');
 }
 g('cfFiles').addEventListener('change', e => {
   const d = e.target.dataset, f = list[d.i]; if (!f) return;
   if (d.s === undefined) { f.branch = e.target.value; return; }
-  const x = f.sheets[d.s]; x.plan = e.target.value;
+  const x = f.sheets[d.s]; x.plan = e.target.value; x.manual = true; x.note = '';
   const all = learned(); if (x.plan) all[squash(x.sn)] = x.plan; else delete all[squash(x.sn)];
   try { localStorage.setItem('uwn_cf_plans', JSON.stringify(all)); } catch (er) {}
 });
@@ -5931,7 +5959,7 @@ g('cfAdd').onchange = async e => {
     for (const file of picked) {
       say('Reading ' + file.name + '\u2026');
       const wb = X.read(await file.arrayBuffer(), { type: 'array' });
-      list.push({ file, wb, branch: C.detectBranch(X, file.name, wb) || '', sheets: readSheets(X, wb) });
+      const nf = { file, wb, branch: C.detectBranch(X, file.name, wb) || '', sheets: readSheets(X, wb) }; dropRepeats(nf, list); list.push(nf);
       show();
     }
     say(list.length + ' file(s) added. Check the branch of each file.');
