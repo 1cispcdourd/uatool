@@ -320,6 +320,18 @@ body.lk #cvApp{display:none!important}
 #rsApp .rs-lpp{border:2px solid var(--ns-warnfg);background:var(--ns-warn);border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:13px;color:var(--tx)}
 #rsApp .rs-lpp p{margin:6px 0}
 #rsApp .rs-lpp .rs-wrap{background:var(--card);margin:6px 0 0;max-height:260px;overflow:auto}
+#rsApp #rsRemind{position:fixed;z-index:50;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 32px));box-sizing:border-box;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-top:5px solid #e8a100;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:12px;animation:rsIn .25s ease}
+#rsApp #rsRemind .rs-rh{display:flex;gap:10px;align-items:flex-start}
+#rsApp #rsRemind .rs-rh div{flex:1;min-width:0}
+#rsApp #rsRemind i{flex:none;width:28px;height:28px;border-radius:50%;background:#e8a100;color:#1c1c1c;font:700 16px/28px sans-serif;text-align:center}
+#rsApp #rsRemind small{display:block;color:var(--mu);font-size:12px;font-weight:400}
+#rsApp #rsRemind [data-unremind]{flex:none;border:0;background:none;color:var(--mu);font-size:22px;line-height:1;padding:0 4px;min-height:32px;cursor:pointer}
+#rsApp #rsRemind ul{list-style:none;margin:10px 0 0;padding:0;max-height:40vh;overflow:auto}
+#rsApp #rsRemind li{margin:6px 0 0}
+#rsApp #rsRemind [data-see]{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);padding:8px 10px;cursor:pointer}
+#rsApp #rsRemind em{font-style:normal;font-weight:600;white-space:nowrap}
+@keyframes rsIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#rsApp #rsRemind{animation:none}}
 #rsApp .rs-drop{border:2px dashed var(--bd);border-radius:12px;background:var(--card);padding:16px;transition:border-color .15s,background .15s}
 #rsApp .rs-drop.over{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,var(--card))}
 #rsApp .rs-drop h2{margin:0 0 6px}
@@ -2755,7 +2767,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.310";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.312";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5082,6 +5094,16 @@ const MON={};
       plans[plan] = { mc: L.mc, msa: r2(L.msa), mp: r2(L.mp), fc: L.fc, fsa: r2(L.fsa), fp: r2(L.fp), nw: L.nw,
         src: `${best.sheet}, row ${L.r}` };
       try { const ml = readMembers(best.rows, best.parsed, L); if (ml) plans[plan].list = ml; } catch (e) { }
+      /* the coverage check needs every LPPI single and joint sheet, not only the one the totals come from (v3.0.311) */
+      if (plan === 'LPPI') {
+        const key = m => [m.name.toLowerCase(), m.si, m.term].join('|'), rows = plans[plan].list && plans[plan].list.ok ? plans[plan].list.rows.slice() : [], seen = new Set(rows.map(key)), bad = [];
+        cand[plan].filter(x => x !== best && x.parsed && /single|joint/i.test(x.sheet)).forEach(x => {
+          let ml = null; try { ml = readMembers(x.rows, x.parsed, x.parsed.last || null); } catch (e) { }
+          if (ml && ml.ok) ml.rows.forEach(m => { if (!seen.has(key(m))) rows.push(m); });
+          else if (ml) bad.push(x.sheet.trim());
+        });
+        plans[plan].chk = rows; plans[plan].chkBad = bad;
+      }
       if (plan === 'LPPI') {
         const lb = best.parsed.labels, k = best.parsed.kept;
         let life = null, fica = null;
@@ -5294,13 +5316,33 @@ function lppCheck(rows, asOf) {
   out.sort((a, b) => b.lv - a.lv || b.si - a.si);
   return { out, noAge };
 }
+function lppFlags(lp) {
+  const now = new Date(), m = +monthSel.value, asOf = new Date(now.getFullYear() - (m > now.getMonth() ? 1 : 0), m + 1, 0);
+  return lppCheck(lp.chk && lp.chk.length ? lp.chk : (lp.list && lp.list.ok ? lp.list.rows : []), asOf);
+}
+/* reminder card shown after a copy (v3.0.312); it never stops the copy */
+function unremind() { const e = root.querySelector('#rsRemind'); if (e) e.remove(); }
+function remind(one) {
+  unremind();
+  const R = results(), lines = [];
+  for (const b of one ? [one] : C.BRANCHES) {
+    const lp = R[b] && R[b].plans['LPPI']; if (!lp) continue;
+    const c = lppFlags(lp), t = [];
+    if (c.out.length) t.push(c.out.length + ' over the limit');
+    if (c.noAge.length) t.push(c.noAge.length + ' with no age to check');
+    if (t.length) lines.push('<li><button type="button" data-see="' + b + '"><span><b>' + b + '</b><small>' + t.join(' \u00b7 ') + '</small></span><em>View \u203a</em></button></li>');
+  }
+  if (!lines.length) return;
+  const e = document.createElement('div'); e.id = 'rsRemind'; e.setAttribute('role', 'alert');
+  e.innerHTML = '<div class="rs-rh"><i aria-hidden="true">!</i><div><b>Copied. LPPI compliance reminder</b><small>Please check these members before you submit.</small></div><button type="button" data-unremind aria-label="Close reminder">\u00d7</button></div><ul>' + lines.join('') + '</ul>';
+  root.appendChild(e);
+}
 function lppBox(r) {
   const lp = r.plans['LPPI'];
   if (!lp) return '';
-  if (!lp.list || !lp.list.ok) return '<div class="rs-lpp">\u26a0 LPPI coverage limits were not checked: the member list or loan amounts were not read.</div>';
-  const now = new Date(), m = +monthSel.value, asOf = new Date(now.getFullYear() - (m > now.getMonth() ? 1 : 0), m + 1, 0);
-  const c = lppCheck(lp.list.rows, asOf);
-  let h = '';
+  if (!(lp.chk && lp.chk.length) && (!lp.list || !lp.list.ok)) return '<div class="rs-lpp">\u26a0 LPPI coverage limits were not checked: the member list or loan amounts were not read.</div>';
+  const c = lppFlags(lp);
+  let h = lp.chkBad && lp.chkBad.length ? '<p>\u26a0 Loan amounts were not read on: ' + lp.chkBad.map(esc).join(', ') + '. Check it by hand.</p>' : '';
   if (c.out.length) h += '<b>\u26a0 ' + c.out.length + ' LPPI member(s) need compliance</b><p>Coverage above the NML is subject to reinsurance approval and further evaluation of health and financial documents. It may be accepted, declined, rated substandard or granted with adjusted coverage.</p>'
     + '<div class="rs-wrap"><table><thead><tr><th>Member</th><th class="n">Age</th><th class="n">Loan amount</th><th>Compliance</th></tr></thead><tbody>'
     + c.out.map(x => '<tr><td>' + esc(x.name) + '</td><td class="n">' + x.age + '</td><td class="n">' + fmt(x.si, 2) + '</td><td>' + x.what + '</td></tr>').join('') + '</tbody></table></div>';
@@ -5471,6 +5513,7 @@ async function copy(text, what, btn) {
   }
   say('Copied ' + what + '. Click the cell in the Google Sheet and press Ctrl+V.');
   if (!btn) return;
+  remind((btn.closest('[data-b]') || {}).dataset?.b);
   clearTimeout(btn.rsT); if (!btn.rsLabel) btn.rsLabel = btn.textContent;
   btn.classList.remove('rs-done'); void btn.offsetWidth;   // restarts the animation on a second click
   btn.classList.add('rs-done'); btn.textContent = '\u2713 Copied';
@@ -5503,6 +5546,7 @@ const fold = (k, title, bad, body) => '<details class="rs-fold" data-fold="' + k
 $('#rsOut').addEventListener('toggle', e => { const k = e.target.dataset.fold; if (k) opened[k] = e.target.open; }, true);
 
 function paint() {
+  unremind();
   mem.later();
   $('#rsClear').hidden = !files.length;
   $('#rsFiles').innerHTML = files.map(f => '<div class="rs-file"><b>' + esc(f.name) + '</b><select data-br="' + f.id + '" aria-label="Branch of ' + esc(f.name) + '">'
@@ -5672,6 +5716,9 @@ root.addEventListener('click', e => {
   if (rm) { files = files.filter(x => x.id !== +rm.dataset.rm); cache = null; paint(); saveFiles(); return; }
   const pk = e.target.closest('[data-pick]');
   if (pk && !e.target.closest('button')) { sel = pk.dataset.pick; paint(); const o = $('#rsOut section[data-b="' + sel + '"]'); if (o && o.scrollIntoView) o.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+  if (e.target.closest('[data-unremind]')) { unremind(); return; }
+  const see = e.target.closest('[data-see]');
+  if (see) { const o = $('#rsOut section[data-b="' + see.dataset.see + '"] .rs-lpp'); unremind(); if (o) o.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
   const a = e.target.closest('[data-act]'); if (!a) return;
   const bk = (a.closest('[data-b]') || {}).dataset?.b;
   const R = results(), cl = cols(), r = R[bk];
