@@ -2769,7 +2769,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.313";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.314";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5605,9 +5605,9 @@ function preview(b, r, cl) {
   if (lf.total !== null) h += '<div class="rs-wrap" style="max-width:280px"><table><tbody>' + [['LIFE', lf.life], ['FICA', lf.fica], ['TOTAL', lf.total]].map(x => '<tr><td><b>' + x[0] + '</b></td><td class="n">' + fmt(x[1], 2) + '</td></tr>').join('') + '</tbody></table></div>';
   h += memberCheck(b, r);
   h += '<div class="rs-bar">'
-    + '<div class="rs-cp"><button class="p" type="button" data-act="blk">Copy ' + cl.IE + ':' + cl.IL + ' (24 rows)</button><small>Paste at ' + cl.IE + r0 + '</small></div>'
-    + '<div class="rs-cp"><button type="button" data-act="ia">Copy ' + cl.IA + ' amount</button><small>Paste at ' + cl.IA + r0 + '</small></div>'
-    + '<div class="rs-cp"><button type="button" data-act="ir"' + (fic.v !== null ? '' : ' disabled') + '>' + (hasLife ? 'Copy LPPI and LPPI FICA' : 'Copy LPPI FICA') + ' (' + cl.IR + ')</button><small>'
+    + '<div class="rs-cp"><button class="p" type="button" data-act="blk">Copy Data (24 rows)</button><small>Paste at ' + cl.IE + r0 + '</small></div>'
+    + '<div class="rs-cp"><button type="button" data-act="ia">Copy Deposit Slip (' + cl.IA + ')</button><small>Paste at ' + cl.IA + r0 + '</small></div>'
+    + '<div class="rs-cp"><button type="button" data-act="ir"' + (fic.v !== null ? '' : ' disabled') + '>' + (hasLife ? 'Copy Net of LPPI and FICA' : 'Copy Net of FICA') + ' (' + cl.IR + ')</button><small>'
     + (fic.v === null ? 'LPPI FICA could not be computed, see Notes' : hasLife ? 'Paste at ' + cl.IR + (r0 + 12) + ' (2 rows)' : 'Paste at ' + cl.IR + (r0 + 13) + '. The LIFE amount was not found, type it yourself') + '</small></div></div>';
   const nt = r.notes.slice();
   if (!r.remitted) nt.push('The total of the Life summary was not found.');
