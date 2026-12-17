@@ -2769,7 +2769,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.315";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.316";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5495,14 +5495,27 @@ function results() {
   return (cache = out);
 }
 
+/* LPPI FICA by gender (v3.0.316): each member's FICA is tallied the same way as their gender is counted.
+   null when the FICA was not computed or a member has no M / F */
+function ficaSplit(b, res) {
+  const lp = res.plans['LPPI'], f = ficaOf(lp);
+  if (f.v === null) return null;
+  const rows = lp.list.rows.map(x => Object.assign({}, x, { si: x.pr > 0 ? x.si / 1000 * 0.19 * x.term : 0 }));
+  const t = C.tally(Object.assign({}, lp.list, { rows, useGuess }), k => ovr[b + '|LPPI|' + k]);
+  if (Math.abs(t.msa + t.fsa - f.v) > 0.05) return null;
+  return { m: t.msa, f: C.r2(f.v - t.msa) };   // female takes the rounding, so the two add up to the total
+}
+/* the LPPI row is shown and copied less its FICA, which goes on the LPPI FICA row */
+function lessFica(plan, p, sp) { return plan === 'LPPI' && p && sp ? Object.assign({}, p, { mp: C.r2((p.mp || 0) - sp.m), fp: C.r2((p.fp || 0) - sp.f) }) : p; }
 /* the 8 values of one plan row, in the order IE IF IG IH II IJ IK IL */
-function cells(b, plan, p) {
-  p = eff(b, plan, p);
-  if (!p || plan === 'LPPI FICA') return ['', '', '', '', '', '', '', ''];
+function cells(b, plan, p, sp) {
+  if (plan === 'LPPI FICA') return ['', '', sp ? plain(sp.m) : '', '', '', sp ? plain(sp.f) : '', '', ''];
+  p = lessFica(plan, eff(b, plan, p), sp);
+  if (!p) return ['', '', '', '', '', '', '', ''];
   const ik = p.adj ? plain(p.adj) : '';
   return [plain(p.mc), plain(p.msa), plain(p.mp), plain(p.fc), plain(p.fsa), plain(p.fp), ik, plain(p.nw)];
 }
-const block = (b, res) => C.PLANS.map(pl => cells(b, pl, res.plans[pl]).join('\t')).join('\n');
+const block = (b, res) => { const sp = ficaSplit(b, res); return C.PLANS.map(pl => cells(b, pl, res.plans[pl], sp).join('\t')).join('\n'); };
 const sumPrem = res => { let s = 0; for (const [p, v] of Object.entries(res.plans)) if (p !== 'LPPI FICA') s += (v.mp || 0) + (v.fp || 0); return C.r2(s); };
 
 async function copy(text, what, btn) {
@@ -5580,14 +5593,15 @@ function paint() {
 function preview(b, r, cl) {
   const r0 = startRow(b), rem = r.remitted ? r.remitted.v : null;
   if (edits.IA[b] === undefined) edits.IA[b] = rem === null ? '' : String(rem);
-  const lp = r.plans['LPPI'], fic = ficaFig(r), lf = lifeFica(b, r), hasLife = lf.life !== null;
+  const lp = r.plans['LPPI'], fic = ficaFig(r), lf = lifeFica(b, r), hasLife = lf.life !== null, sp = ficaSplit(b, r);
   let h = '<h2>' + b + ' · rows ' + r0 + '–' + (r0 + 23) + '</h2>' + lppBox(r);
   h += '<div class="rs-set"><label class="rs-f"><span>Premium amount indicated in D.S (' + cl.IA + r0 + ')</span><input type="text" data-ed="IA" value="' + money(edits.IA[b]) + '" inputmode="decimal"></label>'
     + '</div>';
   if (rem !== null) h += '<p class="rs-mut">Life summary total ' + fmt(rem, 2) + ' is shown only as a suggestion for the deposit slip amount. Please check it against your deposit slip.</p>';
+  if (lp && !sp) h += '<p class="rs-chk">\u26a0 LPPI FICA could not be split into male and female (' + (fic.computed ? 'set every member to M or F in the Member list check' : 'it was not computed, see Notes') + '). The LPPI row still has the full premium and the LPPI FICA row is blank.</p>';
   h += '<div class="rs-wrap"><table><thead><tr><th>Row</th><th>Plan</th><th class="n">Male</th><th class="n">Sum insured</th><th class="n">Premium</th><th class="n">Female</th><th class="n">Sum insured</th><th class="n">Premium</th><th class="n">Adjust.</th><th class="n">New</th><th class="n">Renewal</th><th class="n">Reinstated</th><th class="n">Total male</th><th class="n">Total female</th><th class="n">Total sum insured</th><th class="n">Total net premium</th><th>Read from</th></tr></thead><tbody>';
   C.PLANS.forEach((pl, i) => {
-    const p = eff(b, pl, r.plans[pl]);
+    const p = lessFica(pl, eff(b, pl, r.plans[pl]), sp);
     /* the sheet's total columns (v3.0.309): LPPI shows LIFE as its premium and LPPI FICA shows the FICA, as in IR */
     let tot = '<td></td><td></td><td></td><td></td><td></td><td class="n">' + (pl === 'LPPI FICA' ? fmt(fic.v, 2) : '') + '</td>';
     if (p && pl !== 'LPPI FICA') {
@@ -5598,6 +5612,7 @@ function preview(b, r, cl) {
     }
     h += '<tr><td>' + (r0 + i) + '</td><td>' + pl + '</td>' + (p && pl !== 'LPPI FICA'
       ? '<td class="n">' + fmt(p.mc, 0) + '</td><td class="n">' + fmt(p.msa, 2) + '</td><td class="n">' + fmt(p.mp, 2) + '</td><td class="n">' + fmt(p.fc, 0) + '</td><td class="n">' + fmt(p.fsa, 2) + '</td><td class="n">' + fmt(p.fp, 2) + '</td><td class="n">' + (p.adj ? Number(p.adj).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '') + '</td><td class="n">' + fmt(p.nw, 0) + '</td>'
+      : pl === 'LPPI FICA' && sp ? '<td></td><td></td><td class="n">' + fmt(sp.m, 2) + '</td><td></td><td></td><td class="n">' + fmt(sp.f, 2) + '</td><td></td><td></td>'
       : '<td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>')
       + tot + '<td class="rs-src">' + (pl === 'LPPI FICA' && fic.computed ? 'computed: sum insured / 1,000 × 0.19 × loan term, per member' : p ? esc(p.src) : '') + '</td></tr>';
   });
