@@ -360,6 +360,8 @@ body.lk #cvApp{display:none!important}
 #rsApp .rs-src{color:var(--mu);font-size:12px}
 #rsApp .rs-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;margin-top:14px}
 #rsApp .rs-cp{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+#rsApp .rs-neg{color:#c62828;font-weight:600}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #rsApp .rs-neg{color:#ff8a80}}
 #rsApp .rs-cp small{color:var(--mu);font-size:12px}
 #rsApp .rs-warn{color:var(--ns-warnfg);background:var(--ns-warn);border-radius:6px;padding:6px 10px;font-size:12.5px;margin-top:8px}
 #rsApp details{margin-top:14px}
@@ -2769,7 +2771,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v3.0.323";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v3.0.324";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5265,6 +5267,8 @@ const root = document.getElementById('rsApp');
 if (root) {
 const $ = s => root.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* a negative adjustment shows in red with brackets; the copied and sent value stays a plain number (v3.0.324) */
+const adjHtml = v => { const t = Math.abs(Number(v)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return Number(v) < 0 ? '<span class="rs-neg">(' + t + ')</span>' : t; };
 const fmt = (v, d) => (v === null || v === undefined || v === '' || v === 0) ? '' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const plain = v => (v ? String(Math.round(v * 100) / 100) : '');
 /* amount boxes show 1,223,106.30; the stored and copied value stays a plain number (v3.0.301) */
@@ -5626,7 +5630,7 @@ function preview(b, r, cl) {
         + fmt(pl === 'LPPI' ? lf.life : (p.mp || 0) + (p.fp || 0) + (p.adj || 0), 2) + '</td>';
     }
     h += '<tr><td>' + (r0 + i) + '</td><td>' + pl + '</td>' + (p && pl !== 'LPPI FICA'
-      ? '<td class="n">' + fmt(p.mc, 0) + '</td><td class="n">' + fmt(p.msa, 2) + '</td><td class="n">' + fmt(p.mp, 2) + '</td><td class="n">' + fmt(p.fc, 0) + '</td><td class="n">' + fmt(p.fsa, 2) + '</td><td class="n">' + fmt(p.fp, 2) + '</td><td class="n">' + (p.adj ? Number(p.adj).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '') + '</td><td class="n">' + fmt(p.nw, 0) + '</td>'
+      ? '<td class="n">' + fmt(p.mc, 0) + '</td><td class="n">' + fmt(p.msa, 2) + '</td><td class="n">' + fmt(p.mp, 2) + '</td><td class="n">' + fmt(p.fc, 0) + '</td><td class="n">' + fmt(p.fsa, 2) + '</td><td class="n">' + fmt(p.fp, 2) + '</td><td class="n">' + (p.adj ? adjHtml(p.adj) : '') + '</td><td class="n">' + fmt(p.nw, 0) + '</td>'
       : pl === 'LPPI FICA' && sp ? '<td></td><td></td><td class="n">' + fmt(sp.m, 2) + '</td><td></td><td></td><td class="n">' + fmt(sp.f, 2) + '</td><td></td><td></td>'
       : '<td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>')
       + tot + '<td class="rs-src">' + (pl === 'LPPI FICA' && fic.computed ? 'computed: sum insured / 1,000 × 0.19 × loan term, per member' : p ? esc(p.src) : '') + '</td></tr>';
