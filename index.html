@@ -2807,7 +2807,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.2.8";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.2.9";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5808,24 +5808,45 @@ const now = new Date(), prev = new Date(now.getFullYear(), now.getMonth() - 1, 1
 g('cfMonth').innerHTML = MN.map((m, i) => '<option value="' + i + '">' + m + '</option>').join('');
 g('cfMonth').value = prev.getMonth(); g('cfYear').value = prev.getFullYear();
 const say = (t, err) => { g('cfStatus').textContent = t; g('cfStatus').style.color = err ? 'var(--ns-err)' : ''; };
-function planName(s) {
-  const n = s.toUpperCase().replace(/\s+/g, ' ').trim(), j = /JOINT/.test(n);
-  if (/SUMMARY|BREAKDOWN|DEPOSIT|VOUCHER|OVER REM|UNDER REM|^INFO|REVERS/.test(n)) return null;
-  if (/^MBA/.test(n)) return 'KOOPAMILYA';
-  if (/LPP.*(PCL|PT ?CASH)/.test(n)) return 'LPPI PCL';
-  if (/TRINITY/.test(n)) return 'MSCF TRINITY';
-  const m = n.match(/(?:MSCF|PLAN) *(100|150|365|460|800)/); if (m) return 'MSCF ' + m[1];
-  if (/MAF.*(2|II)$/.test(n)) return 'MAF II';
-  if (/MAF.*(1|I)$/.test(n)) return 'MAF I';
-  if (/LPPI? GC/.test(n)) return 'LPPI GC ' + (j ? 'JOINT' : 'SINGLE');
-  if (/^LPP/.test(n)) return 'LPPI ' + (j ? 'JOINT' : 'SINGLE');
-  if (/SII.*LAB/.test(n)) return 'SII LAB';
-  if (/PREFER/.test(n)) return 'SII PREFERRED';
-  if (/INFRA/.test(n)) return 'SII INFRA ' + (j ? 'JOINT' : 'SINGLE');
-  if (/^SII/.test(n)) return 'SII ' + (j ? 'JOINT' : 'SINGLE');
-  if (/SIP/.test(n)) return 'SIP';
-  if (/I-?CARD/.test(n)) return 'ICARD';
-  return n;
+/* v4.2.9: branches name their sheets differently: match loosely, then read the title above the list, else ask (the answer is remembered) */
+const CF_PLANS = ['MSCF 100','MSCF 150','MSCF 250','MSCF 350','MSCF 365','MSCF 460','MSCF 800','MSCF TRINITY','MAF I','MAF II','KOOPAMILYA','RS/IS','LPPI PCL','LPPI GC SINGLE','LPPI GC JOINT','LPPI SINGLE','LPPI JOINT','SII SINGLE','SII JOINT','SII PREFERRED','SII INFRA SINGLE','SII INFRA JOINT','SII LAB','SIP','IBLISS','GYRT MB','GYRT EMPLOYEES','GYRT OFFICERS/VOLUNTEERS','ICARD'];
+const squash = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
+const skipSheet = s => /SUMMARY|BREAKDOWN|DEPOSIT|VOUCHER|OVERREM|UNDERREM|^INFO|REVERS/.test(squash(s));
+function matchPlan(text) {
+  const n = squash(text), j = /JOINT|JNT/.test(n) ? 'JOINT' : 'SINGLE';
+  if (/^MBA|KOOPAM|KOPAM/.test(n)) return 'KOOPAMILYA';
+  if (/(LPP|LOANPRO).*(PCL|PTCASH|PETTY)/.test(n)) return 'LPPI PCL';
+  if (/TRIN/.test(n)) return 'MSCF TRINITY';
+  const m = n.match(/(?:MSCF|MCSF|MSF|PLAN|FORTITUDE|FAITH|LAYAWAY|^)(100|150|250|350|365|460|800)(?!\d)/); if (m) return 'MSCF ' + m[1];
+  if (/MAF(OPTION|OPT|PLAN)?(II|2)/.test(n)) return 'MAF II';
+  if (/MAF(OPTION|OPT|PLAN)?(I|1)/.test(n)) return 'MAF I';
+  if (/(LPPI?|LOANPRO\w*)GC/.test(n)) return 'LPPI GC ' + j;
+  if (/^LPP|^LPI|LOANPROTECT/.test(n)) return 'LPPI ' + j;
+  if (/(SII|SPP).*LAB/.test(n)) return 'SII LAB';
+  if (/PREF/.test(n)) return 'SII PREFERRED';
+  if (/INFRA/.test(n)) return 'SII INFRA ' + j;
+  if (/^(SII|SPP)/.test(n)) return 'SII ' + j;
+  if (/^SIP/.test(n)) return 'SIP';
+  if (/IBLIS/.test(n)) return 'IBLISS';
+  if (/ICARD/.test(n)) return 'ICARD';
+  if (/^RS(IS|PLAN)/.test(n)) return 'RS/IS';
+  if (/GYRT/.test(n)) return /OFFICER|VOL/.test(n) ? 'GYRT OFFICERS/VOLUNTEERS' : /EMP/.test(n) ? 'GYRT EMPLOYEES' : /MB|MEMBER/.test(n) ? 'GYRT MB' : '';
+  return '';
+}
+const learned = () => { try { return JSON.parse(localStorage.getItem('uwn_cf_plans') || '{}'); } catch (x) { return {}; } };
+function planOfSheet(name, rows) {
+  const saved = learned()[squash(name)];
+  if (saved === 'skip' || CF_PLANS.includes(saved)) return saved;
+  let p = matchPlan(name);
+  const h = rows.findIndex(r => r && r.some(c => /birth/i.test(c || '')));
+  for (let i = 0; !p && i < h; i++) for (const c of rows[i] || []) if (!p && typeof c === 'string' && /[a-z]{3}/i.test(c)) p = matchPlan(c);
+  return p;
+}
+function readSheets(X, wb) {
+  return wb.SheetNames.filter(sn => !skipSheet(sn)).map(sn => {
+    const rows = X.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: null, blankrows: true }), n = members(rows).length;
+    return n ? { sn, rows, n, plan: planOfSheet(sn, rows) } : null;
+  }).filter(Boolean);
 }
 const day = v => { if (typeof v === 'number') return v > 1000 && v < 80000 ? Math.floor(v) : null; const t = Date.parse(v); return /\d{4}|\d+\/\d+\/\d+/.test(String(v || '')) && !isNaN(t) ? Math.round((t - new Date(t).getTimezoneOffset() * 6e4) / 864e5) + 25569 : null; };
 const num = v => { const n = Number(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; };
@@ -5882,8 +5903,23 @@ function members(rows) {
   }
   return out;
 }
-function show() { g('cfFiles').innerHTML = list.map((f, i) => '<div class="rs-file"><b>' + f.file.name.replace(/[&<>]/g, '') + '</b><select data-i="' + i + '" aria-label="Branch"><option value="">(choose branch)</option>' + C.BRANCHES.map(b => '<option' + (b === f.branch ? ' selected' : '') + '>' + b + '</option>').join('') + '</select></div>').join(''); }
-g('cfFiles').addEventListener('change', e => { list[e.target.dataset.i].branch = e.target.value; });
+const opt = (v, t, cur) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + t + '</option>';
+const safe = s => String(s).replace(/[&<>"]/g, '');
+function show() {
+  g('cfFiles').innerHTML = list.map((f, i) => {
+    const ask = f.sheets.filter(x => !x.plan).length;
+    return '<div class="rs-file"><b>' + safe(f.file.name) + '</b><select data-i="' + i + '" aria-label="Branch">' + opt('', '(choose branch)', f.branch) + C.BRANCHES.map(b => opt(b, b, f.branch)).join('') + '</select></div>'
+      + '<details' + (ask ? ' open' : '') + '><summary>Sheets: ' + f.sheets.length + (ask ? ', ' + ask + ' need your choice' : ', all identified') + '</summary>'
+      + f.sheets.map((x, k) => '<label style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;margin:4px 0">' + safe(x.sn) + ' (' + x.n + ')<select style="max-width:100%" data-i="' + i + '" data-s="' + k + '">' + opt('', '(choose plan)', x.plan) + opt('skip', 'Do not include', x.plan) + CF_PLANS.map(p => opt(p, p, x.plan)).join('') + '</select></label>').join('') + '</details>';
+  }).join('');
+}
+g('cfFiles').addEventListener('change', e => {
+  const d = e.target.dataset, f = list[d.i]; if (!f) return;
+  if (d.s === undefined) { f.branch = e.target.value; return; }
+  const x = f.sheets[d.s]; x.plan = e.target.value;
+  const all = learned(); if (x.plan) all[squash(x.sn)] = x.plan; else delete all[squash(x.sn)];
+  try { localStorage.setItem('uwn_cf_plans', JSON.stringify(all)); } catch (er) {}
+});
 g('cfClear').onclick = () => { list = []; show(); say(''); g('cfNotes').innerHTML = ''; };
 g('cfPick').onclick = () => g('cfAdd').click();
 fileDrop(g('cfApp'), g('cfDrop'), files => g('cfAdd').onchange({ target: { files: [...files].filter(f => /\.(xlsx|xlsm|xls)$/i.test(f.name)), value: '' } }));
@@ -5894,7 +5930,7 @@ g('cfAdd').onchange = async e => {
     for (const file of picked) {
       say('Reading ' + file.name + '\u2026');
       const wb = X.read(await file.arrayBuffer(), { type: 'array' });
-      list.push({ file, wb, branch: C.detectBranch(X, file.name, wb) || '' });
+      list.push({ file, wb, branch: C.detectBranch(X, file.name, wb) || '', sheets: readSheets(X, wb) });
       show();
     }
     say(list.length + ' file(s) added. Check the branch of each file.');
@@ -5915,6 +5951,7 @@ new MutationObserver(svShow).observe(g('cfApp'), { attributes: true, attributeFi
 svShow();
 g('cfBuild').onclick = async () => {
   if (!list.length || list.some(f => !f.branch)) return say('Add the report files and choose the branch of each one.', true);
+  if (list.some(f => f.sheets.some(x => !x.plan))) return say('Choose the plan of each unidentified sheet, or set it to Do not include.', true);
   const m = +g('cfMonth').value, year = +g('cfYear').value, X = window.XLSX;
   const fileName = String(m + 1).padStart(2, '0') + '_' + MN[m].slice(0, 3) + '_' + year + '_CONSOLIDATED_' + g('cfUa').value + '_FICCO.xlsx';
   const mode = SVM; let target = null, dir = null;
@@ -5930,9 +5967,9 @@ g('cfBuild').onclick = async () => {
   const map = {}, notes = [], noSi = new Set(), data = [], fills = [];
   if (si && si.ok) si.rows.forEach(r => { map[r[0].toUpperCase() + '|' + r[1].toUpperCase()] = [r[2], r[3]]; });
   else notes.push('S.I No. and S.I Date are blank: ' + (!si ? 'the Google Sheet could not be reached.' : si.error === 'action' ? 'paste and deploy the new directory-apps-script.gs.' : si.error === 'auth' ? 'log in as a UA.' : si.error === 'year' ? 'no saved FICCO ' + year + ' sheet (or its month dates are not ' + year + ').' : 'the ' + g('cfUa').value + ' tab could not be read.'));
-  list.slice().sort((a, b) => a.branch.localeCompare(b.branch)).forEach(f => f.wb.SheetNames.forEach(sn => {
-    const plan = planName(sn); if (!plan) return;
-    members(X.utils.sheet_to_json(f.wb.Sheets[sn], { header: 1, raw: true, defval: null, blankrows: true })).forEach(p => {
+  list.slice().sort((a, b) => a.branch.localeCompare(b.branch)).forEach(f => f.sheets.forEach(({ plan, rows }) => {
+    if (plan === 'skip') return;
+    members(rows).forEach(p => {
       const key = f.branch + '|', s = map[key + plan] || map[key + rowPlan(plan)] || ['', ''];
       if (!s[0]) noSi.add(f.branch + ' ' + plan);
       if (p.fill.length) fills.push(f.branch + ' ' + plan + ' \u2013 ' + p.name + ': ' + p.fill.join(', '));
