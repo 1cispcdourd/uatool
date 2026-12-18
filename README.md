@@ -50,6 +50,8 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
 
+**v4.3.16:** Name Checker: a **Double entry of names** box in the Result (and in the age and premium boxes) shows how many names are listed more than once in the current list. Click it to see those rows. No Apps Script change.
+
 **v4.3.15:** Name Checker: all four download buttons (checked list, check report, and the two Download all buttons) use the same blue colour. No Apps Script change.
 
 **v4.3.14:** Name Checker: a member whose previous coverage was under 12 months now gets the **day after the previous expiry date** as the effectivity (06/26/2026 to 01/25/2027 gives 01/26/2027), not the expiry date itself. No Apps Script change.

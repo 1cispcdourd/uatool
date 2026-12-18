@@ -2833,7 +2833,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.15";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.16";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3315,7 +3315,7 @@ function elHtml(){
   let h="";
   if(!(EL.max>0))h+='<p class="nc-warn">Enter the standard age limit (the last standard age) to detect overage members.</p>';
   if(!EL.prem.length)h+='<p class="nc-warn">No premium list yet. Choose the cooperative and the plan, or type the premium per unit or option.</p>';
-  h+='<div class="nc-sum"><div><b style="color:#b3261e">'+R.den.toLocaleString()+'</b><span>Denied (age)</span></div><div><b>'+R.std.toLocaleString()+'</b><span>Standard age</span></div><div><b>'+R.ovr.toLocaleString()+'</b><span>Overage allowed</span></div><div><b>'+money(R.tp)+'</b><span>Premium due</span></div><div><b>'+money(R.ts)+'</b><span>Service fee</span></div><div><b>'+money(R.tn)+'</b><span>Net premium due</span></div></div>';
+  h+='<div class="nc-sum"><div><b style="color:#b3261e">'+R.den.toLocaleString()+'</b><span>Denied (age)</span></div><div><b>'+R.std.toLocaleString()+'</b><span>Standard age</span></div><div><b>'+R.ovr.toLocaleString()+'</b><span>Overage allowed</span></div><div><b>'+money(R.tp)+'</b><span>Premium due</span></div><div><b>'+money(R.ts)+'</b><span>Service fee</span></div><div><b>'+money(R.tn)+'</b><span>Net premium due</span></div><div><b>'+R.dups.length.toLocaleString()+'</b><span>Double entry of names</span></div></div>';
   if(R.noage)h+='<p class="nc-warn">'+R.noage.toLocaleString()+' member'+(R.noage===1?" has":"s have")+' no birthdate or age, so the age was not checked.</p>';
   if(R.noopt&&EL.prem.length)h+='<p class="nc-warn">'+R.noopt.toLocaleString()+' member'+(R.noopt===1?"'s":"s'")+' unit / option was not found in the premium list (no premium for them). Choose the Unit / option column of the list and check the premium lines above.</p>';
   const dn=R.rows.filter(n=>n.status==="Denied");
@@ -3491,13 +3491,14 @@ function render(){
     const TL=[["all",R.rows.length,"Members checked",""],["ren",R.ren,"Renewal","nc-ren"],["new",R.nw,"New","nc-new"]];
     if(R.rein)TL.push(["rein",R.rein,"Reinstated",""]);
     TL.push(["chg",R.chg,"Effectivity dates changed",""]);
+    TL.push(["dup",R.dups.length,"Double entry of names",""]);
     if(R.skipped.length)TL.push(["skip",R.skipped.length,"Rows left unchanged",""]);
     h='<h2>Result</h2><div class="nc-sum">'+TL.map(t=>'<div data-tile="'+t[0]+'" role="button" tabindex="0" aria-pressed="'+(tileSel===t[0])+'" title="Click to show the list"'+(tileSel===t[0]?' class="on"':"")+'><b'+(t[3]?' class="'+t[3]+'"':"")+'>'+t[1].toLocaleString()+"</b><span>"+t[2]+"</span></div>").join("")+"</div>";
     if(R.skipped.length)h+='<p class="nc-mut">Rows left unchanged have another Status (for example Denied or Reinstated).</p>';
     if(tileSel){
-      const nm={all:"All members checked",ren:"Renewal",new:"New",rein:"Reinstated",chg:"Members whose effectivity date was changed",skip:"Rows left unchanged"}[tileSel];
+      const nm={dup:"Names listed more than once in the new list",all:"All members checked",ren:"Renewal",new:"New",rein:"Reinstated",chg:"Members whose effectivity date was changed",skip:"Rows left unchanged"}[tileSel];
       let src=[];
-      if(tileSel==="all")src=R.rows;else if(tileSel==="ren")src=R.rows.filter(n=>n.status==="Renewal");else if(tileSel==="new")src=R.rows.filter(n=>n.status==="New");else if(tileSel==="rein")src=R.rows.filter(n=>n.status==="Reinstated");else if(tileSel==="chg")src=R.rows.filter(n=>n.chg);else if(tileSel==="skip")src=R.skipped;
+      if(tileSel==="all")src=R.rows;else if(tileSel==="ren")src=R.rows.filter(n=>n.status==="Renewal");else if(tileSel==="new")src=R.rows.filter(n=>n.status==="New");else if(tileSel==="rein")src=R.rows.filter(n=>n.status==="Reinstated");else if(tileSel==="chg")src=R.rows.filter(n=>n.chg);else if(tileSel==="dup")src=R.dups.flat();else if(tileSel==="skip")src=R.skipped;
       const shown=src.slice(0,tileN);let th,tr;
       if(tileSel==="skip"){
         th=["Row","Name","Birthdate","Gender","Status","Effectivity"];
@@ -3505,7 +3506,7 @@ function render(){
       else{
         th=["Row","Name","Birthdate","Gender","Status","Effectivity","New effectivity","Name in previous list","Previous list","Prev. effectivity","Match / note"];
         tr=shown.map(n=>"<tr><td>"+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.bd)+"</td><td>"+esc(mf(n.sex))+"</td><td>"+esc(n.status)+"</td><td>"+fmt(n.eff)+"</td><td>"+(n.chg?fmt(n.newEff):"")+"</td><td>"+(n.m?esc(n.m.raw):"")+"</td><td>"+(n.m?esc(arOf(PREV[n.m.src].name)):"")+"</td><td>"+(n.m?fmt(n.m.eff):"")+"</td><td>"+esc([n.how,n.note].filter(Boolean).join(" | "))+"</td></tr>").join("")}
-      h+='<div class="nc-tile-panel"><p style="margin:12px 0 0"><b>'+nm+" ("+src.length.toLocaleString()+')</b> <span class="nc-mut">&middot; click the same box again to close</span></p>'+(src.length?tbl(th,tr)+(src.length>shown.length?'<p class="nc-mut" style="margin-top:8px">Showing '+shown.length.toLocaleString()+" of "+src.length.toLocaleString()+'. <button type="button" data-tmore="1">Show 300 more</button> The check report lists all of them.</p>':""):'<p class="nc-mut">None.</p>')+"</div>";
+      h+='<div class="nc-tile-panel"><p style="margin:12px 0 0"><b>'+nm+" ("+(tileSel==="dup"?R.dups.length.toLocaleString()+" name"+(R.dups.length===1?"":"s")+", "+src.length.toLocaleString()+" rows":src.length.toLocaleString())+')</b> <span class="nc-mut">&middot; click the same box again to close</span></p>'+(src.length?tbl(th,tr)+(src.length>shown.length?'<p class="nc-mut" style="margin-top:8px">Showing '+shown.length.toLocaleString()+" of "+src.length.toLocaleString()+'. <button type="button" data-tmore="1">Show 300 more</button> The check report lists all of them.</p>':""):'<p class="nc-mut">None.</p>')+"</div>";
     }
     h+=elHtml();
     const ps=R.poss;
