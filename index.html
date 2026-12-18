@@ -1278,12 +1278,13 @@ function prModel(){if(isUP())return upPr();
  const fs=ss.filter(s=>KD[s.k].f),sf=S.p_sf!==""?num(S.p_sf):(fs[0]||ss[0]).fee,msf=S.p_msf||(new Set(fs.map(s=>s.fee)).size>1?"YES":"NO");
  total=r2(total);const feeAmt=msf=="YES"?r2(fees):r2(total*sf/100),tax=S.p_coop=="NON-COOP"?r2(total*.02):0,payable=r2(S.p_coop=="COOP"?total-feeAmt:total-feeAmt+tax);
  const rc=(()=>{const gs=num(S.p_gpsi),gu=num(S.p_gpua),tx=S.p_coop=="NON-COOP"?.02:0,fS=S.p_sfsi?num(S.p_sfsi):r2(gs*sf/100),fU=S.p_sfua?num(S.p_sfua):r2(gu*sf/100),tS=r2(gs*tx),tU=r2(gu*tx),nS=r2(gs+tS-fS),nU=r2(gu+tU-fU),dep=num(S.p_dep),adj=r2(dep-nS);return{gs,gu,fS,fU,tS,tU,nS,nU,dep,adj,nov:r2(adj-payable)}})();
- return{payee:S.p_payee||orgFull(),ref:prRef(),date:mdy(S.date),coop:S.p_coop,mkt:S.direct?"DIRECT BUSINESS":S.p_mkt,region:S.p_region,plan:S.p_plan,rem:S.p_rem,sf,msf,rows,total,feeAmt,tax,payable,rc,sig:S.sig.split("|"),app:S.app.split("|")};
+ const off=(()=>{if(S.type!="multi"||!S.sum)return null;const un=S.secs.filter(s=>KD[s.k].u&&KD[s.k].amt&&!KD[s.k].pf&&Math.abs(s.net||0)>0);if(!un.length)return null;const rs=un.map(s=>["LESS: UNDERPAYMENT (Annex "+String(s.lab||"").replace(/\.$/,"")+")",r2(Math.abs(s.net))]);return{rows:rs,net:r2(payable-rs.reduce((a,x)=>a+x[1],0))}})();
+ return{payee:S.p_payee||orgFull(),ref:prRef(),date:mdy(S.date),coop:S.p_coop,mkt:S.direct?"DIRECT BUSINESS":S.p_mkt,region:S.p_region,plan:S.p_plan,rem:S.p_rem,sf,msf,rows,total,feeAmt,tax,payable,rc,off,sig:S.sig.split("|"),app:S.app.split("|")};
 }
 const NOTE="Note: Marketing Commission equivalent to total premium refunded should be recovered.",HQ="1 COOPERATIVE INSURANCE SYSTEM OF THE PHILIPPINES LIFE AND GENERAL INSURANCE",HA="1CISP Building, Fernandez Street, Barangay 3, Cagayan De Oro City";
 const fz=v=>v?money(v):"-";const fn=v=>v<0?"("+money(-v)+")":money(v);
 const infoRows=m=>[["NAME OF PAYEE:",m.payee,"DATE REQUESTED:",m.date],["REFERENCE NO. :",m.ref,"IS IT (COOP/NON-COOP?)",m.coop],["ASSIGNED MARKETING:",m.mkt,"REMITTANCE (NET / GROSS):",m.rem],["REGION:",m.region,"SERVICE FEE (FOR SINGLE SF):",m.sf+"%"],["PLAN:",m.plan,"MULTIPLE SERVICE FEE (YES/NO?)",m.msf]];
-const totRows=m=>[["TOTAL PREMIUM REFUND",m.total,1],[m.msf=="YES"?"LESS SERVICE FEE (VARIOUS SF)":`LESS SERVICE FEE (${m.sf}%)`,m.feeAmt],["ADD:TAX (2%)",m.tax],["TOTAL PAYABLE (Net Premium Refund)",m.payable,1]];
+const totRows=m=>[["TOTAL PREMIUM REFUND",m.total,1],[m.msf=="YES"?"LESS SERVICE FEE (VARIOUS SF)":`LESS SERVICE FEE (${m.sf}%)`,m.feeAmt],["ADD:TAX (2%)",m.tax],["TOTAL PAYABLE (Net Premium Refund)",m.payable,1],...(m.off?[...m.off.rows,[m.off.net<0?"NET AMOUNT DUE (after offset)":"NET PAYABLE (after offset)",m.off.net,1]]:[])];
 /* v3.0.253: PR e-signature uses the same position over the name as the letter */
 const sImgN=n=>{const g=sigOf(n);return g?`<span style="display:inline-block;position:relative"><img src="${g.d}" style="position:absolute;left:calc(50% + ${SIGX}px);top:-31px;height:44px;transform:translateX(-50%);pointer-events:none">${esc(n)}</span>`:esc(n)};
 function prHtml(m){
@@ -2807,7 +2808,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.2.21";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.2.22";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
