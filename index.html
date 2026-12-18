@@ -783,6 +783,24 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
   <label class="ns-chk"><input type="checkbox" id="ncfix"> Also change the effectivity year of New members when it is not the year of coverage</label>
 </div>
 <p class="nc-mut" id="ncyh" style="margin-top:8px"></p>
+<h2>Age eligibility and premium (plans other than LPPI)</h2>
+<label class="ns-chk"><input type="checkbox" id="ncelon"> Check age eligibility, premium due and service fee from the commission matrix</label>
+<div id="ncelbox" hidden>
+  <p class="nc-mut" style="margin:6px 0">Pick the cooperative and the plan, then press Read matrix. The age is counted on the effectivity date. A New member who is overage is set to <b>Denied</b> (this includes a member whose last coverage was more than 3 years back). Check the values read from the matrix and correct them if needed.</p>
+  <div class="nc-set">
+    <label class="nc-f"><span>Cooperative</span><input id="ncelcoop" list="ncelcl" autocomplete="off" placeholder="Type to search" style="min-width:280px"></label><datalist id="ncelcl"></datalist>
+    <label class="nc-f"><span>Plan</span><select id="ncelplan"><option value="">(pick a cooperative)</option></select></label>
+    <button type="button" id="ncelrd">Read matrix</button>
+  </div>
+  <div id="ncelst" class="nc-mut" role="status" style="margin-top:6px"></div>
+  <div class="nc-set" style="margin-top:8px">
+    <label class="nc-f"><span>Maximum age (last eligible age)</span><input type="number" id="ncelmax" min="0" max="120" step="1"></label>
+    <label class="nc-f"><span>Service fee %</span><input type="number" id="ncelfee" min="0" max="100" step="0.01"></label>
+    <label class="nc-f"><span>Service fee % for overage (optional)</span><input type="number" id="ncelfeeov" min="0" max="100" step="0.01"></label>
+  </div>
+  <label class="nc-f" style="margin-top:8px"><span>Premium per member, one line each as Unit or option = amount (one amount alone applies to every member)</span><textarea id="ncelprem" rows="4" style="width:100%;max-width:520px"></textarea></label>
+  <div id="ncelraw"></div>
+</div>
 <div id="ncres"></div>
 <div class="nc-bar">
   <button class="p" id="ncgo" type="button" disabled>Download checked list</button>
@@ -797,6 +815,7 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
     <li>A name matches when the words are the same, ignoring capital letters, commas, dots and extra spaces (for example &ldquo;Abad, Danica P.&rdquo; and &ldquo;ABAD DANICA P&rdquo; are the same name).</li>
     <li><b>Renewal:</b> the name is in a previous list. The Status is set to Renewal and the Effectivity date becomes the previous effectivity date with the year changed to the year of coverage. If the name is in more than one previous list, the latest previous coverage is used (its effectivity date).</li>
     <li><b>Reinstated:</b> the member is not in the previous year's list but only in an older one (a lapse of a year or more, up to 3 years, by the effectivity year of the latest coverage), so it is not a Renewal. The Status is set to Reinstated and the Effectivity date is not changed.</li>
+    <li><b>Denied (age):</b> when the age check is on, a New member who is older than the maximum age on the effectivity date is set to Denied, with no premium. This includes a member whose last coverage was more than 3 years back. Renewal and Reinstated overage members stay and are listed as overage.</li>
     <li><b>Still New:</b> if the latest previous coverage is more than 3 years back (by its effectivity year), the member is New. Also if it was under 12 months (Expiry or Term column of the previous list), the member is still New. A previous list without an Expiry or Term column is read as a 12-month coverage.</li>
     <li><b>New:</b> the name is in no previous list. The Status is set to New and its Effectivity date is not changed (unless you tick the option above).</li>
     <li>Rows whose Status is something else (Denied, Reinstated and so on) are left alone, and Denied members in a previous list do not count as previous coverage.</li>
@@ -2809,7 +2828,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.2.23";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.0";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3100,7 +3119,7 @@ function detect(ws){
     const fc=fnd(/^(first\s*name|given\s*name)/i);
     if(fc){const mc=fnd(/^(middle\s*(name|initial)|m\.?\s?i\.?$)/i),sc=fnd(/^(suffix|extension|ext\b)/i);parts=[best.name,fc,mc,sc].filter(Boolean)}
   }
-  return{hr:best.hr,name:best.name,eff:best.eff,parts,st:find(/^status\b/i),bd:find(/birth\s*-?\s*date|date\s*of\s*birth|birthday|^b-?day/i)||find(/birth/i),sx:find(/\b(sex|gender)\b/i),prem:find(/premium\s*paid/i)||find(/net\s*premium/i)||find(/^premium\b/i)||find(/premium/i),gp:find(/gross\s*prem/i),si:find(/sum\s*insured|amount\s*of\s*(insurance|coverage)|insurance\s*amount|^coverage\b/i)||find(/loan\s*amount/i),age:find(/^age\b/i),exp:find(/expir/i),term:find(/^term\b/i),labels,found:true};
+  return{hr:best.hr,name:best.name,eff:best.eff,parts,st:find(/^status\b/i),bd:find(/birth\s*-?\s*date|date\s*of\s*birth|birthday|^b-?day/i)||find(/birth/i),sx:find(/\b(sex|gender)\b/i),prem:find(/premium\s*paid/i)||find(/net\s*premium/i)||find(/^premium\b/i)||find(/premium/i),gp:find(/gross\s*prem/i),si:find(/sum\s*insured|amount\s*of\s*(insurance|coverage)|insurance\s*amount|^coverage\b/i)||find(/loan\s*amount/i),age:find(/^age\b/i),opt:find(/^(unit|option|package|plan)\b|\b(unit|option|package)\s*(no\.?|number|#)?$/i),exp:find(/expir/i),term:find(/^term\b/i),labels,found:true};
 }
 /* ---- read the members of the chosen sheet ---- */
 function readRows(s){
@@ -3117,9 +3136,10 @@ function readRows(s){
     const ex=cfg.exp?dateOf(ws.findCell(r,cfg.exp)):null;let tm=0;if(cfg.term){const c=ws.findCell(r,cfg.term);let v=c&&c.value;if(v&&typeof v==="object"&&"result" in v)v=v.result;const x=typeof v==="number"?v:parseFloat(String(v==null?"":v).replace(/[^0-9.]/g,""));tm=x>0?x:0}
     let pm=null;if(cfg.prem){const c=ws.findCell(r,cfg.prem);let v=c&&c.value;if(v&&typeof v==="object"&&"result" in v)v=v.result;const x=typeof v==="number"?v:parseFloat(String(v==null?"":v).replace(/[^0-9.\-]/g,""));if(isFinite(x))pm=x}
     const numAt=c=>{if(!c)return null;const q=ws.findCell(r,c);let v=q&&q.value;if(v&&typeof v==="object"&&"result" in v)v=v.result;const x=typeof v==="number"?v:parseFloat(String(v==null?"":v).replace(/[^0-9.\-]/g,""));return isFinite(x)?x:null};
-    const gpv=numAt(cfg.gp),siv=numAt(cfg.si);
+    const gpv=numAt(cfg.gp),siv=numAt(cfg.si),agv=numAt(cfg.age);
+    let opt="";if(cfg.opt){const q=ws.findCell(r,cfg.opt);let v=q&&q.value;if(v&&typeof v==="object"&&"result" in v)v=v.result;if(v!=null&&typeof v!=="object")opt=String(v).trim()}
     const bd=cfg.bd?dateOf(ws.findCell(r,cfg.bd)):null,st=cfg.st?(strOf(ws.findCell(r,cfg.st))||"").trim():"",tt=key.split(" ");
-    s.rows.push({r,raw:raw.trim(),key,tk:tt.slice().sort().join(" "),fk:tt.slice(0,2).join(" "),toks:new Set(tt),arr:tt,eff,bd,bdk:dk(bd),st,sex,exp:ex,tm,prem:pm,gp:gpv,si:siv});
+    s.rows.push({r,raw:raw.trim(),key,tk:tt.slice().sort().join(" "),fk:tt.slice(0,2).join(" "),toks:new Set(tt),arr:tt,eff,bd,bdk:dk(bd),st,sex,exp:ex,tm,prem:pm,gp:gpv,si:siv,agv,opt});
   }
 }
 function setSheet(s,i){
@@ -3243,6 +3263,122 @@ function matchRows(newRows,pool,acc,rej,fmtD){
   return{rows,skipped,usedK}}
 /* ===== ENGINE END ===== */
 
+/* ---- v4.3.0: age eligibility, premium due and service fee from the commission matrix (plans other than LPPI) ---- */
+const EL={on:false,max:0,fee:0,feeOv:null,prem:[],loaded:false,coops:[],plans:[],busy:false};
+const r2=x=>Math.round((+x+Number.EPSILON)*100)/100;
+const money=x=>x==null||!isFinite(x)?"":(+x).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const ageAt=(b,d)=>{let a=d.getUTCFullYear()-b.getUTCFullYear();const m=d.getUTCMonth()-b.getUTCMonth();if(m<0||(m===0&&d.getUTCDate()<b.getUTCDate()))a--;return a};
+function premFor(n){
+  const P=EL.prem;if(!P.length)return null;
+  const k=norm(n.opt||"");
+  if(!k)return P.length===1?P[0].v:null;
+  let x=P.find(p=>p.k===k);
+  if(!x)x=P.find(p=>p.k&&(p.k.endsWith(" "+k)||k.endsWith(" "+p.k)));
+  if(!x&&P.length===1&&!P[0].k)x=P[0];
+  return x?x.v:null}
+function applyEl(){
+  R.den=0;R.ovr=0;R.noage=0;R.noopt=0;let tp=0,ts=0,tn=0;
+  for(const n of R.rows){
+    n.age=null;n.over=false;n.pd=null;n.sf=null;n.np=null;
+    const d=n.newEff||n.eff;
+    const a=n.bd?ageAt(n.bd,d):(n.agv!=null?Math.round(n.agv):null);
+    n.age=a;
+    if(a==null)R.noage++;else if(EL.max>0&&a>EL.max)n.over=true;
+    if(n.over&&n.status==="New"){
+      n.note="Denied due to age ineligibility: New and overage ("+a+" yrs old, maximum "+EL.max+")"+(n.note?" | "+n.note:"");
+      n.status="Denied";if(n.chg){R.chg--;n.chg=false}n.newEff=null;R.nw--;R.den++;n.pd=0;n.sf=0;n.np=0;continue}
+    if(n.over){R.ovr++;n.note=(n.note?n.note+" | ":"")+"Overage ("+a+" yrs old, maximum "+EL.max+")"}
+    const p=premFor(n);
+    if(p==null){R.noopt++;n.note=(n.note?n.note+" | ":"")+(n.opt?"Unit / option \""+n.opt+"\" not found in the premium list":"Unit / option is blank, so the premium could not be found");continue}
+    const fr=n.over&&EL.feeOv!=null?EL.feeOv:EL.fee;
+    n.pd=r2(p);n.sf=r2(p*fr/100);n.np=r2(n.pd-n.sf);tp+=n.pd;ts+=n.sf;tn+=n.np;
+  }
+  R.tp=r2(tp);R.ts=r2(ts);R.tn=r2(tn)}
+function elHtml(){
+  if(!EL.on||R.den===undefined)return"";
+  let h="";
+  if(!(EL.max>0))h+='<p class="nc-warn">Enter the maximum age (the last eligible age) to detect overage members.</p>';
+  if(!EL.prem.length)h+='<p class="nc-warn">No premium list yet. Press Read matrix or type the premium per unit or option.</p>';
+  h+='<div class="nc-sum"><div><b style="color:#b3261e">'+R.den.toLocaleString()+'</b><span>Denied (age)</span></div><div><b>'+R.ovr.toLocaleString()+'</b><span>Overage allowed</span></div><div><b>'+money(R.tp)+'</b><span>Premium due</span></div><div><b>'+money(R.ts)+'</b><span>Service fee</span></div><div><b>'+money(R.tn)+'</b><span>Net premium due</span></div></div>';
+  if(R.noage)h+='<p class="nc-warn">'+R.noage.toLocaleString()+' member'+(R.noage===1?" has":"s have")+' no birthdate or age, so the age was not checked.</p>';
+  if(R.noopt&&EL.prem.length)h+='<p class="nc-warn">'+R.noopt.toLocaleString()+' member'+(R.noopt===1?"'s":"s'")+' unit / option was not found in the premium list (no premium for them). Check the Unit / option column of the list and the premium lines above.</p>';
+  const dn=R.rows.filter(n=>n.status==="Denied");
+  if(dn.length)h+='<details open><summary>Denied due to age ineligibility ('+dn.length.toLocaleString()+')</summary>'+tbl(["Row","Name","Birthdate","Age","Effectivity","Remarks"],dn.slice(0,CAP).map(n=>"<tr><td>"+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.bd)+"</td><td>"+n.age+"</td><td>"+fmt(n.eff)+"</td><td>"+esc(n.note)+"</td></tr>").join(""))+more(dn.length)+"</details>";
+  const ov=R.rows.filter(n=>n.over&&n.status!=="Denied");
+  if(ov.length)h+='<details><summary>Overage members allowed ('+ov.length.toLocaleString()+')</summary>'+tbl(["Row","Name","Status","Birthdate","Age"],ov.slice(0,CAP).map(n=>"<tr><td>"+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+esc(n.status)+"</td><td>"+fmt(n.bd)+"</td><td>"+n.age+"</td></tr>").join(""))+more(ov.length)+"</details>";
+  const pr=R.rows.filter(n=>n.pd!=null);
+  if(pr.length)h+='<details><summary>Premium due per member ('+pr.length.toLocaleString()+')</summary>'+tbl(["Row","Name","Status","Age","Unit / option","Premium due","Service fee","Net premium due"],pr.slice(0,CAP).map(n=>"<tr><td>"+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+esc(n.status)+"</td><td>"+(n.age==null?"":n.age)+"</td><td>"+esc(n.opt||"")+"</td><td style=\"text-align:right\">"+money(n.pd)+"</td><td style=\"text-align:right\">"+money(n.sf)+"</td><td style=\"text-align:right\">"+money(n.np)+"</td></tr>").join(""))+more(pr.length)+"</details>";
+  return h}
+/* read the matrix text of one plan: maximum age, service fee and the fixed premium per unit / option (best effort; the values stay editable) */
+function parseMx(F){
+  const o={max:0,fee:null,feeOv:null,prem:[]},seen=new Set(),num=s=>parseFloat(String(s).replace(/,/g,""));
+  const addP=(l,v)=>{if(!(v>=10))return;const k=norm(l),q=k+"|"+v;if(seen.has(q))return;seen.add(q);o.prem.push({k,v,l})};
+  for(const f of F){
+    const L=String(f[0]).replace(/\s*\[col [A-Z]+\]$/,"").toUpperCase(),T=String(f[1]);
+    if(/SERVICE FEE|\bCSF\b/.test(L)){
+      const m=T.match(/(\d+(?:\.\d+)?)\s*%/)||T.match(/^\s*(\d+(?:\.\d+)?)\s*$/);
+      if(m){const v=num(m[1]);if(v>0&&v<=60){if(/OVERAGE/.test(L)){if(o.feeOv==null)o.feeOv=v}else if(o.fee==null)o.fee=v}}
+    }
+    if(!o.max&&(/\bAGE\b|ENTRY|EXIT|OVERAGE/.test(L)||/EXIT AGE|MAXIMUM AGE/i.test(T))){
+      for(const m of T.matchAll(/\b(\d{1,2})\s*(?:-|to|\u2013|\u2014)\s*(\d{2})\b/gi)){if(+m[1]<=21&&+m[2]>=40&&+m[2]<=99){o.max=+m[2];break}}
+      if(!o.max){const m=T.match(/(?:exit|maximum|max\.?|up to|until|not exceeding)\s*(?:age)?[^\d]{0,14}(\d{2})\b/i);if(m&&+m[1]>=40&&+m[1]<=99)o.max=+m[1]}
+    }
+    if(/UNIT|OPTION|PLAN|PACKAGE|PREMIUM|CONTRIBUTION/.test(L)&&!/SERVICE FEE|COMMISSION/.test(L)){
+      const mm=T.match(/^\s*(?:\u20b1|PHP|P\.?)?\s*([\d,]+(?:\.\d{1,2})?)\s*(?:\/?\s*(?:per|a)\s*\w+.*)?$/i);
+      if(mm){if(/UNIT|OPTION|PACKAGE|PLAN/.test(L))addP(L.replace(/PREMIUM|RATE|AMOUNT/g,"").replace(/[-\u2013\s]+$/,"").replace(/\s+/g," ").trim(),num(mm[1]));else addP("",num(mm[1]))}
+    }
+    T.split(/\n|;/).forEach(line=>{const m=line.match(/^\s*[*\u2022\-]?\s*((?:unit|option|plan|package|class|level)\s*[A-Za-z0-9.]{1,6})\s*[-:=\u2013\u2014)]*\s*(?:\u20b1|php|p\.?)?\s*([\d,]+(?:\.\d{1,2})?)/i);if(m)addP(m[1].trim(),num(m[2]))});
+  }
+  if(o.prem.some(p=>p.k))o.prem=o.prem.filter(p=>p.k);
+  return o}
+function readEl(){
+  EL.on=$("#ncelon").checked;
+  EL.max=Math.max(0,Math.round(+$("#ncelmax").value)||0);
+  EL.fee=Math.max(0,+$("#ncelfee").value||0);
+  const fo=$("#ncelfeeov").value.trim();EL.feeOv=fo===""?null:Math.max(0,+fo||0);
+  EL.prem=[];
+  $("#ncelprem").value.split(/\n/).forEach(l=>{l=l.trim();if(!l)return;const m=l.match(/^(?:(.*?)\s*[=:\t]\s*)?(?:\u20b1|php|p\.?)?\s*([\d,]+(?:\.\d+)?)\s*$/i);if(m){const v=parseFloat(m[2].replace(/,/g,""));if(v>0)EL.prem.push({k:norm(m[1]||""),v,l:(m[1]||"").trim()})}})}
+const elst=(t,err)=>{const e=$("#ncelst");e.textContent=t;e.className=err?"err":"nc-mut"};
+const mxcall=async(a,o)=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),90000);try{const r=await fetch(DIR_API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({action:a,key:DIR_KEY,token:AUTH.tok},o)),signal:ac.signal});return await r.json()}catch(e){return null}finally{clearTimeout(t)}};
+const mxFail=r=>!r?"No answer from Google Apps Script (slow or blocked). Try again.":r.error==="auth"?"Please log in again.":r.error==="action"?"Update the Google Apps Script to the latest version and deploy a new version.":"Could not read the commission matrix"+(r.detail?": "+r.detail:".");
+async function loadIdx(){
+  if(EL.busy)return;EL.busy=true;elst("Loading the cooperatives from the commission matrix…");
+  const r=await mxcall("mcindex",{force:false});EL.busy=false;
+  if(!r||!r.ok){elst(mxFail(r),1);return}
+  EL.plans=r.plans.map(p=>p.tab);EL.coops=r.coops;EL.loaded=true;
+  $("#ncelcl").innerHTML=r.coops.filter(c=>c[2].some(i=>!/^LPPI\b/i.test(EL.plans[i]))).map(c=>'<option value="'+esc(c[0])+'">').join("");
+  elst("Matrix loaded: "+r.coops.length.toLocaleString()+" cooperatives. Pick the cooperative and the plan.")}
+const elCoop=()=>{const nm=norm($("#ncelcoop").value);return nm?EL.coops.find(x=>norm(x[0])===nm):null};
+function planOpts(){
+  const c=elCoop(),sel=$("#ncelplan"),keep=sel.value;
+  const tabs=c?c[2].map(i=>EL.plans[i]).filter(t=>!/^LPPI\b/i.test(t)):[];
+  sel.innerHTML=tabs.length?tabs.map(t=>"<option>"+esc(t)+"</option>").join(""):'<option value="">(pick a cooperative)</option>';
+  if(tabs.indexOf(keep)>=0)sel.value=keep}
+async function readMx(){
+  if(!EL.loaded){await loadIdx();if(!EL.loaded)return}
+  const c=elCoop();if(!c){elst("Choose a cooperative from the list.",1);return}
+  const tab=$("#ncelplan").value;if(!tab){elst("This cooperative has no plan tab other than LPPI in the matrix.",1);return}
+  elst("Reading "+c[0]+" ("+tab+") from the matrix…");
+  const r=await mxcall("mccoop",{name:c[0]});
+  if(!r||!r.ok){elst(mxFail(r),1);return}
+  const pl=(r.plans||[]).find(p=>p.tab===tab);if(!pl||!pl.rows.length){elst("No row was found for this cooperative on the "+tab+" tab.",1);return}
+  const F=[];pl.rows.forEach(rw=>rw.f.forEach(x=>F.push(x)));
+  const p=parseMx(F);
+  if(p.max)$("#ncelmax").value=p.max;
+  if(p.fee!=null)$("#ncelfee").value=p.fee;
+  $("#ncelfeeov").value=p.feeOv!=null?p.feeOv:"";
+  if(p.prem.length)$("#ncelprem").value=p.prem.map(x=>(x.l?x.l+" = ":"")+x.v.toFixed(2)).join("\n");
+  $("#ncelraw").innerHTML='<details style="margin-top:8px"><summary>What the matrix says for this plan ('+F.length+' field'+(F.length===1?"":"s")+')</summary><div class="nc-wrap"><table><tr><th>Column</th><th>Text</th></tr>'+F.slice(0,60).map(x=>"<tr><td>"+esc(x[0])+'</td><td style="white-space:pre-wrap">'+esc(String(x[1]).slice(0,700))+"</td></tr>").join("")+"</table></div></details>";
+  readEl();
+  const got=[];got.push(p.max?"maximum age "+p.max:"maximum age not found");got.push(p.fee!=null?"service fee "+p.fee+"%":"service fee not found");got.push(p.prem.length?p.prem.length+" premium line"+(p.prem.length===1?"":"s"):"premium not found");
+  elst("Read from the matrix ("+c[0]+", "+tab+"): "+got.join(", ")+". Check the values below and correct anything that is missing or wrong.",!(p.max&&p.fee!=null&&p.prem.length));
+  compute();render()}
+{
+  $("#ncelon").onchange=()=>{$("#ncelbox").hidden=!$("#ncelon").checked;readEl();if(EL.on&&!EL.loaded)loadIdx();compute();render()};
+  ["#ncelmax","#ncelfee","#ncelfeeov","#ncelprem"].forEach(s=>$(s).addEventListener("change",()=>{readEl();compute();render()}));
+  $("#ncelcoop").addEventListener("input",planOpts);$("#ncelcoop").addEventListener("change",planOpts);
+  $("#ncelrd").onclick=readMx}
+
 /* ---- the check ---- */
 /* v3.0.268: a previous coverage under 12 months does not make a Renewal; a coverage that ended before the previous year (lapsed) makes the member Reinstated */
 const addM=(d,n)=>{const dim=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n+1,0)).getUTCDate();return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n,Math.min(d.getUTCDate(),dim)))};
@@ -3268,6 +3404,7 @@ function compute(){
   const dups=[...g.values()].filter(a=>a.length>1);
   const nin=[];PREV.forEach(s=>s.rows.forEach(p=>{if(!/denied/i.test(p.st)&&!usedK.has(p.key))nin.push(p)}));
   R={rows,skipped,ren,nw,rein,chg,dups,nin,yf,poss:rows.filter(n=>n.how!=="Exact name"&&n.cands.length),auto:rows.filter(n=>n.m&&n.sim)};
+  if(EL.on)applyEl();
 }
 function autoYear(){
   if(!yearAuto||!NEW)return;
@@ -3283,7 +3420,7 @@ function card(s,id){
   const sh=wsl.length>1?'<label class="nc-f"><span>Sheet</span><select data-s="'+id+'" data-k="sheet">'+wsl.map((w,i)=>'<option value="'+i+'"'+(i===s.sheet?" selected":"")+">"+esc(w.name)+"</option>").join("")+"</select></label>":"";
   const bad=!s.cfg.name||!s.cfg.eff;
   return '<div class="nc-file"><div class="nc-fh"><span><b>'+esc(s.name)+'</b> <span class="nc-mut">&middot; '+s.rows.length.toLocaleString()+' member'+(s.rows.length===1?"":"s")+' found</span></span><button type="button" data-rm="'+id+'">Remove</button></div>'
-   +(s.cfg.parts&&s.cfg.parts[0]===s.cfg.name&&s.cfg.parts.length>1?'<div class="nc-mut" style="margin-top:6px">Name read from columns '+s.cfg.parts.map(colLetter).join(", ")+" (last name, first name, middle name"+(s.cfg.parts.length>3?", suffix":"")+"). Matching ignores a middle name written as an initial.</div>":"")+'<div class="nc-cols">'+sh+f("name","Name column",s.cfg.name,"Choose…")+f("eff","Effectivity column",s.cfg.eff,"Choose…")+f("bd","Birthdate column (optional)",s.cfg.bd,"(none)")+f("sx","Gender column (optional)",s.cfg.sx,"(none)")+(s.role==="n"?f("prem","Premium paid column (optional)",s.cfg.prem,"(none)")+f("gp","Gross premium column (optional)",s.cfg.gp,"(none)")+f("si","Sum insured column (optional)",s.cfg.si,"(none)"):"")+(s.role==="n"?f("st","Status column",s.cfg.st,"(add a new column)"):f("exp","Expiry column (optional)",s.cfg.exp,"(none)")+f("term","Term column (optional)",s.cfg.term,"(none)"))+"</div>"
+   +(s.cfg.parts&&s.cfg.parts[0]===s.cfg.name&&s.cfg.parts.length>1?'<div class="nc-mut" style="margin-top:6px">Name read from columns '+s.cfg.parts.map(colLetter).join(", ")+" (last name, first name, middle name"+(s.cfg.parts.length>3?", suffix":"")+"). Matching ignores a middle name written as an initial.</div>":"")+'<div class="nc-cols">'+sh+f("name","Name column",s.cfg.name,"Choose…")+f("eff","Effectivity column",s.cfg.eff,"Choose…")+f("bd","Birthdate column (optional)",s.cfg.bd,"(none)")+f("sx","Gender column (optional)",s.cfg.sx,"(none)")+(s.role==="n"?f("prem","Premium paid column (optional)",s.cfg.prem,"(none)")+f("gp","Gross premium column (optional)",s.cfg.gp,"(none)")+f("si","Sum insured column (optional)",s.cfg.si,"(none)")+f("opt","Unit / option column (optional)",s.cfg.opt,"(none)"):"")+(s.role==="n"?f("st","Status column",s.cfg.st,"(add a new column)"):f("exp","Expiry column (optional)",s.cfg.exp,"(none)")+f("term","Term column (optional)",s.cfg.term,"(none)"))+"</div>"
    +(bad?'<div class="nc-warn">Choose the Name column and the Effectivity column to find the members.</div>':(!s.rows.length?'<div class="nc-warn">No member with a name and an effectivity date was found on this sheet.</div>':""))+"</div>";
 }
 const tbl=(head,body)=>'<div class="nc-wrap"><table><tr>'+head.map(h=>"<th>"+h+"</th>").join("")+"</tr>"+body+"</table></div>";
@@ -3300,6 +3437,7 @@ function render(){
   else{
     h='<h2>Result</h2><div class="nc-sum"><div><b>'+R.rows.length.toLocaleString()+"</b><span>Members checked</span></div><div><b class=\"nc-ren\">"+R.ren.toLocaleString()+"</b><span>Renewal</span></div><div><b class=\"nc-new\">"+R.nw.toLocaleString()+"</b><span>New</span></div>"+(R.rein?"<div><b>"+R.rein.toLocaleString()+"</b><span>Reinstated</span></div>":"")+"<div><b>"+R.chg.toLocaleString()+"</b><span>Effectivity dates changed</span></div>"+(R.skipped.length?"<div><b>"+R.skipped.length.toLocaleString()+"</b><span>Rows left unchanged</span></div>":"")+"</div>";
     if(R.skipped.length)h+='<p class="nc-mut">Rows left unchanged have another Status (for example Denied or Reinstated).</p>';
+    h+=elHtml();
     const ps=R.poss;
     if(ps.length){
       let body="";let k=0;
@@ -3407,10 +3545,12 @@ async function dlChecked(){
       try{if(nh&&nh.style)hc.style=JSON.parse(JSON.stringify(nh.style))}catch(e){}
       ws.getColumn(sc).width=12;
     }
-    let typed=0;
+    let typed=0,ec0=0;
+    if(EL.on){ec0=Math.max(ws.columnCount,sc)+1;["AGE","PREMIUM DUE","SERVICE FEE","NET PREMIUM DUE"].forEach((t,i)=>{const hc=ws.getCell(cfg.hr,ec0+i);hc.value=t;try{const nh=ws.findCell(cfg.hr,cfg.name);if(nh&&nh.style)hc.style=JSON.parse(JSON.stringify(nh.style))}catch(e){}ws.getColumn(ec0+i).width=i?16:8})}
     const isF=v=>!!v&&typeof v==="object"&&("formula" in v||"sharedFormula" in v);
     for(const n of R.rows){
       ws.getCell(n.r,sc).value=n.status;
+      if(EL.on){ws.getCell(n.r,ec0).value=n.age==null?null:n.age;[n.pd,n.sf,n.np].forEach((v,i)=>{const c=ws.getCell(n.r,ec0+1+i);c.value=v==null?null:v;try{c.numFmt="#,##0.00"}catch(e){}})}
       if(n.chg){
         const ec=ws.getCell(n.r,cfg.eff),wasDate=ec.value instanceof Date||(ec.value&&ec.value.result instanceof Date);
         ec.value=n.newEff;if(!wasDate){try{ec.numFmt="mm/dd/yyyy"}catch(e){}}
@@ -3419,7 +3559,7 @@ async function dlChecked(){
     }
     wb.calcProperties=Object.assign(wb.calcProperties||{},{fullCalcOnLoad:true});
     const buf=await wb.xlsx.writeBuffer();
-    await send(s.base+"_CHECKED.xlsx",new Blob([buf],{type:XT}),": "+R.ren.toLocaleString()+" Renewal, "+R.nw.toLocaleString()+" New, "+(R.rein?R.rein.toLocaleString()+" Reinstated, ":"")+R.chg.toLocaleString()+" effectivity dates changed."+(typed?" Age, Expiry or Term are typed values (not formulas) on "+typed.toLocaleString()+" changed row"+(typed===1?"":"s")+", so they were not recalculated.":""));
+    await send(s.base+"_CHECKED.xlsx",new Blob([buf],{type:XT}),": "+R.ren.toLocaleString()+" Renewal, "+R.nw.toLocaleString()+" New, "+(R.den?R.den.toLocaleString()+" Denied, ":"")+(R.rein?R.rein.toLocaleString()+" Reinstated, ":"")+R.chg.toLocaleString()+" effectivity dates changed."+(typed?" Age, Expiry or Term are typed values (not formulas) on "+typed.toLocaleString()+" changed row"+(typed===1?"":"s")+", so they were not recalculated.":""));
   }catch(err){status("Couldn’t build the download. The workbook may be too large for this browser.",1)}
 }
 const mf=s=>/^male$/i.test(s||"")?"M":/^female$/i.test(s||"")?"F":(s||"");
@@ -3427,9 +3567,10 @@ async function dlReport(){
   if(!R)return;
   try{
     const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Check report");
-    ws.columns=[["NO",6],["MEMBER NAME",36],["BIRTHDATE",12],["GENDER",9],["ROW IN NEW LIST",10],["STATUS",11],["EFFECTIVITY IN NEW LIST",14],["PREVIOUS EFFECTIVITY",14],["EFFECTIVITY RESULT",14],["SUM INSURED",16],["GROSS PREMIUM",14],["PREMIUM PAID",14],["PREVIOUS LIST",22],["MATCH",26],["REMARKS",48]].map(a=>({header:a[0],width:a[1]}));
-    R.rows.forEach((n,i)=>ws.addRow([i+1,n.raw,n.bd||null,mf(n.sex||(n.m&&n.m.sex)||""),n.r,n.status,n.eff,n.m?n.m.eff:null,n.newEff||n.eff,n.si==null?null:n.si,n.gp==null?null:n.gp,n.prem==null?null:n.prem,n.m?arOf(PREV[n.m.src].name):"",n.how||"Not in a previous list",n.note||""]));
+    ws.columns=[["NO",6],["MEMBER NAME",36],["BIRTHDATE",12],["GENDER",9],["ROW IN NEW LIST",10],["STATUS",11],["EFFECTIVITY IN NEW LIST",14],["PREVIOUS EFFECTIVITY",14],["EFFECTIVITY RESULT",14],["SUM INSURED",16],["GROSS PREMIUM",14],["PREMIUM PAID",14],["PREVIOUS LIST",22],["MATCH",26],["REMARKS",48]].concat(EL.on?[["AGE",8],["PREMIUM DUE",14],["SERVICE FEE",14],["NET PREMIUM DUE",16]]:[]).map(a=>({header:a[0],width:a[1]}));
+    R.rows.forEach((n,i)=>ws.addRow([i+1,n.raw,n.bd||null,mf(n.sex||(n.m&&n.m.sex)||""),n.r,n.status,n.eff,n.m?n.m.eff:null,n.newEff||n.eff,n.si==null?null:n.si,n.gp==null?null:n.gp,n.prem==null?null:n.prem,n.m?arOf(PREV[n.m.src].name):"",n.how||"Not in a previous list",n.note||""].concat(EL.on?[n.age==null?null:n.age,n.pd,n.sf,n.np]:[])));
     [3,7,8,9].forEach(c=>{ws.getColumn(c).numFmt="mm/dd/yyyy"});[10,11,12].forEach(c=>{ws.getColumn(c).numFmt="#,##0.00"});
+    if(EL.on){[17,18,19].forEach(c=>{ws.getColumn(c).numFmt="#,##0.00"});const tr=ws.addRow(["","TOTAL",null,null,null,null,null,null,null,null,null,null,null,null,"",null,R.tp,R.ts,R.tn]);tr.font={bold:true}}
     ws.getRow(1).font={bold:true};ws.views=[{state:"frozen",ySplit:1}];
     const rv=wb.addWorksheet("Review");
     rv.columns=[["TYPE",34],["NAME",36],["ROW / LIST",22],["DETAIL",50]].map(a=>({header:a[0],width:a[1]}));
@@ -3438,6 +3579,7 @@ async function dlReport(){
     R.yf.forEach(n=>rv.addRow(["New member, effectivity year is not "+year,n.raw,"Row "+n.r,fmt(n.eff)+(n.newEff?" becomes "+fmt(n.newEff):"")]));
     R.auto.forEach(n=>rv.addRow(["Renewal by similar name - please review",n.raw,"Row "+n.r,n.m.raw+" in "+arOf(PREV[n.m.src].name)+", effectivity "+fmt(n.m.eff)+" - "+n.sim.why+" ("+n.sim.bn+")"]));
     R.nin.forEach(p=>rv.addRow(["In the previous list only",p.raw,arOf(PREV[p.src].name),"Effectivity "+fmt(p.eff)]));
+    (R.dl||R.rows.filter(n=>n.status==="Denied")).forEach(n=>rv.addRow(["Denied due to age ineligibility",n.raw,"Row "+n.r,n.note]));
     rv.getRow(1).font={bold:true};
     const buf=await wb.xlsx.writeBuffer();
     await send(NEW.base+"_CHECK_REPORT.xlsx",new Blob([buf],{type:XT}),": "+R.rows.length.toLocaleString()+" members.");

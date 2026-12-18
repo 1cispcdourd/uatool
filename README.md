@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v4.2.23
+**Current version:** v4.3.0
 
 ## Tools
 
@@ -37,6 +37,7 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - **Copy IA** (premium amount indicated in D.S, taken from the Life summary total, change it to the deposit slip amount if different) and **Copy LPPI and LPPI FICA** (the LIFE and FICA amounts for column IR). **Copy all branches** works only when all 17 branches are loaded.
    - The sum of the premiums read is compared with the Life summary total, and shown as matches or differs. SIP, GYRT and IBLISS lists are not read. Each file is read in the browser; SheetJS is loaded from jsDelivr the first time.
 4. **Name Checker (v3.0.223, split names and middle initials v3.0.225):** compares the new coverage list with the previous coverage list(s) of the same cooperative. You can add **several current lists**; pick which result to show, and use **Download all checked lists** / **Download all check reports** for every list at once. Upload the new list (`.xlsx`, `.xlsm`) and one or more previous lists. A name found in a previous list becomes **Renewal** and its Effectivity date is the previous effectivity date with the year changed to the **year of coverage** (the newest effectivity year in the new list; it can be changed). A name not found becomes **New** and keeps its Effectivity date. Download the checked list (`_CHECKED.xlsx`, a copy of the new list with the Status and Effectivity columns filled; Age, Expiry and Term follow when they are formulas) and a check report (every member with the match found, plus the review lists). It runs in the browser; the files never leave the computer. Old `.xls` files must be saved as `.xlsx` first.
+   - **Age eligibility and premium (v4.3.0, plans other than LPPI):** tick *Check age eligibility, premium due and service fee*, pick the **Cooperative** and the **Plan** (the LPPI tab is not offered) and press **Read matrix**. The tool reads the plan tab of the saved commission matrix and fills the maximum age, the service fee % and the fixed premium per unit or option; these are best-effort readings of the matrix text, so check them and correct anything wrong (one line each, `Unit 1 = 150.00`). The age is counted on the effectivity date (birthdate, or the Age column when there is no birthdate). A **New** member who is overage becomes **Denied** (this includes a last coverage more than 3 years back), with no premium; Renewal and Reinstated overage members stay and are listed. Each member gets **AGE, PREMIUM DUE, SERVICE FEE and NET PREMIUM DUE** (net = premium less service fee) in the checked list and the check report (with a TOTAL row). The premium is found with the **Unit / option column** of the new list (choose it on the list card). The settings are not kept after a page refresh.
    - Names match ignoring capitals, commas, dots and extra spaces. If a name is in more than one previous list, the latest previous effectivity date is used. Rows whose Status is something else (Denied, Reinstated) are left alone; Denied members of a previous list do not count.
    - The header row, Name, Effectivity, Birthdate and Status columns are found by their header names and can be changed in the file boxes.
    - **Review lists:** possible matches (same birthdate and similar name, same words in another order, or same surname and first name with another middle name; tick the ones that are the same person to make them Renewal), names listed more than once in the new list, New members whose effectivity year is not the year of coverage (optional tick to change the year), and previous members not in the new list.
@@ -48,6 +49,8 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Values are shown exactly as the Google Sheet displays them (percent signs, dates). Empty cells are left out. Header labels come from the sheet, so new columns appear without changing the page. Columns are matched by the header row (NAME OF COOPERATIVE) of each tab, so a new plan tab is picked up too; hidden tabs are ignored.
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+
+**v4.3.0:** Name Checker: age eligibility, premium due, service fee and net premium due for plans other than LPPI, read from the commission matrix (Cooperative + Plan, Unit / option column). New and overage = Denied. No Apps Script change.
 
 **v4.2.23:** Refund request form (PR): NET REFUND and NET OVER(UNDER) use the net payable after offset; without an offset they use the net premium refund as before. No Apps Script change.
 
