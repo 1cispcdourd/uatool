@@ -796,8 +796,8 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
   <ul>
     <li>A name matches when the words are the same, ignoring capital letters, commas, dots and extra spaces (for example &ldquo;Abad, Danica P.&rdquo; and &ldquo;ABAD DANICA P&rdquo; are the same name).</li>
     <li><b>Renewal:</b> the name is in a previous list. The Status is set to Renewal and the Effectivity date becomes the previous effectivity date with the year changed to the year of coverage. If the name is in more than one previous list, the latest previous coverage is used (its effectivity date).</li>
-    <li><b>Reinstated:</b> the member is not in the previous year's list but only in an older one (a lapse of a year or more, by the effectivity year of the latest coverage), so it is not a Renewal. The Status is set to Reinstated and the Effectivity date is not changed.</li>
-    <li><b>Still New:</b> if the latest previous coverage was under 12 months (Expiry or Term column of the previous list), the member is still New. A previous list without an Expiry or Term column is read as a 12-month coverage.</li>
+    <li><b>Reinstated:</b> the member is not in the previous year's list but only in an older one (a lapse of a year or more, up to 3 years, by the effectivity year of the latest coverage), so it is not a Renewal. The Status is set to Reinstated and the Effectivity date is not changed.</li>
+    <li><b>Still New:</b> if the latest previous coverage is more than 3 years back (by its effectivity year), the member is New. Also if it was under 12 months (Expiry or Term column of the previous list), the member is still New. A previous list without an Expiry or Term column is read as a 12-month coverage.</li>
     <li><b>New:</b> the name is in no previous list. The Status is set to New and its Effectivity date is not changed (unless you tick the option above).</li>
     <li>Rows whose Status is something else (Denied, Reinstated and so on) are left alone, and Denied members in a previous list do not count as previous coverage.</li>
     <li><b>Checked like a person would:</b> names that are not written exactly the same are still compared with the birthdate. The same person is recognized when the middle name is an initial or missing, the extension (Jr., Sr., III) is missing in one list, the surname and first name are interchanged, a word has a spelling slip (for example Rhyl and Ryl), &ldquo;Ma.&rdquo; is written for Maria, &ldquo;Dela Cruz&rdquo; is written together or apart, or a married member&rsquo;s surname changed (her old surname is now her middle name, or the same first name has the same birthdate). A birthdate with a typing slip (one digit off, two digits swapped, day and month swapped) still counts as the same birthdate.</li>
@@ -2807,7 +2807,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.2.19";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.2.21";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3247,7 +3247,7 @@ const addM=(d,n)=>{const dim=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(
 const prevMonths=p=>p.exp&&p.exp>p.eff?Math.round((p.exp-p.eff)/864e5/(365/12)):(p.tm?p.tm:null);
 function classify(p){
   const mo=prevMonths(p);if(mo!==null&&mo<12)return"short";
-  return year-p.eff.getUTCFullYear()<=1?"renew":"lapsed"}
+  const d=year-p.eff.getUTCFullYear();return d<=1?"renew":d>3?"old":"lapsed"}
 function compute(){
   R=null;
   if(!NEW||!PREV.length)return;
@@ -3259,7 +3259,7 @@ function compute(){
     n.note="";const kd=n.m?classify(n.m):"";
     if(n.m&&kd==="renew"){n.status="Renewal";n.newEff=withYear(n.m.eff,year);ren++}
     else if(n.m&&kd==="lapsed"){n.status="Reinstated";n.newEff=null;rein++;n.note="Lapsed: not in the previous year ("+(year-1)+"), last coverage "+fmt(n.m.eff)}
-    else{if(kd==="short")n.note="Previous coverage "+fmt(n.m.eff)+" was under 12 months";n.status="New";n.newEff=null;nw++;if(n.eff.getUTCFullYear()!==year){yf.push(n);if(fixNew)n.newEff=withYear(n.eff,year)}}
+    else{if(kd==="short")n.note="Previous coverage "+fmt(n.m.eff)+" was under 12 months";if(kd==="old")n.note="New - lapsed from more than 3 years from previous (last coverage "+fmt(n.m.eff)+")";n.status="New";n.newEff=null;nw++;if(n.eff.getUTCFullYear()!==year){yf.push(n);if(fixNew)n.newEff=withYear(n.eff,year)}}
     n.chg=!!n.newEff&&dk(n.newEff)!==dk(n.eff);if(n.chg)chg++;
   }
   const g=new Map();rows.forEach(n=>addTo(g,n.key,n));
@@ -3425,8 +3425,8 @@ async function dlReport(){
   if(!R)return;
   try{
     const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Check report");
-    ws.columns=[["NO",6],["MEMBER NAME",36],["BIRTHDATE",12],["GENDER",9],["ROW IN NEW LIST",10],["STATUS",11],["EFFECTIVITY IN NEW LIST",14],["PREVIOUS EFFECTIVITY",14],["EFFECTIVITY RESULT",14],["SUM INSURED",16],["GROSS PREMIUM",14],["PREMIUM PAID",14],["PREVIOUS LIST",22],["MATCH",26]].map(a=>({header:a[0],width:a[1]}));
-    R.rows.forEach((n,i)=>ws.addRow([i+1,n.raw,n.bd||null,mf(n.sex||(n.m&&n.m.sex)||""),n.r,n.status,n.eff,n.m?n.m.eff:null,n.newEff||n.eff,n.si==null?null:n.si,n.gp==null?null:n.gp,n.prem==null?null:n.prem,n.m?arOf(PREV[n.m.src].name):"",(n.how||"Not in a previous list")+(n.note?" | "+n.note:"")]));
+    ws.columns=[["NO",6],["MEMBER NAME",36],["BIRTHDATE",12],["GENDER",9],["ROW IN NEW LIST",10],["STATUS",11],["EFFECTIVITY IN NEW LIST",14],["PREVIOUS EFFECTIVITY",14],["EFFECTIVITY RESULT",14],["SUM INSURED",16],["GROSS PREMIUM",14],["PREMIUM PAID",14],["PREVIOUS LIST",22],["MATCH",26],["REMARKS",48]].map(a=>({header:a[0],width:a[1]}));
+    R.rows.forEach((n,i)=>ws.addRow([i+1,n.raw,n.bd||null,mf(n.sex||(n.m&&n.m.sex)||""),n.r,n.status,n.eff,n.m?n.m.eff:null,n.newEff||n.eff,n.si==null?null:n.si,n.gp==null?null:n.gp,n.prem==null?null:n.prem,n.m?arOf(PREV[n.m.src].name):"",n.how||"Not in a previous list",n.note||""]));
     [3,7,8,9].forEach(c=>{ws.getColumn(c).numFmt="mm/dd/yyyy"});[10,11,12].forEach(c=>{ws.getColumn(c).numFmt="#,##0.00"});
     ws.getRow(1).font={bold:true};ws.views=[{state:"frozen",ySplit:1}];
     const rv=wb.addWorksheet("Review");
