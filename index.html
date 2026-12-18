@@ -2831,7 +2831,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.11";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.12";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3061,7 +3061,7 @@ dz.addEventListener('drop',e=>{if(e.dataTransfer.files[0])load(e.dataTransfer.fi
 /* ===== Name Checker (v3.0.223, v3.0.225 split names + middle initial, v3.0.226 middle name missing, v3.0.227 human-like matching): previous list vs new list -> Renewal / New + effectivity year ===== */
 (function(){
 const $=s=>document.querySelector("#ncApp "+s),esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let NEW=null,NEWS=[],cur=0,PREV=[],year=0,yearAuto=true,fixNew=false,acc=new Set(),rej=new Set(),R=null,tok="",tileSel="",tileN=300;
+let NEW=null,NEWS=[],cur=0,PREV=[],year=0,yearAuto=true,fixNew=false,acc=new Set(),rej=new Set(),R=null,tok="",tileSel="",tileN=300,OPENS=new Set();
 const CAP=300;
 /* v3.0.268: several current lists; NEW is the one shown, each list keeps its own accepted / rejected matches */
 const pick=i=>{cur=NEWS.length?Math.max(0,Math.min(i,NEWS.length-1)):0;NEW=NEWS[cur]||null;acc=NEW?NEW.acc:new Set();rej=NEW?NEW.rej:new Set()};
@@ -3505,20 +3505,20 @@ function render(){
     if(ps.length){
       let body="";let k=0;
       for(const n of ps){for(const c of n.cands){if(k++>=CAP)break;body+='<tr><td><input type="checkbox" data-pa="'+esc(c.ck)+'" data-n="'+n.r+'"'+(acc.has(c.ck)?" checked":"")+' aria-label="Treat '+esc(n.raw)+' as Renewal"></td><td>'+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.bd)+"</td><td>"+esc(c.p.raw)+"</td><td>"+fmt(c.p.bd)+"</td><td>"+esc(arOf(PREV[c.p.src].name))+"</td><td>"+fmt(c.p.eff)+"</td><td>"+esc(c.why)+" ("+c.bdn+")</td></tr>"}}
-      h+='<details open><summary>Possible matches to check ('+ps.length.toLocaleString()+' new name'+(ps.length===1?"":"s")+')</summary><p class="nc-mut" style="margin-top:8px">These names were not found exactly but look like a previous member. Tick the ones that are the same person; they become Renewal.</p>'+tbl(["Renewal?","Row","Name in new list","Birthdate","Name in previous list","Birthdate","Previous list","Prev. effectivity","Why"],body)+more(ps.reduce((a,n)=>a+n.cands.length,0))+"</details>";
+      h+='<details data-dk="poss"'+(OPENS.has("poss")?" open":"")+'><summary>Possible matches to check ('+ps.length.toLocaleString()+' new name'+(ps.length===1?"":"s")+')</summary><p class="nc-mut" style="margin-top:8px">These names were not found exactly but look like a previous member. Tick the ones that are the same person; they become Renewal.</p>'+tbl(["Renewal?","Row","Name in new list","Birthdate","Name in previous list","Birthdate","Previous list","Prev. effectivity","Why"],body)+more(ps.reduce((a,n)=>a+n.cands.length,0))+"</details>";
     }
     if(R.auto.length){
       const rb=R.auto.slice(0,CAP).map(n=>'<tr><td><input type="checkbox" data-ra="'+esc(n.sim.rk)+'" checked aria-label="Keep '+esc(n.raw)+' as Renewal"></td><td>'+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.bd)+"</td><td>"+esc(mf(n.sex))+"</td><td>"+esc(n.m.raw)+"</td><td>"+fmt(n.m.bd)+"</td><td>"+esc(mf(n.m.sex))+"</td><td>"+esc(arOf(PREV[n.m.src].name))+"</td><td>"+fmt(n.m.eff)+"</td><td>"+esc(n.sim.why)+" ("+esc(n.sim.bn)+")</td></tr>").join("");
-      h+='<details open><summary>Renewals found by comparing names like a person would ('+R.auto.length.toLocaleString()+")</summary><p class=\"nc-mut\" style=\"margin-top:8px\">These are Renewal because the name and birthdate point to the same person even though the name is not written exactly the same (middle initial, missing middle name or extension, interchanged names, changed surname, spelling slip, birthdate typing slip). Untick any that is a different person; it goes back to the possible matches.</p>"+tbl(["Renewal?","Row","Name in new list","Birthdate","Gender","Name in previous list","Birthdate","Gender","Previous list","Prev. effectivity","Why"],rb)+more(R.auto.length)+"</details>"
+      h+='<details data-dk="auto"'+(OPENS.has("auto")?" open":"")+'><summary>Renewals found by comparing names like a person would ('+R.auto.length.toLocaleString()+")</summary><p class=\"nc-mut\" style=\"margin-top:8px\">These are Renewal because the name and birthdate point to the same person even though the name is not written exactly the same (middle initial, missing middle name or extension, interchanged names, changed surname, spelling slip, birthdate typing slip). Untick any that is a different person; it goes back to the possible matches.</p>"+tbl(["Renewal?","Row","Name in new list","Birthdate","Gender","Name in previous list","Birthdate","Gender","Previous list","Prev. effectivity","Why"],rb)+more(R.auto.length)+"</details>"
     }
     const rl=R.rows.filter(n=>n.status==="Reinstated"&&n.m);
     if(rl.length){
       const rrb=rl.slice(0,CAP).map(n=>"<tr><td>"+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.bd)+"</td><td>"+esc(n.m.raw)+"</td><td>"+esc(arOf(PREV[n.m.src].name))+"</td><td>"+fmt(n.m.eff)+"</td><td>"+esc(n.how||"")+"</td></tr>").join("");
-      h+='<details open><summary>Reinstated members ('+rl.length.toLocaleString()+')</summary><p class="nc-mut" style="margin-top:8px">These were found in a previous list, but their latest coverage is not in the previous year ('+(year-1)+'), so they are Reinstated and not Renewal. Their effectivity date is not changed.</p>'+tbl(["Row","Name in new list","Birthdate","Name in previous list","Previous list","Prev. effectivity","Match"],rrb)+more(rl.length)+"</details>";
+      h+='<details data-dk="rein"'+(OPENS.has("rein")?" open":"")+'><summary>Reinstated members ('+rl.length.toLocaleString()+')</summary><p class="nc-mut" style="margin-top:8px">These were found in a previous list, but their latest coverage is not in the previous year ('+(year-1)+'), so they are Reinstated and not Renewal. Their effectivity date is not changed.</p>'+tbl(["Row","Name in new list","Birthdate","Name in previous list","Previous list","Prev. effectivity","Match"],rrb)+more(rl.length)+"</details>";
     }
-    if(R.dups.length)h+='<details><summary>Names listed more than once in the new list ('+R.dups.length.toLocaleString()+')</summary>'+tbl(["Name","Rows","Status","Effectivity"],R.dups.slice(0,CAP).map(a=>"<tr><td>"+esc(a[0].raw)+"</td><td>"+a.map(n=>n.r).join(", ")+"</td><td>"+a.map(n=>n.status).join(", ")+"</td><td>"+a.map(n=>fmt(n.newEff||n.eff)).join(", ")+"</td></tr>").join(""))+more(R.dups.length)+"</details>";
-    if(R.yf.length)h+='<details><summary>New members whose effectivity year is not '+year+' ('+R.yf.length.toLocaleString()+')</summary><p class="nc-mut" style="margin-top:8px">'+(fixNew?"The year is changed to "+year+" in the downloaded list.":"They are not changed. Tick the option under Settings to change their year to "+year+".")+"</p>"+tbl(["Row","Name","Effectivity",fixNew?"Becomes":""],R.yf.slice(0,CAP).map(n=>"<tr><td>"+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.eff)+"</td><td>"+(fixNew?fmt(n.newEff):"")+"</td></tr>").join(""))+more(R.yf.length)+"</details>";
-    if(R.nin.length)h+='<details><summary>Members of the previous list(s) not in the new list ('+R.nin.length.toLocaleString()+')</summary>'+tbl(["Name","Previous list","Effectivity"],R.nin.slice(0,CAP).map(p=>"<tr><td>"+esc(p.raw)+"</td><td>"+esc(arOf(PREV[p.src].name))+"</td><td>"+fmt(p.eff)+"</td></tr>").join(""))+more(R.nin.length)+"</details>";
+    if(R.dups.length)h+='<details data-dk="dups"'+(OPENS.has("dups")?" open":"")+'><summary>Names listed more than once in the new list ('+R.dups.length.toLocaleString()+')</summary>'+tbl(["Name","Rows","Status","Effectivity"],R.dups.slice(0,CAP).map(a=>"<tr><td>"+esc(a[0].raw)+"</td><td>"+a.map(n=>n.r).join(", ")+"</td><td>"+a.map(n=>n.status).join(", ")+"</td><td>"+a.map(n=>fmt(n.newEff||n.eff)).join(", ")+"</td></tr>").join(""))+more(R.dups.length)+"</details>";
+    if(R.yf.length)h+='<details data-dk="yf"'+(OPENS.has("yf")?" open":"")+'><summary>New members whose effectivity year is not '+year+' ('+R.yf.length.toLocaleString()+')</summary><p class="nc-mut" style="margin-top:8px">'+(fixNew?"The year is changed to "+year+" in the downloaded list.":"They are not changed. Tick the option under Settings to change their year to "+year+".")+"</p>"+tbl(["Row","Name","Effectivity",fixNew?"Becomes":""],R.yf.slice(0,CAP).map(n=>"<tr><td>"+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.eff)+"</td><td>"+(fixNew?fmt(n.newEff):"")+"</td></tr>").join(""))+more(R.yf.length)+"</details>";
+    if(R.nin.length)h+='<details data-dk="nin"'+(OPENS.has("nin")?" open":"")+'><summary>Members of the previous list(s) not in the new list ('+R.nin.length.toLocaleString()+')</summary>'+tbl(["Name","Previous list","Effectivity"],R.nin.slice(0,CAP).map(p=>"<tr><td>"+esc(p.raw)+"</td><td>"+esc(arOf(PREV[p.src].name))+"</td><td>"+fmt(p.eff)+"</td></tr>").join(""))+more(R.nin.length)+"</details>";
   }
   if(NEWS.length>1)h='<label class="nc-f" style="margin-top:14px"><span>Show the result for</span><select data-cur="1">'+NEWS.map((s,i)=>'<option value="'+i+'"'+(i===cur?" selected":"")+">"+esc(s.name)+"</option>").join("")+"</select></label>"+h;
   $("#ncres").innerHTML=h;
@@ -3569,6 +3569,8 @@ $("#ncfp").onchange=e=>{const f=[...e.target.files];e.target.value="";addFiles(f
   e.preventDefault();addFiles(f,last)});
 }
 
+/* v4.3.12: the lists under the Result stay closed until opened, and keep the state you chose when the page redraws */
+document.getElementById("ncApp").addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.dk){if(d.open)OPENS.add(d.dataset.dk);else OPENS.delete(d.dataset.dk)}},true);
 /* v4.3.9: click a Result box to show its table */
 {const tileGo=t=>{const k=t.dataset.tile;tileSel=tileSel===k?"":k;tileN=CAP;render()};
  const app=document.getElementById("ncApp");
