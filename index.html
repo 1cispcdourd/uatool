@@ -810,7 +810,6 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
   <button id="ncrep" type="button" disabled>Download check report</button>
   <button class="p" id="ncgoall" type="button" hidden>Download all checked lists</button>
   <button id="ncrepall" type="button" hidden>Download all check reports</button>
-  <button id="ncclr" type="button" disabled>Clear all</button>
 </div>
 <details>
   <summary>How names are checked</summary>
@@ -2831,7 +2830,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.7";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.8";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3505,7 +3504,6 @@ function render(){
   }
   if(NEWS.length>1)h='<label class="nc-f" style="margin-top:14px"><span>Show the result for</span><select data-cur="1">'+NEWS.map((s,i)=>'<option value="'+i+'"'+(i===cur?" selected":"")+">"+esc(s.name)+"</option>").join("")+"</select></label>"+h;
   $("#ncres").innerHTML=h;
-  $("#ncclr").disabled=!(NEWS.length||PREV.length);
   $("#ncclrn").disabled=!NEWS.length;$("#ncclrp").disabled=!PREV.length;
   {const ga=$("#ncgoall"),ra=$("#ncrepall");ga.hidden=ra.hidden=NEWS.length<2;ga.disabled=ra.disabled=!PREV.length}
   $("#ncgo").disabled=!R||!R.rows.length;$("#ncrep").disabled=!R||!R.rows.length;
@@ -3670,13 +3668,6 @@ async function dlReport(){
     await send(NEW.base+"_CHECK_REPORT.xlsx",new Blob([buf],{type:XT}),": "+R.rows.length.toLocaleString()+" members.");
   }catch(err){status("Couldn’t build the report.",1)}
 }
-/* v3.0.270: Clear all (asks to click twice) to start another batch */
-{const b=$("#ncclr");let tm=0;const back=()=>{clearTimeout(tm);tm=0;b.textContent="Clear all";b.classList.remove("p")};
- b.onclick=()=>{
-  if(!tm){b.textContent="Click again to clear all";b.classList.add("p");tm=setTimeout(back,4000);return}
-  back();NEWS.length=0;PREV.length=0;pick(0);clr();year=0;yearAuto=true;
-  refresh(true);status("All lists cleared. Ready for the next batch.");
- }}
 /* v4.3.7: Reinstated members table in the Name Checker result */
 /* v4.3.6: Clear all buttons in the Current and Previous panels (click twice), so the files need not be removed one by one */
 for(const[id,arr,lab]of[["#ncclrn",NEWS,"current"],["#ncclrp",PREV,"previous"]]){
