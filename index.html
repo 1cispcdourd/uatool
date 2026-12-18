@@ -766,14 +766,14 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
     <h2>1. Current coverage list(s)</h2>
     <p class="nc-mut">One or more lists of insured members to check (.xlsx or .xlsm), each with its Status and Effectivity columns. You can add several files; each one is checked against the previous list(s). You can also drag and drop the files here, or copy them and paste (Ctrl+V).</p>
     <input type="file" id="ncfn" accept=".xlsx,.xlsm" multiple hidden>
-    <button class="p" id="ncpn" type="button">Add current list</button>
+    <button class="p" id="ncpn" type="button">Add current list</button> <button id="ncclrn" type="button" disabled>Clear all current lists</button>
     <div id="ncnew"></div>
   </div>
   <div class="nc-drop" id="ncdp">
     <h2>2. Previous coverage list(s)</h2>
     <p class="nc-mut">One or more earlier lists of the same cooperative (.xlsx or .xlsm). You can add several files, drag and drop them here, or copy them and paste (Ctrl+V).</p>
     <input type="file" id="ncfp" accept=".xlsx,.xlsm" multiple hidden>
-    <button class="p" id="ncpp" type="button">Add previous list</button>
+    <button class="p" id="ncpp" type="button">Add previous list</button> <button id="ncclrp" type="button" disabled>Clear all previous lists</button>
     <div id="ncprev"></div>
   </div>
 </div>
@@ -2831,7 +2831,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.5";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.6";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3501,6 +3501,7 @@ function render(){
   if(NEWS.length>1)h='<label class="nc-f" style="margin-top:14px"><span>Show the result for</span><select data-cur="1">'+NEWS.map((s,i)=>'<option value="'+i+'"'+(i===cur?" selected":"")+">"+esc(s.name)+"</option>").join("")+"</select></label>"+h;
   $("#ncres").innerHTML=h;
   $("#ncclr").disabled=!(NEWS.length||PREV.length);
+  $("#ncclrn").disabled=!NEWS.length;$("#ncclrp").disabled=!PREV.length;
   {const ga=$("#ncgoall"),ra=$("#ncrepall");ga.hidden=ra.hidden=NEWS.length<2;ga.disabled=ra.disabled=!PREV.length}
   $("#ncgo").disabled=!R||!R.rows.length;$("#ncrep").disabled=!R||!R.rows.length;
   mem.later();
@@ -3670,6 +3671,14 @@ async function dlReport(){
   if(!tm){b.textContent="Click again to clear all";b.classList.add("p");tm=setTimeout(back,4000);return}
   back();NEWS.length=0;PREV.length=0;pick(0);clr();year=0;yearAuto=true;
   refresh(true);status("All lists cleared. Ready for the next batch.");
+ }}
+/* v4.3.6: Clear all buttons in the Current and Previous panels (click twice), so the files need not be removed one by one */
+for(const[id,arr,lab]of[["#ncclrn",NEWS,"current"],["#ncclrp",PREV,"previous"]]){
+ const b=$(id),t0=b.textContent;let tm=0;const back=()=>{clearTimeout(tm);tm=0;b.textContent=t0;b.classList.remove("p")};
+ b.onclick=()=>{
+  if(!tm){b.textContent="Click again to clear";b.classList.add("p");tm=setTimeout(back,4000);return}
+  back();const n=arr.length;arr.length=0;pick(0);clr();year=0;yearAuto=true;
+  refresh(true);status("Cleared "+n+" "+lab+" list"+(n===1?"":"s")+".");
  }}
 async function dlAll(kind){
   const keep=cur,btn=$(kind==="r"?"#ncrepall":"#ncgoall");btn.disabled=true;let n=0;
