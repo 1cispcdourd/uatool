@@ -405,6 +405,7 @@ body.lk :is(#rsApp,#cfApp){display:none!important}
 #ncApp .nc-sum div{border:1px solid var(--bd);border-radius:10px;background:var(--card);padding:8px 16px;min-width:110px}
 #ncApp .nc-sum b{display:block;font-size:22px;line-height:1.2}
 #ncApp .nc-sum span{font-size:12px;color:var(--mu)}
+#ncApp .nc-sum div[data-tile]{cursor:pointer;user-select:none}#ncApp .nc-sum div[data-tile]:hover{border-color:var(--ac)}#ncApp .nc-sum div[data-tile].on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}#ncApp .nc-sum div[data-tile]:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 #ncApp .nc-ren{color:var(--ns-f);font-weight:600}
 #ncApp .nc-new{color:var(--ns-s);font-weight:600}
 #ncApp .nc-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;margin-top:10px}
@@ -2830,7 +2831,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.8";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.9";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3060,7 +3061,7 @@ dz.addEventListener('drop',e=>{if(e.dataTransfer.files[0])load(e.dataTransfer.fi
 /* ===== Name Checker (v3.0.223, v3.0.225 split names + middle initial, v3.0.226 middle name missing, v3.0.227 human-like matching): previous list vs new list -> Renewal / New + effectivity year ===== */
 (function(){
 const $=s=>document.querySelector("#ncApp "+s),esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let NEW=null,NEWS=[],cur=0,PREV=[],year=0,yearAuto=true,fixNew=false,acc=new Set(),rej=new Set(),R=null,tok="";
+let NEW=null,NEWS=[],cur=0,PREV=[],year=0,yearAuto=true,fixNew=false,acc=new Set(),rej=new Set(),R=null,tok="",tileSel="",tileN=300;
 const CAP=300;
 /* v3.0.268: several current lists; NEW is the one shown, each list keeps its own accepted / rejected matches */
 const pick=i=>{cur=NEWS.length?Math.max(0,Math.min(i,NEWS.length-1)):0;NEW=NEWS[cur]||null;acc=NEW?NEW.acc:new Set();rej=NEW?NEW.rej:new Set()};
@@ -3480,8 +3481,25 @@ function render(){
   else if(!PREV.length)h='<p class="nc-mut">Now add the previous coverage list(s).</p>';
   else if(!R)h='<p class="nc-mut">Choose the Name column and the Effectivity column of each file.</p>';
   else{
-    h='<h2>Result</h2><div class="nc-sum"><div><b>'+R.rows.length.toLocaleString()+"</b><span>Members checked</span></div><div><b class=\"nc-ren\">"+R.ren.toLocaleString()+"</b><span>Renewal</span></div><div><b class=\"nc-new\">"+R.nw.toLocaleString()+"</b><span>New</span></div>"+(R.rein?"<div><b>"+R.rein.toLocaleString()+"</b><span>Reinstated</span></div>":"")+"<div><b>"+R.chg.toLocaleString()+"</b><span>Effectivity dates changed</span></div>"+(R.skipped.length?"<div><b>"+R.skipped.length.toLocaleString()+"</b><span>Rows left unchanged</span></div>":"")+"</div>";
+    const TL=[["all",R.rows.length,"Members checked",""],["ren",R.ren,"Renewal","nc-ren"],["new",R.nw,"New","nc-new"]];
+    if(R.rein)TL.push(["rein",R.rein,"Reinstated",""]);
+    TL.push(["chg",R.chg,"Effectivity dates changed",""]);
+    if(R.skipped.length)TL.push(["skip",R.skipped.length,"Rows left unchanged",""]);
+    h='<h2>Result</h2><div class="nc-sum">'+TL.map(t=>'<div data-tile="'+t[0]+'" role="button" tabindex="0" aria-pressed="'+(tileSel===t[0])+'" title="Click to show the list"'+(tileSel===t[0]?' class="on"':"")+'><b'+(t[3]?' class="'+t[3]+'"':"")+'>'+t[1].toLocaleString()+"</b><span>"+t[2]+"</span></div>").join("")+"</div>";
     if(R.skipped.length)h+='<p class="nc-mut">Rows left unchanged have another Status (for example Denied or Reinstated).</p>';
+    if(tileSel){
+      const nm={all:"All members checked",ren:"Renewal",new:"New",rein:"Reinstated",chg:"Members whose effectivity date was changed",skip:"Rows left unchanged"}[tileSel];
+      let src=[];
+      if(tileSel==="all")src=R.rows;else if(tileSel==="ren")src=R.rows.filter(n=>n.status==="Renewal");else if(tileSel==="new")src=R.rows.filter(n=>n.status==="New");else if(tileSel==="rein")src=R.rows.filter(n=>n.status==="Reinstated");else if(tileSel==="chg")src=R.rows.filter(n=>n.chg);else if(tileSel==="skip")src=R.skipped;
+      const shown=src.slice(0,tileN);let th,tr;
+      if(tileSel==="skip"){
+        th=["Row","Name","Birthdate","Gender","Status","Effectivity"];
+        tr=shown.map(n=>"<tr><td>"+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.bd)+"</td><td>"+esc(mf(n.sex))+"</td><td>"+esc(n.st||"")+"</td><td>"+fmt(n.eff)+"</td></tr>").join("")}
+      else{
+        th=["Row","Name","Birthdate","Gender","Status","Effectivity","New effectivity","Name in previous list","Previous list","Prev. effectivity","Match / note"];
+        tr=shown.map(n=>"<tr><td>"+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.bd)+"</td><td>"+esc(mf(n.sex))+"</td><td>"+esc(n.status)+"</td><td>"+fmt(n.eff)+"</td><td>"+(n.chg?fmt(n.newEff):"")+"</td><td>"+(n.m?esc(n.m.raw):"")+"</td><td>"+(n.m?esc(arOf(PREV[n.m.src].name)):"")+"</td><td>"+(n.m?fmt(n.m.eff):"")+"</td><td>"+esc([n.how,n.note].filter(Boolean).join(" | "))+"</td></tr>").join("")}
+      h+='<div class="nc-tile-panel"><p style="margin:12px 0 0"><b>'+nm+" ("+src.length.toLocaleString()+')</b> <span class="nc-mut">&middot; click the same box again to close</span></p>'+(src.length?tbl(th,tr)+(src.length>shown.length?'<p class="nc-mut" style="margin-top:8px">Showing '+shown.length.toLocaleString()+" of "+src.length.toLocaleString()+'. <button type="button" data-tmore="1">Show 300 more</button> The check report lists all of them.</p>':""):'<p class="nc-mut">None.</p>')+"</div>";
+    }
     h+=elHtml();
     const ps=R.poss;
     if(ps.length){
@@ -3551,6 +3569,11 @@ $("#ncfp").onchange=e=>{const f=[...e.target.files];e.target.value="";addFiles(f
   e.preventDefault();addFiles(f,last)});
 }
 
+/* v4.3.9: click a Result box to show its table */
+{const tileGo=t=>{const k=t.dataset.tile;tileSel=tileSel===k?"":k;tileN=CAP;render()};
+ const app=document.getElementById("ncApp");
+ app.addEventListener("click",e=>{const m=e.target.closest("[data-tmore]");if(m){tileN+=CAP;render();return}const t=e.target.closest("[data-tile]");if(t&&app.contains(t))tileGo(t)});
+ app.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const t=e.target.closest&&e.target.closest("[data-tile]");if(t){e.preventDefault();tileGo(t)}})}
 /* ---- changes on the screen ---- */
 document.getElementById("ncApp").addEventListener("change",e=>{
   const t=e.target;

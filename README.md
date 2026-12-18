@@ -50,6 +50,8 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
 
+**v4.3.9:** Name Checker: the boxes in the Result (Members checked, Renewal, New, Reinstated, Effectivity dates changed, Rows left unchanged) can be clicked or tapped to show a table of those members (row, name, birthdate, gender, status, effectivity, new effectivity, name and list found in, match / note). Click the same box again to close it; Show 300 more adds more rows. The check report still lists all of them. No Apps Script change.
+
 **v4.3.8:** Name Checker: the Clear all button at the bottom (beside Download check report) is removed. Use Clear all current lists and Clear all previous lists next to the Add buttons. No Apps Script change.
 
 **v4.3.7:** Name Checker: the result now has a **Reinstated members** table (row, name, birthdate, name and list found in, previous effectivity, match), shown when the Reinstated count is more than zero. The check report still lists all of them.
