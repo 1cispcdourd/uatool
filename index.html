@@ -2833,7 +2833,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.16";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.17";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3479,8 +3479,10 @@ function card(s,id){
 const tbl=(head,body)=>'<div class="nc-wrap"><table><tr>'+head.map(h=>"<th>"+h+"</th>").join("")+"</tr>"+body+"</table></div>";
 const more=(n)=>n>CAP?'<p class="nc-mut" style="margin-top:8px">Showing the first '+CAP+" of "+n.toLocaleString()+". The check report lists all of them.</p>":"";
 function render(){
-  $("#ncnew").innerHTML=NEWS.map((s,i)=>card(s,"n"+i)).join("");
-  $("#ncprev").innerHTML=PREV.map((s,i)=>card(s,String(i))).join("");
+  /* v4.3.17: only the first file is shown; the other files are in a list that is closed until opened */
+  const cards=(L,idf,dk)=>!L.length?"":card(L[0],idf(0))+(L.length>1?'<details data-dk="'+dk+'"'+(OPENS.has(dk)?" open":"")+'><summary>'+(L.length-1)+" more file"+(L.length===2?"":"s")+" ("+esc(L.slice(1).map(x=>arOf(x.name)).join(", "))+')</summary>'+L.slice(1).map((x,i)=>card(x,idf(i+1))).join("")+"</details>":"");
+  $("#ncnew").innerHTML=cards(NEWS,i=>"n"+i,"fcur");
+  $("#ncprev").innerHTML=cards(PREV,i=>String(i),"fprv");
   $("#ncyear").value=year||"";$("#ncfix").checked=fixNew;$("#ncar").checked=useAR;$("#ncardt").value=arDate;
   $("#ncyh").textContent=NEW&&yearAuto&&year?"The year of coverage is the newest effectivity year in the new list. Change it if the coverage is for another year.":"";
   let h="";
