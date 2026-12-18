@@ -2831,7 +2831,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.1";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.2";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3131,7 +3131,8 @@ function readRows(s){
   const end=ws.rowCount;
   for(let r=cfg.hr+1;r<=end;r++){
     let raw=strOf(ws.findCell(r,cfg.name));
-    if(cfg.parts&&cfg.parts[0]===cfg.name&&raw&&raw.trim())raw=cfg.parts.map(c=>strOf(ws.findCell(r,c))||"").map(x=>x.trim()).filter(Boolean).join(" ");
+    let gfn="";
+    if(cfg.parts&&cfg.parts[0]===cfg.name&&raw&&raw.trim()){gfn=(strOf(ws.findCell(r,cfg.parts[1]))||"").trim();raw=cfg.parts.map(c=>strOf(ws.findCell(r,c))||"").map(x=>x.trim()).filter(Boolean).join(" ")}
     if(!raw||!raw.trim()||SKIP.test(raw.trim()))continue;
     const eff=dateOf(ws.findCell(r,cfg.eff));if(!eff)continue;
     const key=norm(raw);if(!key)continue;
@@ -3142,7 +3143,7 @@ function readRows(s){
     const gpv=numAt(cfg.gp),siv=numAt(cfg.si),agv=numAt(cfg.age);
     let opt="";if(cfg.opt){const q=ws.findCell(r,cfg.opt);let v=q&&q.value;if(v&&typeof v==="object"&&"result" in v)v=v.result;if(v!=null&&typeof v!=="object")opt=String(v).trim()}
     const bd=cfg.bd?dateOf(ws.findCell(r,cfg.bd)):null,st=cfg.st?(strOf(ws.findCell(r,cfg.st))||"").trim():"",tt=key.split(" ");
-    s.rows.push({r,raw:raw.trim(),key,tk:tt.slice().sort().join(" "),fk:tt.slice(0,2).join(" "),toks:new Set(tt),arr:tt,eff,bd,bdk:dk(bd),st,sex,exp:ex,tm,prem:pm,gp:gpv,si:siv,agv,opt});
+    s.rows.push({r,raw:raw.trim(),key,tk:tt.slice().sort().join(" "),fk:tt.slice(0,2).join(" "),toks:new Set(tt),arr:tt,eff,bd,bdk:dk(bd),st,sex,gfn,exp:ex,tm,prem:pm,gp:gpv,si:siv,agv,opt});
   }
 }
 function setSheet(s,i){
@@ -3606,13 +3607,26 @@ async function dlChecked(){
   }catch(err){status("Couldn’t build the download. The workbook may be too large for this browser.",1)}
 }
 const mf=s=>/^male$/i.test(s||"")?"M":/^female$/i.test(s||"")?"F":(s||"");
+/* v4.3.2: a member with no gender gets an estimate from the first name (the same name list as the Premium Calculator). Typed gender and the gender of the matched previous member always come first. */
+function gEstimate(n){
+  const g=window.gnGuess;if(typeof g!=="function")return"";
+  const clean=t=>String(t||"").replace(/\b[A-Z]\.(?=\s|$)/g," ").trim();
+  let fn=n.gfn||"";
+  if(!fn){
+    const raw=String(n.raw||"");
+    if(raw.indexOf(",")>-1)fn=raw.split(",").slice(1).join(" ");
+    else{const tk=raw.trim().split(/\s+/);fn=tk.slice(1).join(" ");let r=g(clean(fn));if(r)return r;fn=tk.slice(0,-1).join(" ")}
+  }
+  const r=g(clean(fn));return r==="M"||r==="F"?r:"";
+}
 async function dlReport(){
   if(!R)return;
   try{
     const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Check report");
     ws.columns=[["NO",6],["MEMBER NAME",36],["BIRTHDATE",12],["GENDER",9],["ROW IN NEW LIST",10],["STATUS",11],["EFFECTIVITY IN NEW LIST",14],["PREVIOUS EFFECTIVITY",14],["EFFECTIVITY RESULT",14],["SUM INSURED",16],["GROSS PREMIUM",14],["PREMIUM PAID",14],["PREVIOUS LIST",22],["MATCH",26],["REMARKS",48]].concat(EL.on?[["AGE",8],["AGE GROUP",12],["PREMIUM DUE",14],["SERVICE FEE",14],["NET PREMIUM DUE",16]]:[]).map(a=>({header:a[0],width:a[1]}));
-    R.rows.forEach((n,i)=>ws.addRow([i+1,n.raw,n.bd||null,mf(n.sex||(n.m&&n.m.sex)||""),n.r,n.status,n.eff,n.m?n.m.eff:null,n.newEff||n.eff,n.si==null?null:n.si,n.gp==null?null:n.gp,n.prem==null?null:n.prem,n.m?arOf(PREV[n.m.src].name):"",n.how||"Not in a previous list",n.note||""].concat(EL.on?[n.age==null?null:n.age,n.grp,n.pd,n.sf,n.np]:[])));
-    [3,7,8,9].forEach(c=>{ws.getColumn(c).numFmt="mm/dd/yyyy"});[10,11,12].forEach(c=>{ws.getColumn(c).numFmt="#,##0.00"});
+    R.rows.forEach((n,i)=>ws.addRow([i+1,n.raw,n.bd||null,mf(n.sex||(n.m&&n.m.sex)||"")||gEstimate(n),n.r,n.status,n.eff,n.m?n.m.eff:null,n.newEff||n.eff,n.si==null?null:n.si,n.gp==null?null:n.gp,n.prem==null?null:n.prem,n.m?arOf(PREV[n.m.src].name):"",n.how||"Not in a previous list",n.note||""].concat(EL.on?[n.age==null?null:n.age,n.grp,n.pd,n.sf,n.np]:[])));
+    let est=0;R.rows.forEach((n,i)=>{if(!mf(n.sex||(n.m&&n.m.sex)||"")&&gEstimate(n)){const c=ws.getRow(i+2).getCell(4);c.font={italic:true,color:{argb:"FF7F7F7F"}};est++}});
+        [3,7,8,9].forEach(c=>{ws.getColumn(c).numFmt="mm/dd/yyyy"});[10,11,12].forEach(c=>{ws.getColumn(c).numFmt="#,##0.00"});
     if(EL.on){[18,19,20].forEach(c=>{ws.getColumn(c).numFmt="#,##0.00"});const tr=ws.addRow(["","TOTAL",null,null,null,null,null,null,null,null,null,null,null,null,"",null,null,R.tp,R.ts,R.tn]);tr.font={bold:true}}
     ws.getRow(1).font={bold:true};ws.views=[{state:"frozen",ySplit:1}];
     const rv=wb.addWorksheet("Review");
@@ -3624,6 +3638,7 @@ async function dlReport(){
     R.nin.forEach(p=>rv.addRow(["In the previous list only",p.raw,arOf(PREV[p.src].name),"Effectivity "+fmt(p.eff)]));
     (R.dl||R.rows.filter(n=>n.status==="Denied")).forEach(n=>rv.addRow(["Denied due to age ineligibility",n.raw,"Row "+n.r,n.note]));
     rv.getRow(1).font={bold:true};
+    if(est)rv.addRow(["Note","Gender in grey italic was estimated from the first name because the list has no gender. Please check it."]);
     const buf=await wb.xlsx.writeBuffer();
     await send(NEW.base+"_CHECK_REPORT.xlsx",new Blob([buf],{type:XT}),": "+R.rows.length.toLocaleString()+" members.");
   }catch(err){status("Couldn’t build the report.",1)}
