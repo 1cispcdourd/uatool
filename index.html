@@ -783,6 +783,8 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 <div class="nc-set">
   <label class="nc-f"><span>Year of coverage</span><input type="number" id="ncyear" min="1990" max="2200" step="1"></label>
   <label class="ns-chk"><input type="checkbox" id="ncfix"> Also change the effectivity year of New members when it is not the year of coverage</label>
+  <label class="ns-chk"><input type="checkbox" id="ncar"> Use the A.R. date as the effectivity of New and Reinstated members (otherwise the encoded effectivity is kept)</label>
+  <label class="nc-f"><span>A.R. date</span><input type="date" id="ncardt"></label>
 </div>
 <p class="nc-mut" id="ncyh" style="margin-top:8px"></p>
 <h2>Age eligibility and premium (plans other than LPPI)</h2>
@@ -817,10 +819,10 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
   <ul>
     <li>A name matches when the words are the same, ignoring capital letters, commas, dots and extra spaces (for example &ldquo;Abad, Danica P.&rdquo; and &ldquo;ABAD DANICA P&rdquo; are the same name).</li>
     <li><b>Renewal:</b> the name is in a previous list. The Status is set to Renewal and the Effectivity date becomes the previous effectivity date with the year changed to the year of coverage. If the name is in more than one previous list, the latest previous coverage is used (its effectivity date).</li>
-    <li><b>Reinstated:</b> the member is not in the previous year's list but only in an older one (a lapse of a year or more, up to 3 years, by the effectivity year of the latest coverage), so it is not a Renewal. The Status is set to Reinstated and the Effectivity date is not changed.</li>
+    <li><b>Reinstated:</b> the member is not in the previous year's list but only in an older one (a lapse of a year or more, up to 3 years, by the effectivity year of the latest coverage), so it is not a Renewal. The Status is set to Reinstated and the Effectivity date is the encoded one, or the A.R. date if you tick that option under Settings.</li>
     <li><b>Denied (age):</b> when the age check is on, a New member who is older than the maximum age on the effectivity date is set to Denied, with no premium. This includes a member whose last coverage was more than 3 years back. Renewal and Reinstated overage members stay and are listed as overage.</li>
-    <li><b>Still New:</b> if the latest previous coverage is more than 3 years back (by its effectivity year), the member is New. Also if it was under 12 months (Expiry or Term column of the previous list), the member is still New. A previous list without an Expiry or Term column is read as a 12-month coverage.</li>
-    <li><b>New:</b> the name is in no previous list. The Status is set to New and its Effectivity date is not changed (unless you tick the option above).</li>
+    <li><b>Still New:</b> if the latest previous coverage is more than 3 years back (by its effectivity year), the member is New. Also if it was under 12 months (Expiry or Term column of the previous list), the member is still New, and the Effectivity date becomes the <b>day after the previous expiry date</b> (for example previous coverage 06/26/2026 to 01/25/2027 gives 01/26/2027). A previous list without an Expiry or Term column is read as a 12-month coverage.</li>
+    <li><b>New:</b> the name is in no previous list. The Status is set to New and its Effectivity date is the encoded one, or the A.R. date if you tick that option under Settings (or the year change option above).</li>
     <li>Rows whose Status is something else (Denied, Reinstated and so on) are left alone, and Denied members in a previous list do not count as previous coverage.</li>
     <li><b>Checked like a person would:</b> names that are not written exactly the same are still compared with the birthdate. The same person is recognized when the middle name is an initial or missing, the extension (Jr., Sr., III) is missing in one list, the surname and first name are interchanged, a word has a spelling slip (for example Rhyl and Ryl), &ldquo;Ma.&rdquo; is written for Maria, &ldquo;Dela Cruz&rdquo; is written together or apart, or a married member&rsquo;s surname changed (her old surname is now her middle name, or the same first name has the same birthdate). A birthdate with a typing slip (one digit off, two digits swapped, day and month swapped) still counts as the same birthdate.</li>
     <li>These matches are listed under &ldquo;Renewals found by comparing names like a person would&rdquo; so you can review them and untick any that is a different person. Jr. and Sr. are never treated as the same person.</li>
@@ -2831,7 +2833,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.12";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.14";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3061,7 +3063,7 @@ dz.addEventListener('drop',e=>{if(e.dataTransfer.files[0])load(e.dataTransfer.fi
 /* ===== Name Checker (v3.0.223, v3.0.225 split names + middle initial, v3.0.226 middle name missing, v3.0.227 human-like matching): previous list vs new list -> Renewal / New + effectivity year ===== */
 (function(){
 const $=s=>document.querySelector("#ncApp "+s),esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let NEW=null,NEWS=[],cur=0,PREV=[],year=0,yearAuto=true,fixNew=false,acc=new Set(),rej=new Set(),R=null,tok="",tileSel="",tileN=300,OPENS=new Set();
+let NEW=null,NEWS=[],cur=0,PREV=[],year=0,yearAuto=true,fixNew=false,useAR=false,arDate="",acc=new Set(),rej=new Set(),R=null,tok="",tileSel="",tileN=300,OPENS=new Set();
 const CAP=300;
 /* v3.0.268: several current lists; NEW is the one shown, each list keeps its own accepted / rejected matches */
 const pick=i=>{cur=NEWS.length?Math.max(0,Math.min(i,NEWS.length-1)):0;NEW=NEWS[cur]||null;acc=NEW?NEW.acc:new Set();rej=NEW?NEW.rej:new Set()};
@@ -3171,7 +3173,7 @@ const idbGet=async()=>{const d=await idbOpen();return new Promise((ok,no)=>{cons
 const idbDel=async()=>{try{const d=await idbOpen();await new Promise(ok=>{const t=d.transaction("f","readwrite");t.objectStore("f").delete(SK);t.oncomplete=t.onerror=t.onabort=()=>{d.close();ok()}})}catch(e){}};
 let restoring=false;
 const all=()=>NEWS.concat(PREV);
-const mem=window.uwnMem("uwn_nc",()=>restoring?window.uwnMemLoad("uwn_nc"):tok&&all().length?{tok,nm:all().map(s=>s.name),cur,year,auto:yearAuto,fix:fixNew,acc:[...acc],rej:[...rej],sel:all().map(s=>({a:s.role==="n"?[...s.acc]:void 0,r:s.role==="n"?[...s.rej]:void 0,sh:s.sheet,n:s.cfg.name,e:s.cfg.eff,t:s.cfg.st,b:s.cfg.bd,g:s.cfg.sx,x:s.cfg.exp,tm:s.cfg.term,p:s.cfg.prem,gp:s.cfg.gp,si:s.cfg.si}))}:null);
+const mem=window.uwnMem("uwn_nc",()=>restoring?window.uwnMemLoad("uwn_nc"):tok&&all().length?{tok,nm:all().map(s=>s.name),cur,year,auto:yearAuto,fix:fixNew,ar:useAR,ard:arDate,acc:[...acc],rej:[...rej],sel:all().map(s=>({a:s.role==="n"?[...s.acc]:void 0,r:s.role==="n"?[...s.rej]:void 0,sh:s.sheet,n:s.cfg.name,e:s.cfg.eff,t:s.cfg.st,b:s.cfg.bd,g:s.cfg.sx,x:s.cfg.exp,tm:s.cfg.term,p:s.cfg.prem,gp:s.cfg.gp,si:s.cfg.si}))}:null);
 function persist(){
   if(!window.indexedDB||!all().length){tok="";mem.now();if(window.indexedDB)idbDel();return}
   tok=Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -3429,6 +3431,9 @@ async function readMx(){
 /* v3.0.268: a previous coverage under 12 months does not make a Renewal; a coverage that ended before the previous year (lapsed) makes the member Reinstated */
 const addM=(d,n)=>{const dim=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n+1,0)).getUTCDate();return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n,Math.min(d.getUTCDate(),dim)))};
 const prevMonths=p=>p.exp&&p.exp>p.eff?Math.round((p.exp-p.eff)/864e5/(365/12)):(p.tm?p.tm:null);
+/* v4.3.14: a short previous coverage gives the day after its expiry date as the new effectivity */
+/* v4.3.13: previous expiry date of a coverage (the typed expiry, or effectivity + term months - 1 day) */
+const prevExp=p=>p.exp&&p.exp>p.eff?p.exp:(p.tm?new Date(addM(p.eff,p.tm).getTime()-864e5):null);
 function classify(p){
   const mo=prevMonths(p);if(mo!==null&&mo<12)return"short";
   const d=year-p.eff.getUTCFullYear();return d<=1?"renew":d>3?"old":"lapsed"}
@@ -3439,11 +3444,13 @@ function compute(){
   const pool=[];PREV.forEach((s,i)=>s.rows.forEach(p=>{p.src=i;if(/denied/i.test(p.st))return;pool.push(p)}));
   const mr=matchRows(NEW.rows,pool,acc,rej,fmt),rows=mr.rows,skipped=mr.skipped,usedK=mr.usedK;
   let ren=0,nw=0,chg=0,rein=0;const yf=[];
+  const arD=useAR&&/^\d{4}-\d{2}-\d{2}$/.test(arDate)?new Date(Date.UTC(+arDate.slice(0,4),+arDate.slice(5,7)-1,+arDate.slice(8,10))):null;
   for(const n of rows){
     n.note="";const kd=n.m?classify(n.m):"";
     if(n.m&&kd==="renew"){n.status="Renewal";n.newEff=withYear(n.m.eff,year);ren++}
-    else if(n.m&&kd==="lapsed"){n.status="Reinstated";n.newEff=null;rein++;n.note="Lapsed: not in the previous year ("+(year-1)+"), last coverage "+fmt(n.m.eff)}
-    else{if(kd==="short")n.note="Previous coverage "+fmt(n.m.eff)+" was under 12 months";if(kd==="old")n.note="New - lapsed from more than 3 years from previous (last coverage "+fmt(n.m.eff)+")";n.status="New";n.newEff=null;nw++;if(n.eff.getUTCFullYear()!==year){yf.push(n);if(fixNew)n.newEff=withYear(n.eff,year)}}
+    else if(n.m&&kd==="lapsed"){n.status="Reinstated";n.newEff=arD||null;rein++;n.note="Lapsed: not in the previous year ("+(year-1)+"), last coverage "+fmt(n.m.eff)+(arD?". Effectivity is the A.R. date "+fmt(arD):". Encoded effectivity kept")}
+    else if(n.m&&kd==="short"&&prevExp(n.m)){const pe=prevExp(n.m),ne=new Date(pe.getTime()+864e5);n.status="New";n.newEff=ne;nw++;n.note="Previous coverage "+fmt(n.m.eff)+" to "+fmt(pe)+" was under 12 months, so the effectivity is the day after the previous expiry date ("+fmt(ne)+")"}
+    else{if(kd==="short")n.note="Previous coverage "+fmt(n.m.eff)+" was under 12 months (no expiry date or term found in the previous list, encoded effectivity kept)";if(kd==="old")n.note="New - lapsed from more than 3 years from previous (last coverage "+fmt(n.m.eff)+")";n.status="New";n.newEff=arD||null;nw++;if(arD)n.note+=(n.note?". ":"")+"Effectivity is the A.R. date "+fmt(arD);else if(n.eff.getUTCFullYear()!==year){yf.push(n);if(fixNew)n.newEff=withYear(n.eff,year)}}
     n.chg=!!n.newEff&&dk(n.newEff)!==dk(n.eff);if(n.chg)chg++;
   }
   const g=new Map();rows.forEach(n=>addTo(g,n.key,n));
@@ -3474,7 +3481,7 @@ const more=(n)=>n>CAP?'<p class="nc-mut" style="margin-top:8px">Showing the firs
 function render(){
   $("#ncnew").innerHTML=NEWS.map((s,i)=>card(s,"n"+i)).join("");
   $("#ncprev").innerHTML=PREV.map((s,i)=>card(s,String(i))).join("");
-  $("#ncyear").value=year||"";$("#ncfix").checked=fixNew;
+  $("#ncyear").value=year||"";$("#ncfix").checked=fixNew;$("#ncar").checked=useAR;$("#ncardt").value=arDate;
   $("#ncyh").textContent=NEW&&yearAuto&&year?"The year of coverage is the newest effectivity year in the new list. Change it if the coverage is for another year.":"";
   let h="";
   if(!NEW)h='<p class="nc-mut">Choose the new coverage list to begin.</p>';
@@ -3592,6 +3599,8 @@ document.getElementById("ncApp").addEventListener("change",e=>{
   }
   if(t.id==="ncyear"){const v=Math.round(+t.value);if(v>=1990&&v<=2200){year=v;yearAuto=false}else{yearAuto=true}refresh(false);return}
   if(t.id==="ncfix"){fixNew=t.checked;compute();render()}
+  if(t.id==="ncar"){useAR=t.checked;compute();render();return}
+  if(t.id==="ncardt"){arDate=t.value||"";compute();render();return}
 });
 document.getElementById("ncApp").addEventListener("click",e=>{
   const b=e.target.closest("[data-rm]");if(!b)return;
@@ -3758,7 +3767,7 @@ render();
       catch(e){failed.push(f.name)}
     }
     if(!all().length){status("The opened files could not be restored. Add the files again.",1);return}
-    tok=r.tok;year=+m.year||0;yearAuto=m.auto!==false;fixNew=!!m.fix;
+    tok=r.tok;year=+m.year||0;yearAuto=m.auto!==false;fixNew=!!m.fix;useAR=!!m.ar;arDate=String(m.ard||"");
     const ss=a=>new Set(Array.isArray(a)?a.filter(x=>typeof x==="string"):[]);
     all().forEach((s,i)=>{const v=Array.isArray(m.sel)?m.sel[i]:null;if(!v)return;
       if(!same&&!(Array.isArray(m.nm)&&m.nm[i]===s.name))return;
