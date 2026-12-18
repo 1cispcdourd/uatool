@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v4.3.4
+**Current version:** v4.3.5
 
 ## Tools
 
@@ -50,7 +50,7 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
 
-**v4.3.4:** Name Checker: a member found in the previous lists written in two ways (for example "Letegio Jr. Mauricio C" and "Letegio Mauricio Jr C", same birthdate) is now one person, so the new member becomes Renewal automatically instead of waiting in the possible matches. Different people with a similar name still need a tick. No Apps Script change.
+**v4.3.5:** Name Checker: the check report always fills GENDER. A wider list of first names is used, several first-name readings are tried, and when the name is still unknown the ending of the first name gives a weak guess, shown with a yellow cell (grey italic is a normal estimate). The Review sheet notes how many. No Apps Script change.\n\n**v4.3.4:** Name Checker: a member found in the previous lists written in two ways (for example "Letegio Jr. Mauricio C" and "Letegio Mauricio Jr C", same birthdate) is now one person, so the new member becomes Renewal automatically instead of waiting in the possible matches. Different people with a similar name still need a tick. No Apps Script change.
 
 **v4.3.3:** Name Checker: the check report has a **Double entry refund** sheet for names listed more than once in the new list. The entry with the higher premium is kept and the lesser premium(s) are listed as the refund, with a total and a Same birthdate check. No Apps Script change.
 
