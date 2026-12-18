@@ -50,6 +50,8 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
 
+**v4.3.15:** Name Checker: all four download buttons (checked list, check report, and the two Download all buttons) use the same blue colour. No Apps Script change.
+
 **v4.3.14:** Name Checker: a member whose previous coverage was under 12 months now gets the **day after the previous expiry date** as the effectivity (06/26/2026 to 01/25/2027 gives 01/26/2027), not the expiry date itself. No Apps Script change.
 
 **v4.3.13:** Name Checker: effectivity rules. A member whose previous coverage was **under 12 months** (Expiry or Term of the previous list) stays New and the effectivity becomes the **previous expiry date** (the typed expiry, or previous effectivity + term months - 1 day; e.g. 06/26/2026 to 01/25/2027 gives 01/25/2027). A **Renewal** uses the previous effectivity (month and day) in the year of coverage. A **New** or **Reinstated** member keeps the encoded effectivity, or uses the **A.R. date** when the new Settings option *Use the A.R. date as the effectivity of New and Reinstated members* is ticked and the date is set (it is saved with the page refresh restore). The remarks in the check report say which rule was used. No Apps Script change.

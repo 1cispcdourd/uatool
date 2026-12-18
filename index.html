@@ -810,9 +810,9 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 <div id="ncres"></div>
 <div class="nc-bar">
   <button class="p" id="ncgo" type="button" disabled>Download checked list</button>
-  <button id="ncrep" type="button" disabled>Download check report</button>
+  <button class="p" id="ncrep" type="button" disabled>Download check report</button>
   <button class="p" id="ncgoall" type="button" hidden>Download all checked lists</button>
-  <button id="ncrepall" type="button" hidden>Download all check reports</button>
+  <button class="p" id="ncrepall" type="button" hidden>Download all check reports</button>
 </div>
 <details>
   <summary>How names are checked</summary>
@@ -2833,7 +2833,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.14";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.15";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
