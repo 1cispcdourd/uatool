@@ -2831,7 +2831,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.2";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.4";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3259,8 +3259,10 @@ function matchRows(newRows,pool,acc,rej,fmtD){
     const ev=[];cs.forEach(p=>{const e=evalPair(n,p);if(e){e.ck=n.r+"|"+p.src+"|"+p.r;ev.push(e)}});
     ev.sort((a,b)=>b.sc-a.sc);
     const au=ev.filter(e=>e.auto&&!rej.has(e.rk));let pick=null;
-    if(au.length){const top=au[0];if(!au.some(e=>e.p.key!==top.p.key&&e.sc>=top.sc-10))pick=top}
-    if(pick){const g=au.filter(e=>e.p.key===pick.p.key);n.m=latestOf(g.map(e=>e.p));n.how=pick.why+" ("+pick.bn+")";n.sim={rk:pick.rk,why:pick.why,bn:pick.bn};g.forEach(e=>usedK.add(e.p.key));continue}
+    /* v4.3.4: the same person written two ways in the previous lists (same birthdate, same name in another order or with the extension in another place) is one person, not a competing match */
+    const sameP=(a,b)=>{if(a.key===b.key)return true;if(!a.bdk||a.bdk!==b.bdk)return false;const c=cmpNames(a,b,"same");return !!c&&c.kind==="same"&&!c.fz}; 
+    if(au.length){const top=au[0];if(!au.some(e=>!sameP(e.p,top.p)&&e.sc>=top.sc-10))pick=top}
+    if(pick){const g=au.filter(e=>sameP(e.p,pick.p));n.m=latestOf(g.map(e=>e.p));n.how=pick.why+" ("+pick.bn+")";n.sim={rk:pick.rk,why:pick.why,bn:pick.bn};g.forEach(e=>usedK.add(e.p.key));continue}
     const seen=new Set();n.cands=[];
     for(const e of ev){if(seen.has(e.p.key))continue;seen.add(e.p.key);n.cands.push({p:e.p,why:e.why,bdn:e.bn,ck:e.ck});if(n.cands.length>=3)break}
     for(const c of n.cands)if(acc.has(c.ck)){n.m=c.p;n.how="Accepted possible match";usedK.add(c.p.key);break}}
@@ -3638,6 +3640,16 @@ async function dlReport(){
     R.nin.forEach(p=>rv.addRow(["In the previous list only",p.raw,arOf(PREV[p.src].name),"Effectivity "+fmt(p.eff)]));
     (R.dl||R.rows.filter(n=>n.status==="Denied")).forEach(n=>rv.addRow(["Denied due to age ineligibility",n.raw,"Row "+n.r,n.note]));
     rv.getRow(1).font={bold:true};
+    /* v4.3.3: members entered twice in the new list - keep the entry with the higher premium, refund the lesser (duplicate) amount */
+    {const pr=n=>n.prem!=null?n.prem:n.gp!=null?n.gp:null,L=[];let tot=0;
+     R.dups.forEach(a=>{const v=a.map(pr);if(v.every(x=>x==null))return;
+      const o=a.map((n,i)=>({n,a:v[i]==null?0:v[i]})).sort((x,y)=>y.a-x.a||x.n.r-y.n.r),k=o[0],same=new Set(a.map(n=>dk(n.bd))).size===1;
+      const rf=o.slice(1).reduce((t,x)=>t+x.a,0);tot+=rf;
+      L.push([k.n.raw,a.length,o.map(x=>x.n.r+" ("+x.a.toFixed(2)+")").join("; "),k.n.r,o.slice(1).map(x=>x.n.r).join(", "),rf,same?"Yes":"No - check if the same person"])});
+     if(L.length){const dr=wb.addWorksheet("Double entry refund");
+      dr.columns=[["MEMBER NAME",36],["TIMES LISTED",12],["ROWS (PREMIUM)",34],["ROW KEPT (HIGHER PREMIUM)",16],["DUPLICATE ROWS TO REFUND",18],["REFUND AMOUNT (LESSER PREMIUM)",20],["SAME BIRTHDATE",28]].map(a=>({header:a[0],width:a[1]}));
+      L.forEach(r=>dr.addRow(r));dr.getColumn(6).numFmt="#,##0.00";
+      const tr=dr.addRow(["TOTAL REFUND",null,null,null,null,tot,""]);tr.font={bold:true};dr.getRow(1).font={bold:true};dr.views=[{state:"frozen",ySplit:1}]}}
     if(est)rv.addRow(["Note","Gender in grey italic was estimated from the first name because the list has no gender. Please check it."]);
     const buf=await wb.xlsx.writeBuffer();
     await send(NEW.base+"_CHECK_REPORT.xlsx",new Blob([buf],{type:XT}),": "+R.rows.length.toLocaleString()+" members.");
