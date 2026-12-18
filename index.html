@@ -2807,7 +2807,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.2.17";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.2.18";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3343,7 +3343,7 @@ $("#ncpp").onclick=()=>$("#ncfp").click();
 $("#ncfn").onchange=e=>{const f=[...e.target.files];e.target.value="";addFiles(f,"n")};
 $("#ncfp").onchange=e=>{const f=[...e.target.files];e.target.value="";addFiles(f,"p")};
 /* v4.2.15: drop or paste several lists. stopPropagation keeps the picture-box handlers from refusing the drop (they set the drop to "none"). */
-{const app=$("#ncApp"),zones=[[$("#ncdn"),"n"],[$("#ncdp"),"p"]];let last="n";
+{const app=document.getElementById("ncApp"),zones=[[$("#ncdn"),"n"],[$("#ncdp"),"p"]];let last="n";
  zones.forEach(([z,role])=>["mouseenter","focusin","click"].forEach(v=>z.addEventListener(v,()=>{last=role})));
  const isF=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes("Files");
  ["dragenter","dragover","dragleave","drop"].forEach(t=>app.addEventListener(t,e=>{
