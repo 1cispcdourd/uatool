@@ -2831,7 +2831,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.6";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.7";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3494,6 +3494,11 @@ function render(){
       const rb=R.auto.slice(0,CAP).map(n=>'<tr><td><input type="checkbox" data-ra="'+esc(n.sim.rk)+'" checked aria-label="Keep '+esc(n.raw)+' as Renewal"></td><td>'+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.bd)+"</td><td>"+esc(mf(n.sex))+"</td><td>"+esc(n.m.raw)+"</td><td>"+fmt(n.m.bd)+"</td><td>"+esc(mf(n.m.sex))+"</td><td>"+esc(arOf(PREV[n.m.src].name))+"</td><td>"+fmt(n.m.eff)+"</td><td>"+esc(n.sim.why)+" ("+esc(n.sim.bn)+")</td></tr>").join("");
       h+='<details open><summary>Renewals found by comparing names like a person would ('+R.auto.length.toLocaleString()+")</summary><p class=\"nc-mut\" style=\"margin-top:8px\">These are Renewal because the name and birthdate point to the same person even though the name is not written exactly the same (middle initial, missing middle name or extension, interchanged names, changed surname, spelling slip, birthdate typing slip). Untick any that is a different person; it goes back to the possible matches.</p>"+tbl(["Renewal?","Row","Name in new list","Birthdate","Gender","Name in previous list","Birthdate","Gender","Previous list","Prev. effectivity","Why"],rb)+more(R.auto.length)+"</details>"
     }
+    const rl=R.rows.filter(n=>n.status==="Reinstated"&&n.m);
+    if(rl.length){
+      const rrb=rl.slice(0,CAP).map(n=>"<tr><td>"+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.bd)+"</td><td>"+esc(n.m.raw)+"</td><td>"+esc(arOf(PREV[n.m.src].name))+"</td><td>"+fmt(n.m.eff)+"</td><td>"+esc(n.how||"")+"</td></tr>").join("");
+      h+='<details open><summary>Reinstated members ('+rl.length.toLocaleString()+')</summary><p class="nc-mut" style="margin-top:8px">These were found in a previous list, but their latest coverage is not in the previous year ('+(year-1)+'), so they are Reinstated and not Renewal. Their effectivity date is not changed.</p>'+tbl(["Row","Name in new list","Birthdate","Name in previous list","Previous list","Prev. effectivity","Match"],rrb)+more(rl.length)+"</details>";
+    }
     if(R.dups.length)h+='<details><summary>Names listed more than once in the new list ('+R.dups.length.toLocaleString()+')</summary>'+tbl(["Name","Rows","Status","Effectivity"],R.dups.slice(0,CAP).map(a=>"<tr><td>"+esc(a[0].raw)+"</td><td>"+a.map(n=>n.r).join(", ")+"</td><td>"+a.map(n=>n.status).join(", ")+"</td><td>"+a.map(n=>fmt(n.newEff||n.eff)).join(", ")+"</td></tr>").join(""))+more(R.dups.length)+"</details>";
     if(R.yf.length)h+='<details><summary>New members whose effectivity year is not '+year+' ('+R.yf.length.toLocaleString()+')</summary><p class="nc-mut" style="margin-top:8px">'+(fixNew?"The year is changed to "+year+" in the downloaded list.":"They are not changed. Tick the option under Settings to change their year to "+year+".")+"</p>"+tbl(["Row","Name","Effectivity",fixNew?"Becomes":""],R.yf.slice(0,CAP).map(n=>"<tr><td>"+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.eff)+"</td><td>"+(fixNew?fmt(n.newEff):"")+"</td></tr>").join(""))+more(R.yf.length)+"</details>";
     if(R.nin.length)h+='<details><summary>Members of the previous list(s) not in the new list ('+R.nin.length.toLocaleString()+')</summary>'+tbl(["Name","Previous list","Effectivity"],R.nin.slice(0,CAP).map(p=>"<tr><td>"+esc(p.raw)+"</td><td>"+esc(arOf(PREV[p.src].name))+"</td><td>"+fmt(p.eff)+"</td></tr>").join(""))+more(R.nin.length)+"</details>";
@@ -3672,6 +3677,7 @@ async function dlReport(){
   back();NEWS.length=0;PREV.length=0;pick(0);clr();year=0;yearAuto=true;
   refresh(true);status("All lists cleared. Ready for the next batch.");
  }}
+/* v4.3.7: Reinstated members table in the Name Checker result */
 /* v4.3.6: Clear all buttons in the Current and Previous panels (click twice), so the files need not be removed one by one */
 for(const[id,arr,lab]of[["#ncclrn",NEWS,"current"],["#ncclrp",PREV,"previous"]]){
  const b=$(id),t0=b.textContent;let tm=0;const back=()=>{clearTimeout(tm);tm=0;b.textContent=t0;b.classList.remove("p")};
