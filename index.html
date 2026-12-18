@@ -2807,7 +2807,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.2.18";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.2.19";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3138,12 +3138,16 @@ async function mkSource(name,buf,role){
 
 /* ---- remember the opened files for a page refresh (IndexedDB + session storage); cleared on log out ---- */
 const idbOpen=()=>new Promise((ok,no)=>{const r=indexedDB.open("uwn_nc",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-const idbPut=async v=>{const d=await idbOpen();return new Promise((ok,no)=>{const t=d.transaction("f","readwrite");t.objectStore("f").put(v,"cur");t.oncomplete=()=>{d.close();ok()};t.onerror=()=>{d.close();no(t.error)};t.onabort=()=>{d.close();no(t.error)}})};
-const idbGet=async()=>{const d=await idbOpen();return new Promise((ok,no)=>{const q=d.transaction("f").objectStore("f").get("cur");q.onsuccess=()=>{d.close();ok(q.result)};q.onerror=()=>{d.close();no(q.error)}})};
+/* v4.2.18: the saved lists use a key of this browser tab, so another tab (or another copy of the tool) can no longer overwrite them */
+const SK=(()=>{try{let v=sessionStorage.getItem("uwn_nc_sid");if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);sessionStorage.setItem("uwn_nc_sid",v)}return"cur_"+v}catch(e){return"cur"}})();
+const idbPut=async v=>{const d=await idbOpen();return new Promise((ok,no)=>{const t=d.transaction("f","readwrite");t.objectStore("f").put(v,SK);t.oncomplete=()=>{d.close();ok()};t.onerror=()=>{d.close();no(t.error)};t.onabort=()=>{d.close();no(t.error)}})};
+const idbGet=async()=>{const d=await idbOpen();return new Promise((ok,no)=>{const q=d.transaction("f").objectStore("f").get(SK);q.onsuccess=()=>{d.close();ok(q.result)};q.onerror=()=>{d.close();no(q.error)}})};
+const idbDel=async()=>{try{const d=await idbOpen();await new Promise(ok=>{const t=d.transaction("f","readwrite");t.objectStore("f").delete(SK);t.oncomplete=t.onerror=t.onabort=()=>{d.close();ok()}})}catch(e){}};
+let restoring=false;
 const all=()=>NEWS.concat(PREV);
-const mem=window.uwnMem("uwn_nc",()=>tok&&all().length?{tok,cur,year,auto:yearAuto,fix:fixNew,acc:[...acc],rej:[...rej],sel:all().map(s=>({a:s.role==="n"?[...s.acc]:void 0,r:s.role==="n"?[...s.rej]:void 0,sh:s.sheet,n:s.cfg.name,e:s.cfg.eff,t:s.cfg.st,b:s.cfg.bd,g:s.cfg.sx,x:s.cfg.exp,tm:s.cfg.term,p:s.cfg.prem,gp:s.cfg.gp,si:s.cfg.si}))}:null);
+const mem=window.uwnMem("uwn_nc",()=>restoring?window.uwnMemLoad("uwn_nc"):tok&&all().length?{tok,nm:all().map(s=>s.name),cur,year,auto:yearAuto,fix:fixNew,acc:[...acc],rej:[...rej],sel:all().map(s=>({a:s.role==="n"?[...s.acc]:void 0,r:s.role==="n"?[...s.rej]:void 0,sh:s.sheet,n:s.cfg.name,e:s.cfg.eff,t:s.cfg.st,b:s.cfg.bd,g:s.cfg.sx,x:s.cfg.exp,tm:s.cfg.term,p:s.cfg.prem,gp:s.cfg.gp,si:s.cfg.si}))}:null);
 function persist(){
-  if(!window.indexedDB||!all().length){tok="";mem.now();return}
+  if(!window.indexedDB||!all().length){tok="";mem.now();if(window.indexedDB)idbDel();return}
   tok=Date.now().toString(36)+Math.random().toString(36).slice(2);
   idbPut({tok,files:all().map(s=>({name:s.name,role:s.role,buf:s.buf}))}).catch(()=>{tok="";mem.now()});
   mem.later();
@@ -3462,21 +3466,34 @@ $("#ncrep").onclick=async()=>{$("#ncrep").disabled=true;status("Building the che
 
 /* ---- restore after a page refresh ---- */
 render();
-(async()=>{try{
-  if(!window.indexedDB||!window.ExcelJS)return;
+(async()=>{
   const m=window.uwnMemLoad("uwn_nc");if(!m||!m.tok)return;
-  const r=await idbGet();if(!r||r.tok!==m.tok||!Array.isArray(r.files)||!r.files.length)return;
-  for(const f of r.files){const s=await mkSource(f.name,f.buf.slice(0),f.role);s.buf=f.buf;if(f.role==="n"){s.acc=new Set();s.rej=new Set();NEWS.push(s)}else PREV.push(s)}
-  tok=m.tok;year=+m.year||0;yearAuto=m.auto!==false;fixNew=!!m.fix;
-  const ss=a=>new Set(Array.isArray(a)?a.filter(x=>typeof x==="string"):[]);
-  all().forEach((s,i)=>{const v=Array.isArray(m.sel)?m.sel[i]:null;if(!v)return;
-    if(s.role==="n"){s.acc=ss("a" in v?v.a:(s===NEWS[0]?m.acc:[]));s.rej=ss("r" in v?v.r:(s===NEWS[0]?m.rej:[]))}
-    if(Number.isInteger(v.sh)&&v.sh>=0&&v.sh<s.wb.worksheets.length&&v.sh!==s.sheet)setSheet(s,v.sh);
-    const ok=n=>Number.isInteger(n)&&n>=0&&n<=s.cfg.labels.length;
-    if(ok(v.n))s.cfg.name=v.n;if(ok(v.e))s.cfg.eff=v.e;if(ok(v.b))s.cfg.bd=v.b;if(ok(v.t))s.cfg.st=v.t;if(ok(v.g))s.cfg.sx=v.g;if(ok(v.x))s.cfg.exp=v.x;if(ok(v.tm))s.cfg.term=v.tm;if(ok(v.p))s.cfg.prem=v.p;if(ok(v.gp))s.cfg.gp=v.gp;if(ok(v.si))s.cfg.si=v.si;
-    readRows(s)});
-  pick(Number.isInteger(m.cur)?m.cur:0);refresh(false);status("Restored the opened files after the page refresh.");
-}catch(e){}})();
+  if(!window.indexedDB||!window.ExcelJS){status("The opened files could not be restored: the Excel library or browser storage is not available. Add the files again.",1);return}
+  restoring=true;let failed=[];
+  try{
+    const r=await idbGet();
+    if(!r||!Array.isArray(r.files)||!r.files.length){status("The opened files were not saved before the page refreshed. Add the files again.",1);return}
+    const same=r.tok===m.tok;
+    const ix=[];
+    for(const f of r.files){
+      try{const s=await mkSource(f.name,f.buf.slice(0),f.role);s.buf=f.buf;if(f.role==="n"){s.acc=new Set();s.rej=new Set();NEWS.push(s)}else PREV.push(s);ix.push(f.name)}
+      catch(e){failed.push(f.name)}
+    }
+    if(!all().length){status("The opened files could not be restored. Add the files again.",1);return}
+    tok=r.tok;year=+m.year||0;yearAuto=m.auto!==false;fixNew=!!m.fix;
+    const ss=a=>new Set(Array.isArray(a)?a.filter(x=>typeof x==="string"):[]);
+    all().forEach((s,i)=>{const v=Array.isArray(m.sel)?m.sel[i]:null;if(!v)return;
+      if(!same&&!(Array.isArray(m.nm)&&m.nm[i]===s.name))return;
+      if(s.role==="n"){s.acc=ss("a" in v?v.a:(s===NEWS[0]?m.acc:[]));s.rej=ss("r" in v?v.r:(s===NEWS[0]?m.rej:[]))}
+      if(Number.isInteger(v.sh)&&v.sh>=0&&v.sh<s.wb.worksheets.length&&v.sh!==s.sheet)setSheet(s,v.sh);
+      const ok=n=>Number.isInteger(n)&&n>=0&&n<=s.cfg.labels.length;
+      if(ok(v.n))s.cfg.name=v.n;if(ok(v.e))s.cfg.eff=v.e;if(ok(v.b))s.cfg.bd=v.b;if(ok(v.t))s.cfg.st=v.t;if(ok(v.g))s.cfg.sx=v.g;if(ok(v.x))s.cfg.exp=v.x;if(ok(v.tm))s.cfg.term=v.tm;if(ok(v.p))s.cfg.prem=v.p;if(ok(v.gp))s.cfg.gp=v.gp;if(ok(v.si))s.cfg.si=v.si;
+      readRows(s)});
+    pick(Number.isInteger(m.cur)?m.cur:0);refresh(false);
+    status("Restored the opened files after the page refresh."+(failed.length?" Could not reopen: "+failed.join(", ")+".":""),failed.length?1:0);
+  }catch(e){status("The opened files could not be restored. Add the files again.",1)}
+  finally{restoring=false;mem.later()}
+})();
 })();
 </script>
 <script>
