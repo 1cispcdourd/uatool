@@ -763,14 +763,14 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 <div class="nc-grid">
   <div class="nc-drop" id="ncdn">
     <h2>1. Current coverage list(s)</h2>
-    <p class="nc-mut">One or more lists of insured members to check (.xlsx or .xlsm), each with its Status and Effectivity columns. You can add several files; each one is checked against the previous list(s).</p>
+    <p class="nc-mut">One or more lists of insured members to check (.xlsx or .xlsm), each with its Status and Effectivity columns. You can add several files; each one is checked against the previous list(s). You can also drag and drop the files here, or copy them and paste (Ctrl+V).</p>
     <input type="file" id="ncfn" accept=".xlsx,.xlsm" multiple hidden>
     <button class="p" id="ncpn" type="button">Add current list</button>
     <div id="ncnew"></div>
   </div>
   <div class="nc-drop" id="ncdp">
     <h2>2. Previous coverage list(s)</h2>
-    <p class="nc-mut">One or more earlier lists of the same cooperative (.xlsx or .xlsm). You can add several files.</p>
+    <p class="nc-mut">One or more earlier lists of the same cooperative (.xlsx or .xlsm). You can add several files, drag and drop them here, or copy them and paste (Ctrl+V).</p>
     <input type="file" id="ncfp" accept=".xlsx,.xlsm" multiple hidden>
     <button class="p" id="ncpp" type="button">Add previous list</button>
     <div id="ncprev"></div>
@@ -789,7 +789,7 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
   <button id="ncrep" type="button" disabled>Download check report</button>
   <button class="p" id="ncgoall" type="button" hidden>Download all checked lists</button>
   <button id="ncrepall" type="button" hidden>Download all check reports</button>
-  <button id="ncclr" type="button" hidden>Clear all</button>
+  <button id="ncclr" type="button" disabled>Clear all</button>
 </div>
 <details>
   <summary>How names are checked</summary>
@@ -2807,7 +2807,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.2.14";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.2.16";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3098,7 +3098,7 @@ function detect(ws){
     const fc=fnd(/^(first\s*name|given\s*name)/i);
     if(fc){const mc=fnd(/^(middle\s*(name|initial)|m\.?\s?i\.?$)/i),sc=fnd(/^(suffix|extension|ext\b)/i);parts=[best.name,fc,mc,sc].filter(Boolean)}
   }
-  return{hr:best.hr,name:best.name,eff:best.eff,parts,st:find(/^status\b/i),bd:find(/birth\s*-?\s*date|date\s*of\s*birth|birthday|^b-?day/i)||find(/birth/i),sx:find(/\b(sex|gender)\b/i),age:find(/^age\b/i),exp:find(/expir/i),term:find(/^term\b/i),labels,found:true};
+  return{hr:best.hr,name:best.name,eff:best.eff,parts,st:find(/^status\b/i),bd:find(/birth\s*-?\s*date|date\s*of\s*birth|birthday|^b-?day/i)||find(/birth/i),sx:find(/\b(sex|gender)\b/i),prem:find(/premium\s*paid/i)||find(/net\s*premium/i)||find(/^premium\b/i)||find(/premium/i),age:find(/^age\b/i),exp:find(/expir/i),term:find(/^term\b/i),labels,found:true};
 }
 /* ---- read the members of the chosen sheet ---- */
 function readRows(s){
@@ -3113,8 +3113,9 @@ function readRows(s){
     const key=norm(raw);if(!key)continue;
     const sxv=cfg.sx?(strOf(ws.findCell(r,cfg.sx))||"").trim().toUpperCase():"",sex=/^(M|MALE|LALAKI)\b/.test(sxv)?"Male":/^(F|FEMALE|BABAE)\b/.test(sxv)?"Female":sxv;
     const ex=cfg.exp?dateOf(ws.findCell(r,cfg.exp)):null;let tm=0;if(cfg.term){const c=ws.findCell(r,cfg.term);let v=c&&c.value;if(v&&typeof v==="object"&&"result" in v)v=v.result;const x=typeof v==="number"?v:parseFloat(String(v==null?"":v).replace(/[^0-9.]/g,""));tm=x>0?x:0}
+    let pm=null;if(cfg.prem){const c=ws.findCell(r,cfg.prem);let v=c&&c.value;if(v&&typeof v==="object"&&"result" in v)v=v.result;const x=typeof v==="number"?v:parseFloat(String(v==null?"":v).replace(/[^0-9.\-]/g,""));if(isFinite(x))pm=x}
     const bd=cfg.bd?dateOf(ws.findCell(r,cfg.bd)):null,st=cfg.st?(strOf(ws.findCell(r,cfg.st))||"").trim():"",tt=key.split(" ");
-    s.rows.push({r,raw:raw.trim(),key,tk:tt.slice().sort().join(" "),fk:tt.slice(0,2).join(" "),toks:new Set(tt),arr:tt,eff,bd,bdk:dk(bd),st,sex,exp:ex,tm});
+    s.rows.push({r,raw:raw.trim(),key,tk:tt.slice().sort().join(" "),fk:tt.slice(0,2).join(" "),toks:new Set(tt),arr:tt,eff,bd,bdk:dk(bd),st,sex,exp:ex,tm,prem:pm});
   }
 }
 function setSheet(s,i){
@@ -3138,7 +3139,7 @@ const idbOpen=()=>new Promise((ok,no)=>{const r=indexedDB.open("uwn_nc",1);r.onu
 const idbPut=async v=>{const d=await idbOpen();return new Promise((ok,no)=>{const t=d.transaction("f","readwrite");t.objectStore("f").put(v,"cur");t.oncomplete=()=>{d.close();ok()};t.onerror=()=>{d.close();no(t.error)};t.onabort=()=>{d.close();no(t.error)}})};
 const idbGet=async()=>{const d=await idbOpen();return new Promise((ok,no)=>{const q=d.transaction("f").objectStore("f").get("cur");q.onsuccess=()=>{d.close();ok(q.result)};q.onerror=()=>{d.close();no(q.error)}})};
 const all=()=>NEWS.concat(PREV);
-const mem=window.uwnMem("uwn_nc",()=>tok&&all().length?{tok,cur,year,auto:yearAuto,fix:fixNew,acc:[...acc],rej:[...rej],sel:all().map(s=>({a:s.role==="n"?[...s.acc]:void 0,r:s.role==="n"?[...s.rej]:void 0,sh:s.sheet,n:s.cfg.name,e:s.cfg.eff,t:s.cfg.st,b:s.cfg.bd,g:s.cfg.sx,x:s.cfg.exp,tm:s.cfg.term}))}:null);
+const mem=window.uwnMem("uwn_nc",()=>tok&&all().length?{tok,cur,year,auto:yearAuto,fix:fixNew,acc:[...acc],rej:[...rej],sel:all().map(s=>({a:s.role==="n"?[...s.acc]:void 0,r:s.role==="n"?[...s.rej]:void 0,sh:s.sheet,n:s.cfg.name,e:s.cfg.eff,t:s.cfg.st,b:s.cfg.bd,g:s.cfg.sx,x:s.cfg.exp,tm:s.cfg.term,p:s.cfg.prem}))}:null);
 function persist(){
   if(!window.indexedDB||!all().length){tok="";mem.now();return}
   tok=Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -3274,7 +3275,7 @@ function card(s,id){
   const sh=wsl.length>1?'<label class="nc-f"><span>Sheet</span><select data-s="'+id+'" data-k="sheet">'+wsl.map((w,i)=>'<option value="'+i+'"'+(i===s.sheet?" selected":"")+">"+esc(w.name)+"</option>").join("")+"</select></label>":"";
   const bad=!s.cfg.name||!s.cfg.eff;
   return '<div class="nc-file"><div class="nc-fh"><span><b>'+esc(s.name)+'</b> <span class="nc-mut">&middot; '+s.rows.length.toLocaleString()+' member'+(s.rows.length===1?"":"s")+' found</span></span><button type="button" data-rm="'+id+'">Remove</button></div>'
-   +(s.cfg.parts&&s.cfg.parts[0]===s.cfg.name&&s.cfg.parts.length>1?'<div class="nc-mut" style="margin-top:6px">Name read from columns '+s.cfg.parts.map(colLetter).join(", ")+" (last name, first name, middle name"+(s.cfg.parts.length>3?", suffix":"")+"). Matching ignores a middle name written as an initial.</div>":"")+'<div class="nc-cols">'+sh+f("name","Name column",s.cfg.name,"Choose…")+f("eff","Effectivity column",s.cfg.eff,"Choose…")+f("bd","Birthdate column (optional)",s.cfg.bd,"(none)")+f("sx","Gender column (optional)",s.cfg.sx,"(none)")+(s.role==="n"?f("st","Status column",s.cfg.st,"(add a new column)"):f("exp","Expiry column (optional)",s.cfg.exp,"(none)")+f("term","Term column (optional)",s.cfg.term,"(none)"))+"</div>"
+   +(s.cfg.parts&&s.cfg.parts[0]===s.cfg.name&&s.cfg.parts.length>1?'<div class="nc-mut" style="margin-top:6px">Name read from columns '+s.cfg.parts.map(colLetter).join(", ")+" (last name, first name, middle name"+(s.cfg.parts.length>3?", suffix":"")+"). Matching ignores a middle name written as an initial.</div>":"")+'<div class="nc-cols">'+sh+f("name","Name column",s.cfg.name,"Choose…")+f("eff","Effectivity column",s.cfg.eff,"Choose…")+f("bd","Birthdate column (optional)",s.cfg.bd,"(none)")+f("sx","Gender column (optional)",s.cfg.sx,"(none)")+(s.role==="n"?f("prem","Premium paid column (optional)",s.cfg.prem,"(none)"):"")+(s.role==="n"?f("st","Status column",s.cfg.st,"(add a new column)"):f("exp","Expiry column (optional)",s.cfg.exp,"(none)")+f("term","Term column (optional)",s.cfg.term,"(none)"))+"</div>"
    +(bad?'<div class="nc-warn">Choose the Name column and the Effectivity column to find the members.</div>':(!s.rows.length?'<div class="nc-warn">No member with a name and an effectivity date was found on this sheet.</div>':""))+"</div>";
 }
 const tbl=(head,body)=>'<div class="nc-wrap"><table><tr>'+head.map(h=>"<th>"+h+"</th>").join("")+"</tr>"+body+"</table></div>";
@@ -3307,7 +3308,7 @@ function render(){
   }
   if(NEWS.length>1)h='<label class="nc-f" style="margin-top:14px"><span>Show the result for</span><select data-cur="1">'+NEWS.map((s,i)=>'<option value="'+i+'"'+(i===cur?" selected":"")+">"+esc(s.name)+"</option>").join("")+"</select></label>"+h;
   $("#ncres").innerHTML=h;
-  $("#ncclr").hidden=!(NEWS.length||PREV.length);
+  $("#ncclr").disabled=!(NEWS.length||PREV.length);
   {const ga=$("#ncgoall"),ra=$("#ncrepall");ga.hidden=ra.hidden=NEWS.length<2;ga.disabled=ra.disabled=!PREV.length}
   $("#ncgo").disabled=!R||!R.rows.length;$("#ncrep").disabled=!R||!R.rows.length;
   mem.later();
@@ -3339,12 +3340,20 @@ $("#ncpn").onclick=()=>$("#ncfn").click();
 $("#ncpp").onclick=()=>$("#ncfp").click();
 $("#ncfn").onchange=e=>{const f=[...e.target.files];e.target.value="";addFiles(f,"n")};
 $("#ncfp").onchange=e=>{const f=[...e.target.files];e.target.value="";addFiles(f,"p")};
-[["#ncdn","n"],["#ncdp","p"]].forEach(([id,role])=>{
-  const z=$(id);
-  ["dragover","dragenter"].forEach(v=>z.addEventListener(v,e=>{e.preventDefault();z.classList.add("over")}));
-  ["dragleave","drop"].forEach(v=>z.addEventListener(v,e=>{e.preventDefault();z.classList.remove("over")}));
-  z.addEventListener("drop",e=>{const f=[...e.dataTransfer.files];if(f.length)addFiles(f,role)});
-});
+/* v4.2.15: drop or paste several lists. stopPropagation keeps the picture-box handlers from refusing the drop (they set the drop to "none"). */
+{const app=$("#ncApp"),zones=[[$("#ncdn"),"n"],[$("#ncdp"),"p"]];let last="n";
+ zones.forEach(([z,role])=>["mouseenter","focusin","click"].forEach(v=>z.addEventListener(v,()=>{last=role})));
+ const isF=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes("Files");
+ ["dragenter","dragover","dragleave","drop"].forEach(t=>app.addEventListener(t,e=>{
+  if(!isF(e))return;e.preventDefault();e.stopPropagation();
+  const hit=zones.find(([z])=>z.contains(e.target));
+  if(t==="dragleave"){if(!app.contains(e.relatedTarget))zones.forEach(([z])=>z.classList.remove("over"));return}
+  zones.forEach(([z])=>z.classList.toggle("over",t!=="drop"&&z===(hit?hit[0]:zones[0][0])));
+  if(t==="drop"){const f=[...e.dataTransfer.files];if(f.length)addFiles(f,hit?hit[1]:"n")}else e.dataTransfer.dropEffect="copy"}));
+ document.addEventListener("paste",e=>{const f=[...((e.clipboardData&&e.clipboardData.files)||[])];
+  if(!f.length||app.classList.contains("tool-off")||document.body.classList.contains("lk"))return;
+  e.preventDefault();addFiles(f,last)});
+}
 
 /* ---- changes on the screen ---- */
 document.getElementById("ncApp").addEventListener("change",e=>{
@@ -3410,9 +3419,9 @@ async function dlReport(){
   if(!R)return;
   try{
     const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Check report");
-    ws.columns=[["NO",6],["MEMBER NAME",36],["BIRTHDATE",12],["GENDER",9],["ROW IN NEW LIST",10],["STATUS",11],["EFFECTIVITY IN NEW LIST",14],["PREVIOUS EFFECTIVITY",14],["EFFECTIVITY RESULT",14],["PREVIOUS LIST",22],["MATCH",26]].map(a=>({header:a[0],width:a[1]}));
-    R.rows.forEach((n,i)=>ws.addRow([i+1,n.raw,n.bd||null,mf(n.sex||(n.m&&n.m.sex)||""),n.r,n.status,n.eff,n.m?n.m.eff:null,n.newEff||n.eff,n.m?arOf(PREV[n.m.src].name):"",(n.how||"Not in a previous list")+(n.note?" | "+n.note:"")]));
-    [3,7,8,9].forEach(c=>{ws.getColumn(c).numFmt="mm/dd/yyyy"});
+    ws.columns=[["NO",6],["MEMBER NAME",36],["BIRTHDATE",12],["GENDER",9],["ROW IN NEW LIST",10],["STATUS",11],["EFFECTIVITY IN NEW LIST",14],["PREVIOUS EFFECTIVITY",14],["EFFECTIVITY RESULT",14],["PREMIUM PAID",14],["PREVIOUS LIST",22],["MATCH",26]].map(a=>({header:a[0],width:a[1]}));
+    R.rows.forEach((n,i)=>ws.addRow([i+1,n.raw,n.bd||null,mf(n.sex||(n.m&&n.m.sex)||""),n.r,n.status,n.eff,n.m?n.m.eff:null,n.newEff||n.eff,n.prem==null?null:n.prem,n.m?arOf(PREV[n.m.src].name):"",(n.how||"Not in a previous list")+(n.note?" | "+n.note:"")]));
+    [3,7,8,9].forEach(c=>{ws.getColumn(c).numFmt="mm/dd/yyyy"});ws.getColumn(10).numFmt="#,##0.00";
     ws.getRow(1).font={bold:true};ws.views=[{state:"frozen",ySplit:1}];
     const rv=wb.addWorksheet("Review");
     rv.columns=[["TYPE",34],["NAME",36],["ROW / LIST",22],["DETAIL",50]].map(a=>({header:a[0],width:a[1]}));
@@ -3462,7 +3471,7 @@ render();
     if(s.role==="n"){s.acc=ss("a" in v?v.a:(s===NEWS[0]?m.acc:[]));s.rej=ss("r" in v?v.r:(s===NEWS[0]?m.rej:[]))}
     if(Number.isInteger(v.sh)&&v.sh>=0&&v.sh<s.wb.worksheets.length&&v.sh!==s.sheet)setSheet(s,v.sh);
     const ok=n=>Number.isInteger(n)&&n>=0&&n<=s.cfg.labels.length;
-    if(ok(v.n))s.cfg.name=v.n;if(ok(v.e))s.cfg.eff=v.e;if(ok(v.b))s.cfg.bd=v.b;if(ok(v.t))s.cfg.st=v.t;if(ok(v.g))s.cfg.sx=v.g;if(ok(v.x))s.cfg.exp=v.x;if(ok(v.tm))s.cfg.term=v.tm;
+    if(ok(v.n))s.cfg.name=v.n;if(ok(v.e))s.cfg.eff=v.e;if(ok(v.b))s.cfg.bd=v.b;if(ok(v.t))s.cfg.st=v.t;if(ok(v.g))s.cfg.sx=v.g;if(ok(v.x))s.cfg.exp=v.x;if(ok(v.tm))s.cfg.term=v.tm;if(ok(v.p))s.cfg.prem=v.p;
     readRows(s)});
   pick(Number.isInteger(m.cur)?m.cur:0);refresh(false);status("Restored the opened files after the page refresh.");
 }catch(e){}})();
