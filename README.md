@@ -50,6 +50,8 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
 
+**v4.3.18:** Request for payment (refund form): the fixed note "*individual underpayment to collect" beside the NET REFUND / NET OVER(UNDER) table is replaced by an optional **Remark beside NET OVER(UNDER)** box in the *Reconciliation block* of the form. Type any remark; it prints on the page and in the Excel download beside the table, and nothing prints when the box is blank. The amounts are unchanged. No Apps Script change.
+
 **v4.3.17:** Name Checker: the Current and Previous coverage list panels show only the first file. When there is more than one file, the others are in a list closed by default ("N more files"). No Apps Script change.
 
 **v4.3.16:** Name Checker: a **Double entry of names** box in the Result (and in the age and premium boxes) shows how many names are listed more than once in the current list. Click it to see those rows. No Apps Script change.
