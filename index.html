@@ -3479,6 +3479,9 @@ function card(s,id){
 const tbl=(head,body)=>'<div class="nc-wrap"><table><tr>'+head.map(h=>"<th>"+h+"</th>").join("")+"</tr>"+body+"</table></div>";
 const more=(n)=>n>CAP?'<p class="nc-mut" style="margin-top:8px">Showing the first '+CAP+" of "+n.toLocaleString()+". The check report lists all of them.</p>":"";
 function render(){
+  /* v4.3.18: FICCO SRRS takes every sheet named with the plan (LPPI ...) as that plan and adds the sheets of different centers together */
+  /* v4.3.18: FICCO SRRS recognises more SII LAB sheet names (LAB SII, SPP-LAB, LABORATORY, "LAB 17 below", "SII 18 above") */
+  /* v4.3.18: FICCO SRRS adds age-band sheets of one plan together (SII LAB 17 below + 18 below + 18 above) */
   /* v4.3.18: FICCO SRRS (and its twin page) now use the full page width so the tables show more columns */
   /* v4.3.18: the remark beside NET OVER(UNDER) is now an optional field in the request form (page and Excel); the fixed "*individual underpayment to collect" text is gone */
   /* v4.3.17: only the first file is shown; the other files are in a list that is closed until opened */
@@ -5238,6 +5241,7 @@ const MON={};
   const isNum = v => typeof v === 'number' && isFinite(v);
   const r2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
   const txt = v => (v == null ? '' : String(v));
+  const SRBC = /business\s*c(e|ent)|(^|[^a-z])b\.?c\.?(?![a-z])/i;   // Business Center sheets: BC1, BC TAGUM, BUSINESS CENTER 2 (v4.3.18)
 
   /* sheet name -> plan key (null = not a plan we summarise) */
   function planOf(name) {
@@ -5257,8 +5261,11 @@ const MON={};
     if (/^icard$|^icard/.test(n)) return 'ICARD';
     if (/^lpp(ptcash|pcl)/.test(n)) return 'LPPI PCL';
     if (/^lpp/.test(n) && /gc/.test(n)) return 'LPPI GC';
-    if (/^lpp/.test(n) && /(single|joint)/.test(n)) return 'LPPI';
+    if (/^lpp/.test(n) && !/summary|breakdown|remit/.test(n)) return 'LPPI';   // the plan name is the key: every other LPPI sheet (single, joint, a Business Center, a town) belongs to LPPI (v4.3.18)
     if (/infra/.test(n)) return 'SII INFRA';
+    if (/(sii|spp).*lab|lab.*(sii|spp)/.test(n) && !/infra|pref/.test(n)) return 'SII LAB';   // any order: SII LAB, LAB SII, SPP-LAB, SII LABORATORY (v4.3.18)
+    if (/^lab(oratory|s)?\d{1,2}(and|to)?(below|above|under|over|up)/.test(n)) return 'SII LAB';   // "LAB 17 below" with no SII in the name
+    if (/^(sii|spp)\d{1,2}(and|to|yo|yrs?|years?(old)?)?(below|above|under|over|up)/.test(n)) return 'SII LAB';   // "SII 17 below / SII 18 above": the age-band sheets belong to SII LAB
     if (/^(sii|spp)/.test(n)) {
       if (/lab/.test(n)) return 'SII LAB';
       if (/pref/.test(n)) return 'SII PREFERRED';
@@ -5388,7 +5395,7 @@ const MON={};
     const key = t => { t = txt(t).toLowerCase().replace(/\s+/g, ' ').trim(); if (!t || /members|insured/.test(t)) return null;
       if (/maf\s*(1|i)$/.test(t)) return 'MAF I'; if (/maf\s*(2|ii)$/.test(t)) return 'MAF II'; if (/\b150\b|funeral\s*100/.test(t)) return 'MSCF 150'; if (/\b460\b|funeral\s*365/.test(t)) return 'MSCF 460';
       if (/pcl/.test(t)) return 'LPPI PCL'; if (/lpp.*gc/.test(t)) return 'LPPI GC'; if (/^lpp/.test(t)) return 'LPPI';
-      if (/^sii[\s\-]*pref/.test(t)) return 'SII PREFERRED'; if (/^(sii|spp)[\s\-\(]*lab/.test(t)) return 'SII LAB'; if (/^sii[\s\-]*infra/.test(t)) return 'SII INFRA'; if (/^sii$|^sii[\s\-]*regular/.test(t)) return 'SII';
+      if (/^sii[\s\-]*pref/.test(t)) return 'SII PREFERRED'; if (/(sii|spp).*lab|^lab(oratory|s)?\b/.test(t) && !/infra|pref/.test(t)) return 'SII LAB'; if (/^sii[\s\-]*infra/.test(t)) return 'SII INFRA'; if (/^sii$|^sii[\s\-]*regular/.test(t)) return 'SII';
       if (/koopamilya|^mba/.test(t)) return 'KOOPAMILYA'; return null; };
     let hr = -1, best = 0;
     rows.forEach((row, i) => { const n = (row || []).filter(v => typeof v === 'string' && key(v)).length; if (n > best) { best = n; hr = i; } });
@@ -5415,17 +5422,19 @@ const MON={};
       }
     }
     const plans = {};
-    for (const plan of Object.keys(cand)) {
-      let list = cand[plan].filter(x => x.parsed && x.parsed.last);
-      const mem = cand[plan].filter(x => x.parsed && x.parsed.members);
-      const sj = mem.length > 1 && mem.every(x => /single|joint/i.test(x.sheet)) && mem.some(x => !x.parsed.last);
+    const SRBAND = /(^|[^0-9])\d{1,2}\s*(yo|y\/o|yrs?\.?|years?(\s*old)?)?[\s\-&+,.\/]*(and\s*|to\s*)?(below|above|under|over|up)\b/i;   // age-band sheets (17 below, 18 below, 18 above) hold different members and are added together (v4.3.18)
+    /* one plan, one run; a branch with several Business Center sheets runs each center on its own, then the centers are added together (v4.3.18) */
+    const runPlan = (plan, sheets, plans, grp) => {
+      let list = sheets.filter(x => x.parsed && x.parsed.last);
+      const mem = sheets.filter(x => x.parsed && x.parsed.members);
+      const sj = mem.length > 1 && mem.every(x => /single|joint/i.test(x.sheet) || /^LPPI/.test(plan)) && mem.some(x => !x.parsed.last);
       if (sj || (list.length && mem.length && !list.some(x => x.parsed.members))) list = [];   // a stray block on an empty sheet must not hide the member list
       if (!list.length) {
         // no summary block above the list (totals at the bottom, or none): count from the member list itself (v3.0.285)
-        const fb = cand[plan].filter(x => x.parsed && x.parsed.members);
-        if (!fb.length) continue;
+        const fb = sheets.filter(x => x.parsed && x.parsed.members);
+        if (!fb.length) return;
         let use = fb;
-        if (!((fb.length > 1 && fb.every(x => /single|joint|18[\s\-]*(below|above)/i.test(x.sheet))) || plan === 'KOOPAMILYA')) {   // SII LAB 18-below + 18-above are added together (v3.0.293)
+        if (!((fb.length > 1 && fb.every(x => /single|joint/i.test(x.sheet) || /^LPPI/.test(plan) || SRBAND.test(x.sheet))) || plan === 'KOOPAMILYA')) {   // SII LAB 18-below + 18-above are added together (v3.0.293)
           fb.forEach(x => { x.ml = readMembers(x.rows, x.parsed, null, 0); });
           use = [fb.filter(x => x.ml).sort((a, b) => b.ml.rows.length - a.ml.rows.length)[0]].filter(Boolean);
           if (fb.length > 1 && use.length) notes.push(`${plan}: used "${use[0].sheet}" (most members); also found ${fb.filter(x => x !== use[0]).map(x => '"' + x.sheet + '"').join(', ')}`);
@@ -5436,33 +5445,41 @@ const MON={};
           rowsAll.push.apply(rowsAll, ml.rows); srcs.push(x.sheet.trim());
           if (plan === 'SIP') ml.rows.forEach(m => { if (!m.typed) { m.typed = 'F'; m.auto = false; } });   // SIP follows the gender in the file, blank = female (v3.0.293)
           if (ml.rep !== null && ml.rep > 0) anyRep = true; /* a footer of 0 is an empty template, not a figure */ repSum += ml.rep !== null ? ml.rep : r2(ml.sumPr); });
-        if (!rowsAll.length) continue;   // numbered rows without any name: nothing to count
+        if (!rowsAll.length) return;   // numbered rows without any name: nothing to count
         const ml = { rows: rowsAll, hasStatus, ok, scale, netCol };
         const t = tally(ml, () => '');
         plans[plan] = { mc: t.mc, msa: t.msa, mp: t.mp, fc: t.fc, fsa: t.fsa, fp: t.fp, nw: hasStatus ? t.st.New : 0, src: `${srcs.join(' + ')}, counted from the member list`, list: ml, fromList: true };
         { let adj = null, src = 'foot';
           if (anyRep) adj = r2(repSum - (t.mp + t.fp));
-          if (sumMap && sumMap[plan] !== undefined) {   // the Life summary total of the plan wins when the footer does not reach it (v3.0.293)
+          if (!grp && sumMap && sumMap[plan] !== undefined) {   // the Life summary total of the plan wins when the footer does not reach it (v3.0.293)
             const sa = r2(sumMap[plan] - (t.mp + t.fp));
             if ((adj === null || Math.abs(sa - adj) > 1) && Math.abs(sa) <= 0.3 * (t.mp + t.fp)) { adj = sa; src = 'summary'; } }
           if (adj !== null && Math.abs(adj) >= 0.005 && Math.abs(adj) < (src === 'summary' ? 1e7 : 100000)) { plans[plan].adj = adj; plans[plan].adjSrc = src; } }
         if (!ok) notes.push(`${plan}: the amount columns of "${srcs[0]}" were not found, check the amounts`);
         if (t.unk.length) notes.push(`${plan}: ${t.unk.length} member(s) without M / F were not counted, set them in the Member list check`);
-        continue;
+        return;
       }
       // sheets of one plan can nest (single, joint, total): take the one holding the biggest total
       list.sort((a, b) => (b.parsed.last.mc + b.parsed.last.fc) - (a.parsed.last.mc + a.parsed.last.fc));
-      const best = list[0], L = best.parsed.last;
+      const bandAll = list.length > 1 && list.every(x => SRBAND.test(x.sheet));   // e.g. SII LAB 17 below + SII LAB 18 below: add the sheets together
+      const best = list[0];
+      let L = best.parsed.last;
+      if (bandAll) { L = { r: best.parsed.last.r, mc: 0, msa: 0, mp: 0, fc: 0, fsa: 0, fp: 0, nw: 0 }; list.forEach(x => { const l = x.parsed.last; ['mc', 'msa', 'mp', 'fc', 'fsa', 'fp', 'nw'].forEach(k => { L[k] += (+l[k] || 0); }); }); }
       plans[plan] = { mc: L.mc, msa: r2(L.msa), mp: r2(L.mp), fc: L.fc, fsa: r2(L.fsa), fp: r2(L.fp), nw: L.nw,
-        src: `${best.sheet}, row ${L.r}` };
-      try { const ml = readMembers(best.rows, best.parsed, L); if (ml) plans[plan].list = ml; } catch (e) { }
+        src: bandAll ? `${list.map(x => x.sheet.trim()).join(' + ')}, added together` : `${best.sheet}, row ${L.r}` };
+      try {
+        if (bandAll) {
+          const mls = list.map(x => { try { return readMembers(x.rows, x.parsed, x.parsed.last); } catch (e) { return null; } }).filter(Boolean);
+          if (mls.length) { const rows = []; mls.forEach(m => rows.push.apply(rows, m.rows)); plans[plan].list = Object.assign({}, mls[0], { rows, ok: mls.every(m => m.ok), hasStatus: mls.some(m => m.hasStatus), netCol: mls.some(m => m.netCol) }); }
+        } else { const ml = readMembers(best.rows, best.parsed, L); if (ml) plans[plan].list = ml; }
+      } catch (e) { }
       /* adjustment = Summary Breakdown total of the plan - premium of the listing (v3.0.321) */
-      if (sumMap && sumMap[plan] !== undefined) { const pp = plans[plan].mp + plans[plan].fp, sa = r2(sumMap[plan] - pp);
+      if (!grp && sumMap && sumMap[plan] !== undefined) { const pp = plans[plan].mp + plans[plan].fp, sa = r2(sumMap[plan] - pp);
         if (Math.abs(sa) >= 0.005 && Math.abs(sa) <= 0.3 * pp) { plans[plan].adj = sa; plans[plan].adjSrc = 'summary'; notes.push(`${plan}: adjustment ${sa.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} = Summary Breakdown total less the listing premium`); } }
       /* the coverage check needs every LPPI single and joint sheet, not only the one the totals come from (v3.0.311) */
       if (plan === 'LPPI') {
         const key = m => [m.name.toLowerCase(), m.si, m.term].join('|'), rows = plans[plan].list && plans[plan].list.ok ? plans[plan].list.rows.slice() : [], seen = new Set(rows.map(key)), bad = [];
-        cand[plan].filter(x => x !== best && x.parsed && /single|joint/i.test(x.sheet)).forEach(x => {
+        sheets.filter(x => x !== best && x.parsed && (/single|joint/i.test(x.sheet) || !/total/i.test(x.sheet))).forEach(x => {
           let ml = null; try { ml = readMembers(x.rows, x.parsed, x.parsed.last || null); } catch (e) { }
           if (ml && ml.ok) ml.rows.forEach(m => { if (!seen.has(key(m))) rows.push(m); });
           else if (ml) bad.push(x.sheet.trim());
@@ -5480,6 +5497,42 @@ const MON={};
         const other = list.slice(1).filter(x => (x.parsed.last.mc + x.parsed.last.fc) > 0).map(x => x.sheet);
         if (other.length) notes.push(`${plan}: used "${best.sheet}" (largest total); also found ${other.map(s => '"' + s + '"').join(', ')}`);
       }
+    };
+    const bcKey = n => String(n).toLowerCase().replace(/lppi?|single|joint|total|\bgc\b|pcl|ptcash/g, ' ').replace(/[^a-z0-9]/g, '');
+    const mergeBc = (plan, parts, out) => {
+      const P = parts.map(x => x.pp[plan]), m = { mc: 0, msa: 0, mp: 0, fc: 0, fsa: 0, fp: 0, nw: 0 };
+      P.forEach(p => Object.keys(m).forEach(k => { m[k] += (+p[k] || 0); }));
+      ['msa', 'mp', 'fsa', 'fp'].forEach(k => { m[k] = r2(m[k]); });
+      m.src = P.map(p => p.src).join(' + ') + ' (sheets of the plan added together)';
+      if (P.some(p => p.fromList)) m.fromList = true;
+      const lists = P.map(p => p.list).filter(Boolean);
+      if (lists.length) m.list = Object.assign({}, lists[0], { rows: [].concat(...lists.map(l => l.rows)), ok: lists.every(l => l.ok), hasStatus: lists.some(l => l.hasStatus), netCol: lists.some(l => l.netCol) });
+      if (P.some(p => p.chk)) { m.chk = [].concat(...P.map(p => p.chk || [])); m.chkBad = [].concat(...P.map(p => p.chkBad || [])); }
+      const fa = P.filter(p => p.adj !== undefined);
+      if (fa.length) { m.adj = r2(fa.reduce((a, p) => a + p.adj, 0)); m.adjSrc = 'foot'; }
+      if (sumMap && sumMap[plan] !== undefined) { const pp = m.mp + m.fp, sa = r2(sumMap[plan] - pp);
+        if (Math.abs(sa) >= 0.005 && Math.abs(sa) <= 0.3 * pp && (m.adj === undefined || Math.abs(sa - m.adj) > 1)) { m.adj = sa; m.adjSrc = 'summary'; } }
+      if (P.some(p => p.life !== undefined)) m.life = r2(P.reduce((a, p) => a + (p.life || 0), 0));
+      out[plan] = m;
+      if (plan === 'LPPI' && parts.some(x => x.pp['LPPI FICA'])) out['LPPI FICA'] = { fica: r2(parts.reduce((a, x) => a + ((x.pp['LPPI FICA'] || {}).fica || 0), 0)), src: parts.map(x => (x.pp['LPPI FICA'] || {}).src).filter(Boolean).join(' + ') };
+    };
+    for (const plan of Object.keys(cand)) {
+      const sh = cand[plan];
+      if (/^LPPI/.test(plan) && sh.length > 1) {   // several sheets of the plan: each distinct center / sheet name is one part
+        const g = {}; sh.forEach(x => { const k = bcKey(x.sheet); (g[k] = g[k] || []).push(x); });
+        if (Object.keys(g).length > 1) {
+          let parts = Object.keys(g).map(k => { const pp = {}; runPlan(plan, g[k], pp, true); return { k, pp, sheets: g[k] }; }).filter(x => x.pp[plan]);
+          const tot = x => [x.pp[plan].mc + x.pp[plan].fc, r2(x.pp[plan].mp + x.pp[plan].fp)];
+          if (parts.length > 2) parts = parts.filter((x, i) => {   // a consolidated sheet that equals all the other centers together is not counted twice
+            const o = parts.filter((y, j) => j !== i), c = o.reduce((a, y) => [a[0] + tot(y)[0], a[1] + tot(y)[1]], [0, 0]), t = tot(x);
+            const dup = c[0] > 0 && t[0] === c[0] && Math.abs(t[1] - c[1]) < 1;
+            if (dup) notes.push(`${plan}: \"${x.sheets.map(y => y.sheet).join('\", \"')}\" equals the other sheets of the plan together, so it was not counted twice`);
+            return !dup; });
+          if (parts.length > 1) { mergeBc(plan, parts, plans); notes.push(`${plan}: ${parts.length} sheets of the plan added together (${parts.map(x => x.sheets.map(y => '\"' + y.sheet + '\"').join(' + ')).join(', ')})`); continue; }
+          if (parts.length === 1) { Object.assign(plans, parts[0].pp); continue; }
+        }
+      }
+      runPlan(plan, sh, plans, false);
     }
     // the net remit of the LPPI single sheet also covers the GC premium
     if (plans.LPPI && plans.LPPI.adj !== undefined && plans.LPPI.adjSrc === 'foot' && plans['LPPI GC'] && plans['LPPI GC'].fromList) { const g = plans['LPPI GC']; plans.LPPI.adj = r2(plans.LPPI.adj - (g.mp + g.fp)); if (Math.abs(plans.LPPI.adj) < 0.005) delete plans.LPPI.adj; }
