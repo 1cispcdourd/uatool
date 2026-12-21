@@ -641,8 +641,8 @@ body.lk #srDd{display:none}
 body.lk #pcApp{display:none!important}
 /* v3.0.178: tool pages use the full page width; long pages show 2+ columns */
 #nsApp,#cvApp,#ncApp,#srApp,#mcApp,#faqApp,#pcApp{padding:16px clamp(16px,2.5vw,48px)}
-#nsApp .ns-in,#cvApp .cv-in,#ncApp .nc-in,#srApp .sr-in,#mcApp .mc-in,#faqApp .fq-in,#pcApp .pc-in{max-width:none;width:100%}
-#nsApp p,#ncApp p,#pcApp p{max-width:none}#nsApp details ul{max-width:none}
+#nsApp .ns-in,#cvApp .cv-in,#ncApp .nc-in,#srApp .sr-in,#mcApp .mc-in,#faqApp .fq-in,#pcApp .pc-in,#rsApp .rs-in,#cfApp .rs-in{max-width:none;width:100%}
+#nsApp p,#ncApp p,#pcApp p,#rsApp p,#cfApp p{max-width:none}#nsApp details ul{max-width:none}
 #mcApp #mcOut{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:12px;align-items:start}
 #mcApp #mcOut>*{margin:0;min-width:0}#mcApp #mcOut>.mc-card,#mcApp #mcOut>p,#mcApp #mcOut>.mc-mut{grid-column:1/-1}
 #faqApp #fqList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:0 14px;align-items:start}
@@ -3479,6 +3479,7 @@ function card(s,id){
 const tbl=(head,body)=>'<div class="nc-wrap"><table><tr>'+head.map(h=>"<th>"+h+"</th>").join("")+"</tr>"+body+"</table></div>";
 const more=(n)=>n>CAP?'<p class="nc-mut" style="margin-top:8px">Showing the first '+CAP+" of "+n.toLocaleString()+". The check report lists all of them.</p>":"";
 function render(){
+  /* v4.3.18: FICCO SRRS (and its twin page) now use the full page width so the tables show more columns */
   /* v4.3.18: the remark beside NET OVER(UNDER) is now an optional field in the request form (page and Excel); the fixed "*individual underpayment to collect" text is gone */
   /* v4.3.17: only the first file is shown; the other files are in a list that is closed until opened */
   const cards=(L,idf,dk)=>!L.length?"":card(L[0],idf(0))+(L.length>1?'<details data-dk="'+dk+'"'+(OPENS.has(dk)?" open":"")+'><summary>'+(L.length-1)+" more file"+(L.length===2?"":"s")+" ("+esc(L.slice(1).map(x=>arOf(x.name)).join(", "))+')</summary>'+L.slice(1).map((x,i)=>card(x,idf(i+1))).join("")+"</details>":"");
