@@ -372,6 +372,11 @@ body.lk #cvApp{display:none!important}
 :is(#rsApp,#cfApp) details summary{cursor:pointer;font-weight:600}
 :is(#rsApp,#cfApp) details ul{margin:10px 0 0;padding-left:20px}
 @media (max-width:600px){:is(#rsApp,#cfApp){padding:12px}:is(#rsApp,#cfApp) .rs-f input[type=number]{width:100%}:is(#rsApp,#cfApp) .rs-set{gap:10px}:is(#rsApp,#cfApp) .rs-bar{flex-direction:column;align-items:stretch}:is(#rsApp,#cfApp) .rs-cp{align-items:stretch}:is(#rsApp,#cfApp) .rs-cp button{width:100%;min-height:40px}:is(#rsApp,#cfApp) th,:is(#rsApp,#cfApp) td{padding:6px 8px}}
+:is(#rsApp,#cfApp) .fp-box{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin-top:12px;border:1px solid var(--ac);border-radius:10px;padding:10px 12px;background:var(--card)}
+:is(#rsApp,#cfApp) .fp-box label{display:flex;flex-direction:column;gap:2px;font-size:12px;font-weight:600;color:var(--mu);margin:0;flex:1 1 240px;min-width:0}
+:is(#rsApp,#cfApp) .fp-box select{width:100%;font-size:14px;padding:6px 8px}
+:is(#rsApp,#cfApp) .fp-box p{flex:1 1 100%;margin:0;font-size:12.5px;color:var(--mu)}
+@media(max-width:600px){:is(#rsApp,#cfApp) .rs-drop>button,:is(#rsApp,#cfApp) .fp-box button{width:100%;margin:4px 0 0}}
 body.lk :is(#rsApp,#cfApp){display:none!important}
 /* ===== Name Checker (v3.0.223) ===== */
 #ncApp{padding:16px}
@@ -906,7 +911,7 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
   <p class="rs-mut">Drag and drop your FICCO Remittances (.xlsx, .xlsm, .xls or .csv) here, paste copied files with Ctrl+V, or use the button.</p>
   <input type="file" id="cfAdd" accept=".xlsx,.xlsm,.xls,.csv" multiple hidden>
   <button class="p" id="cfPick" type="button">Add report files</button>
-  <button id="cfPickDir" type="button">Add folder</button>
+  <button id="cfPickDir" type="button">Add all branches (folder)</button>
   <input type="file" id="cfAddDir" webkitdirectory multiple hidden>
   <button id="cfClear" type="button">Clear all</button>
   <div class="rs-files" id="cfFiles"></div>
@@ -936,6 +941,8 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
   <p class="rs-mut">Drag and drop your FICCO Remittances (.xlsx, .xlsm, .xls or .csv) here, paste copied files with Ctrl+V, or use the button.</p>
   <input type="file" id="rsFile" accept=".xlsx,.xlsm,.xls,.csv" multiple hidden>
   <button class="p" id="rsPick" type="button">Add report files</button>
+  <button id="rsPickDir" type="button">Add all branches (folder)</button>
+  <input type="file" id="rsDir" webkitdirectory multiple hidden>
   <button id="rsClear" type="button" hidden>Clear all</button>
   <div class="rs-files" id="rsFiles"></div>
 </div>
@@ -2000,6 +2007,48 @@ F.addEventListener("focusin",e=>{const z=izOf(e.target);if(z)IZ=z.dataset.imgz})
 F.addEventListener("mouseover",e=>{const z=izOf(e.target);if(z)IZH=z.dataset.imgz});
 F.addEventListener("mouseout",e=>{const z=izOf(e.target);if(z&&!z.contains(e.relatedTarget))IZH=null});
 /* v4.2.3: drop or paste report files anywhere on a tool page. stopPropagation keeps the picture-box handlers below from refusing the drop. */
+/* v4.3.34: "Add all branches": pick the folder that holds the branch folders (each with its month folders), then load one month */
+function branchFolders(files,branches){
+ const M=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+ const norm=v=>String(v).toUpperCase().replace(/[^A-Z0-9]+/g," ").trim();
+ let all=[...files].filter(f=>/\.(xlsx|xlsm|xls|csv)$/i.test(f.name)&&!/^~\$/.test(f.name))
+  .map(f=>({f,dirs:String(f.webkitRelativePath||f.name).split("/").slice(0,-1).map(norm)}));
+ /* a folder picked above REGULAR: keep the REGULAR files only */
+ if(all.some(x=>x.dirs.includes("REGULAR")))all=all.filter(x=>x.dirs.includes("REGULAR"));
+ const months={};let noMonth=0;
+ for(const x of all){
+  let m=-1,y="";
+  for(let i=x.dirs.length-1;i>=0&&m<0;i--){
+   const t=x.dirs[i].match(/\b(JAN(UARY)?|FEB(RUARY)?|MAR(CH)?|APR(IL)?|MAY|JUNE?|JULY?|AUG(UST)?|SEPT?(EMBER)?|OCT(OBER)?|NOV(EMBER)?|DEC(EMBER)?)\b/);
+   if(t){m=M.indexOf(t[1].slice(0,3));y=(x.dirs[i].match(/20\d\d/)||[""])[0]}
+  }
+  if(m<0){noMonth++;continue}
+  if(!y)y=([...x.dirs].reverse().join(" ").match(/20\d\d/)||[""])[0];
+  let br="",folder="";
+  for(let i=x.dirs.length-1;i>=0&&!br;i--){br=branches.filter(b=>(" "+x.dirs[i]+" ").includes(" "+norm(b)+" ")).sort((a,b)=>b.length-a.length)[0]||""}
+  if(!br){const i=x.dirs.findIndex(d=>/\b20\d\d$/.test(d)&&/^20\d\d$/.test(d));folder=(i>=0&&x.dirs[i+1])||x.dirs[0]||""}
+  const k=(y||"0000")+"-"+String(m+101).slice(1);
+  (months[k]=months[k]||{key:k,m,y,items:[]}).items.push({file:x.f,branch:br,folder});
+ }
+ return{months:Object.values(months).sort((a,b)=>b.key.localeCompare(a.key)),noMonth};
+}
+function folderPanel(host,found,load,every){
+ const old=host.querySelector(".fp-box");if(old)old.remove();
+ const box=document.createElement("div");box.className="fp-box";
+ const label=g=>["January","February","March","April","May","June","July","August","September","October","November","December"][g.m]+" "+g.y
+  +" \u2013 "+new Set(g.items.filter(i=>i.branch).map(i=>i.branch)).size+" branch(es), "+g.items.length+" file(s)";
+ box.innerHTML='<label>Month to load<select></select></label><button type="button" class="p">Load all branches</button><button type="button">Cancel</button><p></p>';
+ const sel=box.querySelector("select"),note=box.querySelector("p"),[go,no]=box.querySelectorAll("button");
+ found.months.forEach((g,i)=>sel.add(new Option(label(g),i)));
+ const tell=()=>{const g=found.months[sel.value],other=[...new Set(g.items.filter(i=>!i.branch).map(i=>i.folder))];
+  note.textContent="This replaces the files now listed."+(other.length?" Branch not recognised for: "+other.join(", ")+".":"")+(found.noMonth?" Skipped "+found.noMonth+" file(s) not inside a month folder.":"")};
+ sel.onchange=tell;tell();
+ if(every){const ev=document.createElement("button");ev.type="button";ev.className="p";ev.textContent="Generate one Excel per month ("+found.months.length+")";
+  ev.onclick=()=>{box.remove();every([...found.months].reverse())};box.insertBefore(ev,no)}
+ go.onclick=()=>{const g=found.months[sel.value];box.remove();load(g)};
+ no.onclick=()=>box.remove();
+ host.appendChild(box);box.scrollIntoView({block:"nearest"});
+}
 function fileDrop(page,box,take){
  ["dragenter","dragover","dragleave","drop"].forEach(t=>page.addEventListener(t,e=>{if(!e.dataTransfer||![...e.dataTransfer.types].includes("Files"))return;e.preventDefault();e.stopPropagation();
   if(t=="dragleave"){if(!page.contains(e.relatedTarget))box.classList.remove("over");return}
@@ -2891,7 +2940,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.33";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.35";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -5982,7 +6031,7 @@ function loadXL() {
 }
 const readBuf = f => f.arrayBuffer ? f.arrayBuffer() : new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsArrayBuffer(f); });
 
-async function addFiles(list) {
+async function addFiles(list, hints) {
   const arr = [...list].filter(f => /\.(xlsx|xlsm|xls|csv)$/i.test(f.name));
   if (!arr.length) { say('Choose Excel or CSV files (.xlsx, .xlsm, .xls or .csv).', true); return; }
   if (busy) return;
@@ -5996,11 +6045,11 @@ async function addFiles(list) {
       await new Promise(r => setTimeout(r, 20));
       try {
         const buf = await csvToXlsx(f.name, await readBuf(f)), wb = XL.read(buf, { type: 'array' });
-        files.push({ id: nid++, name: f.name, buf, wb, branch: C.detectBranch(XL, f.name, wb) });
+        files.push({ id: nid++, name: f.name, buf, wb, branch: hints && hints.has(f) ? hints.get(f) : C.detectBranch(XL, f.name, wb) });
         ok++;
       } catch (e) { say('Could not read ' + f.name + ': ' + (e && e.message || e), true); await new Promise(r => setTimeout(r, 900)); }
     }
-    const m = guessMonth(files.map(x => x.name));
+    const m = hints ? null : guessMonth(files.map(x => x.name));
     if (m !== null) monthSel.value = String(m);
     cache = null; paint(); saveFiles();
     say(ok ? ok + ' file' + (ok === 1 ? '' : 's') + ' read. Pick a branch below to preview it.' : 'No file could be read.', !ok);
@@ -6201,6 +6250,18 @@ async function send(values, row, col, what, btn, bk) {
 
 /* ---- events ---- */
 $('#rsPick').addEventListener('click', () => $('#rsFile').click());
+$('#rsPickDir').addEventListener('click', () => $('#rsDir').click());
+$('#rsDir').addEventListener('change', e => {
+  const found = branchFolders(e.target.files, C.BRANCHES); e.target.value = '';
+  if (!found.months.length) return say('No report files were found inside month folders (for example ALUBIJID \u203a 01 JAN 2026).', true);
+  folderPanel($('#rsDrop'), found, async g => {
+    if (busy) return;
+    try { await loadXL(); } catch (x) { return say(x.message, true); }
+    files = []; cache = null; sel = ''; edits.IA = {};
+    monthSel.value = String(g.m); monthSel.dispatchEvent(new Event('change'));
+    await addFiles(g.items.map(i => i.file), new Map(g.items.map(i => [i.file, i.branch])));
+  });
+});
 $('#rsFile').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); });
 const dz = $('#rsDrop');
 fileDrop(document.getElementById('rsApp'), dz, addFiles);
@@ -6405,20 +6466,59 @@ g('cfClear').onclick = () => { list = []; show(); say(''); g('cfNotes').innerHTM
 g('cfPick').onclick = () => g('cfAdd').click();
 /* v4.3.32: add every report file in a folder (subfolders included); Excel lock files are skipped */
 g('cfPickDir').onclick = () => g('cfAddDir').click();
+let batching = false;
+/* v4.3.35: one consolidated Excel for every month in the folder, all branches in each */
+async function everyMonth(months) {
+  if (batching) return;
+  let dir = null;
+  if (SVM === 'dir' && SVH) { try { if (await SVH.requestPermission({ mode: 'readwrite' }) === 'granted') dir = SVH; } catch (x) {} }
+  else if (SVM !== 'dl' && window.showDirectoryPicker) {
+    try { dir = await window.showDirectoryPicker({ mode: 'readwrite' }); }
+    catch (x) { if (x.name === 'AbortError') return say('Nothing was generated.'); }
+  }
+  const lock = on => ['cfBuild', 'cfPick', 'cfPickDir', 'cfClear', 'cfUa', 'cfMonth', 'cfYear'].forEach(i => g(i).disabled = on);
+  const done = [], skipped = []; let notes = '';
+  batching = true; lock(true);
+  try {
+    for (const mg of months) {
+      const name = MN[mg.m] + ' ' + (mg.y || g('cfYear').value);
+      list = []; show(); g('cfNotes').innerHTML = '';
+      g('cfMonth').value = String(mg.m); if (mg.y) g('cfYear').value = mg.y;
+      await g('cfAdd').onchange({ target: { files: mg.items.map(i => i.file), value: '' } }, new Map(mg.items.map(i => [i.file, i.branch])), true);
+      const why = list.length < mg.items.length ? 'a file could not be read'
+        : list.some(f => !f.branch) ? 'a branch is not recognised'
+        : list.some(f => f.sheets.some(x => !x.plan)) ? 'a sheet needs its plan chosen' : '';
+      let ok = false;
+      if (!why) { try { ok = await build({ dir }); } catch (x) {} }
+      if (!ok) { skipped.push(name + ' (' + (why || 'no Excel made') + ')'); continue; }
+      done.push(name);
+      notes += '<details><summary>' + name + ': ' + g('cfStatus').textContent.replace(/[&<>]/g, '') + '</summary>' + g('cfNotes').innerHTML + '</details>';
+    }
+  } finally { batching = false; lock(false); }
+  g('cfNotes').innerHTML = notes;
+  say(done.length + ' Excel file(s) ' + (dir ? 'saved to ' + dir.name : 'downloaded') + '.' + (skipped.length ? ' Not generated: ' + skipped.join(', ') + '. Load that month alone, fix it, then consolidate.' : ''), !!skipped.length);
+}
 g('cfAddDir').onchange = e => {
-  const files = [...e.target.files].filter(f => /\.(xlsx|xlsm|xls|csv)$/i.test(f.name) && !/^~\$/.test(f.name)); e.target.value = '';
-  if (!files.length) return say('No .xlsx, .xlsm, .xls or .csv files in that folder.', true);
-  g('cfAdd').onchange({ target: { files, value: '' } });
+  const all = [...e.target.files].filter(f => /\.(xlsx|xlsm|xls|csv)$/i.test(f.name) && !/^~\$/.test(f.name)), found = branchFolders(all, C.BRANCHES); e.target.value = '';
+  if (!all.length) return say('No .xlsx, .xlsm, .xls or .csv files in that folder.', true);
+  /* no month folders: load every file, as before */
+  if (!found.months.length) return g('cfAdd').onchange({ target: { files: all, value: '' } });
+  folderPanel(g('cfDrop'), found, mg => {
+    list = []; show(); g('cfNotes').innerHTML = '';
+    g('cfMonth').value = String(mg.m); if (mg.y) g('cfYear').value = mg.y;
+    g('cfAdd').onchange({ target: { files: mg.items.map(i => i.file), value: '' } }, new Map(mg.items.map(i => [i.file, i.branch])));
+  }, everyMonth);
 };
 fileDrop(g('cfApp'), g('cfDrop'), files => g('cfAdd').onchange({ target: { files: [...files].filter(f => /\.(xlsx|xlsm|xls|csv)$/i.test(f.name)), value: '' } }));
-g('cfAdd').onchange = async e => {
+g('cfAdd').onchange = async (e, hints, own) => {
+  if (batching && !own) return;
   const picked = [...e.target.files]; e.target.value = '';
   try {
     const X = await loadXL();
     for (const file of picked) {
       say('Reading ' + file.name + '\u2026');
       const wb = X.read(await csvToXlsx(file.name, await file.arrayBuffer()), { type: 'array' });
-      const nf = { file, wb, branch: C.detectBranch(X, file.name, wb) || '', sheets: readSheets(X, wb) }; dropRepeats(nf, list); list.push(nf);
+      const nf = { file, wb, branch: hints && hints.has(file) ? hints.get(file) : C.detectBranch(X, file.name, wb) || '', sheets: readSheets(X, wb) }; dropRepeats(nf, list); list.push(nf);
       show();
     }
     say(list.length + ' file(s) added. Check the branch of each file.');
@@ -6437,13 +6537,14 @@ g('cfDir').onclick = async () => {
 };
 new MutationObserver(svShow).observe(g('cfApp'), { attributes: true, attributeFilter: ['class'] });
 svShow();
-g('cfBuild').onclick = async () => {
+g('cfBuild').onclick = () => build();
+async function build(batch) {
   if (!list.length || list.some(f => !f.branch)) return say('Add the report files and choose the branch of each one.', true);
   if (list.some(f => f.sheets.some(x => !x.plan))) return say('Choose the plan of each unidentified sheet, or set it to Do not include.', true);
   const m = +g('cfMonth').value, year = +g('cfYear').value, X = window.XLSX;
   const fileName = String(m + 1).padStart(2, '0') + '_' + MN[m].slice(0, 3) + '_' + year + '_CONSOLIDATED_' + g('cfUa').value + '_FICCO.xlsx';
-  const mode = SVM; let target = null, dir = null;
-  if (mode === 'as') {
+  const mode = batch ? (batch.dir ? 'dir' : 'dl') : SVM; let target = null, dir = batch ? batch.dir : null;
+  if (batch) {} else if (mode === 'as') {
     try { target = await window.showSaveFilePicker({ suggestedName: fileName, types: [{ description: 'Excel file', accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] } }] }); }
     catch (x) { if (x.name === 'AbortError') return say(''); }
   } else if (mode === 'dir') {
@@ -6510,7 +6611,8 @@ g('cfBuild').onclick = async () => {
   const counts = {}; data.forEach(r => { counts[r[4] + ' ' + r[10]] = (counts[r[4] + ' ' + r[10]] || 0) + 1; });
   g('cfNotes').innerHTML = '<ul>' + notes.map(t => '<li>' + t + '</li>').join('') + '</ul>' + check + (fills.length ? '<details><summary>Filled in or to check: ' + fills.length.toLocaleString('en-US') + ' member(s)</summary><ul>' + fills.map(t => '<li>' + t.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</li>').join('') + '</ul></details>' : '') + '<details><summary>Rows per branch and plan</summary><ul>' + Object.keys(counts).map(k => '<li>' + k.replace(/[&<>]/g, '') + ': ' + counts[k].toLocaleString('en-US') + '</li>').join('') + '</ul></details>';
   say(data.length.toLocaleString('en-US') + ' rows consolidated and ' + saved + '.' + checkSay);
-};
+  return true;
+}
 })();
 
 const uaSel = $('#rsUa'), rowKey = () => 'uwn_rs_row_' + uaSel.value;
