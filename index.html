@@ -2940,7 +2940,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.38";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.40";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -6469,11 +6469,14 @@ g('cfFiles').addEventListener('change', e => {
   const all = learned(); if (x.plan) all[squash(x.sn)] = x.plan; else delete all[squash(x.sn)];
   try { localStorage.setItem('uwn_cf_plans', JSON.stringify(all)); } catch (er) {}
 });
-g('cfClear').onclick = () => { list = []; show(); say(''); g('cfNotes').innerHTML = ''; };
+g('cfClear').onclick = () => { left = []; list = []; show(); say(''); g('cfNotes').innerHTML = ''; };
 g('cfPick').onclick = () => g('cfAdd').click();
 /* v4.3.32: add every report file in a folder (subfolders included); Excel lock files are skipped */
 g('cfPickDir').onclick = () => g('cfAddDir').click();
-let batching = false;
+let batching = false, left = [];
+/* v4.3.40: from a folder, a GYRT list is read only when its file name shows an S.I, C.R or A.R ("S.I 99807 dated 05132026", "CR 1234", "99807_dated_05132026") */
+const hasRef = name => { const t = name.toUpperCase().replace(/\.[A-Z]+$/, '').replace(/_+/g, ' '); return /(^|[^A-Z])(S\.? ?I|C\.? ?R|A\.? ?R)(?![A-Z])/.test(t) || /\d{4,}[ -]*DATED/.test(t); };
+const unmarked = (file, sheets) => !!file.webkitRelativePath && (/G(YR|RY)T/i.test(file.webkitRelativePath) || sheets.some(x => /^GYRT/.test(x.plan))) && !hasRef(file.name);
 /* v4.3.35: one consolidated Excel for every month in the folder, all branches in each */
 async function everyMonth(months) {
   if (batching) return;
@@ -6489,14 +6492,16 @@ async function everyMonth(months) {
   try {
     for (const mg of months) {
       const name = MN[mg.m] + ' ' + (mg.y || g('cfYear').value);
-      list = []; show(); g('cfNotes').innerHTML = '';
+      list = []; left = []; show(); g('cfNotes').innerHTML = '';
       g('cfMonth').value = String(mg.m); if (mg.y) g('cfYear').value = mg.y;
       await g('cfAdd').onchange({ target: { files: mg.items.map(i => i.file), value: '' } }, new Map(mg.items.map(i => [i.file, i.branch])), true);
-      const why = list.length < mg.items.length ? 'a file could not be read'
+      const why = list.length + left.length < mg.items.length ? 'a file could not be read'
+        : !list.length ? 'no file with an S.I or C.R in its name'
         : list.some(f => !f.branch) ? 'a branch is not recognised'
         : list.some(f => f.sheets.some(x => !x.plan)) ? 'a sheet needs its plan chosen' : '';
       let ok = false;
       if (!why) { try { ok = await build({ dir }); } catch (x) {} }
+      if (left.length) notes += '<details><summary>' + name + ': ' + left.length + ' file(s) left out</summary><ul><li>' + left.join('</li><li>') + '</li></ul></details>';
       if (!ok) { skipped.push(name + ' (' + (why || 'no Excel made') + ')'); continue; }
       done.push(name);
       notes += '<details><summary>' + name + ': ' + g('cfStatus').textContent.replace(/[&<>]/g, '') + '</summary>' + g('cfNotes').innerHTML + '</details>';
@@ -6506,12 +6511,13 @@ async function everyMonth(months) {
   say(done.length + ' Excel file(s) ' + (dir ? 'saved to ' + dir.name : 'downloaded') + '.' + (skipped.length ? ' Not generated: ' + skipped.join(', ') + '. Load that month alone, fix it, then consolidate.' : ''), !!skipped.length);
 }
 g('cfAddDir').onchange = e => {
+  left = [];
   const all = [...e.target.files].filter(f => /\.(xlsx|xlsm|xls|csv)$/i.test(f.name) && !/^~\$/.test(f.name)), found = branchFolders(all, C.BRANCHES); e.target.value = '';
   if (!all.length) return say('No .xlsx, .xlsm, .xls or .csv files in that folder.', true);
   /* no month folders: load every file, as before */
   if (!found.months.length) return g('cfAdd').onchange({ target: { files: all, value: '' } });
   folderPanel(g('cfDrop'), found, mg => {
-    list = []; show(); g('cfNotes').innerHTML = '';
+    left = []; list = []; show(); g('cfNotes').innerHTML = '';
     g('cfMonth').value = String(mg.m); if (mg.y) g('cfYear').value = mg.y;
     g('cfAdd').onchange({ target: { files: mg.items.map(i => i.file), value: '' } }, new Map(mg.items.map(i => [i.file, i.branch])));
   }, everyMonth);
@@ -6525,10 +6531,13 @@ g('cfAdd').onchange = async (e, hints, own) => {
     for (const file of picked) {
       say('Reading ' + file.name + '\u2026');
       const wb = X.read(await csvToXlsx(file.name, await file.arrayBuffer()), { type: 'array' });
-      const nf = { file, wb, branch: hints && hints.has(file) ? hints.get(file) : C.detectBranch(X, file.name, wb) || '', sheets: readSheets(X, wb) }; dropRepeats(nf, list); list.push(nf);
+      const nf = { file, wb, branch: hints && hints.has(file) ? hints.get(file) : C.detectBranch(X, file.name, wb) || '', sheets: readSheets(X, wb) };
+      if (unmarked(file, nf.sheets)) { left.push(safe(file.name)); continue; }
+      dropRepeats(nf, list); list.push(nf);
       show();
     }
-    say(list.length + ' file(s) added. Check the branch of each file.');
+    say(list.length + ' file(s) added. Check the branch of each file.' + (left.length ? ' ' + left.length + ' GYRT file(s) with no S.I or C.R in the name were left out.' : ''));
+    if (left.length) g('cfNotes').innerHTML = '<details open><summary>Left out: ' + left.length + ' file(s)</summary><ul><li>' + left.join('</li><li>') + '</li></ul></details>';
   } catch (x) { say(x.message, true); }
 };
 /* v4.2.2: shares the Save location setting with the letters */
@@ -6588,6 +6597,7 @@ async function build(batch) {
     saved = mode === 'dl' ? 'downloaded' : 'downloaded (could not save to the chosen location)';
   }
   const noId = data.filter(r => r[1] === '').length;
+  if (left.length) notes.push('Left out, no S.I or C.R in the file name: ' + left.join(', ') + '.');
   if (noId) notes.push(noId.toLocaleString('en-US') + ' row(s) have no client ID in the report files, so ID No. is blank.');
   if (noSi.size && si && si.ok) notes.push('No S.I No. in the monitoring sheet for: ' + [...noSi].join(', ') + '.');
   const missing = C.BRANCHES.filter(b => !list.some(f => f.branch === b));
