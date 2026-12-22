@@ -1053,7 +1053,7 @@ return m=>{m=unescape(encodeURIComponent(m));const l=m.length,w=[];for(let i=0;i
 for(let j=0;j<n;j+=16){const x=w.slice(j,j+16),o=h;h=h.slice(0,8);for(let i=0;i<64;i++){const a=h[0],e=h[4],x15=x[i-15],x2=x[i-2];const t1=h[7]+(R(e,6)^R(e,11)^R(e,25))+(e&h[5]^~e&h[6])+K[i]+(x[i]=i<16?x[i]:x[i-16]+(R(x15,7)^R(x15,18)^x15>>>3)+x[i-7]+(R(x2,17)^R(x2,19)^x2>>>10)|0);const t2=(R(a,2)^R(a,13)^R(a,22))+(a&h[1]^a&h[2]^h[1]&h[2]);h=[t1+t2|0].concat(h);h[4]=h[4]+t1|0}
 for(let i=0;i<8;i++)h[i]=h[i]+o[i]|0}
 return h.slice(0,8).map(v=>(v>>>0).toString(16).padStart(8,"0")).join("")}})();
-window.uwnSrClear=()=>{window.uwnMemOff=true;try{["uwn_sr_f","uwn_sr_o","uwn_rep","uwn_pc","uwn_ag","uwn_faq","uwn_ns","uwn_nc","uwn_rs"].forEach(k=>sessionStorage.removeItem(k))}catch(e){}try{if(window.indexedDB){indexedDB.deleteDatabase("uwn_ns");indexedDB.deleteDatabase("uwn_nc");indexedDB.deleteDatabase("uwn_rs")}}catch(e){}};
+window.uwnSrClear=()=>{window.uwnMemOff=true;try{["uwn_sr_f","uwn_sr_o","uwn_rep","uwn_pc","uwn_ag","uwn_faq","uwn_ns","uwn_nc","uwn_rs","uwn_cf"].forEach(k=>sessionStorage.removeItem(k))}catch(e){}try{if(window.indexedDB){indexedDB.deleteDatabase("uwn_ns");indexedDB.deleteDatabase("uwn_nc");indexedDB.deleteDatabase("uwn_rs");indexedDB.deleteDatabase("uwn_cf")}}catch(e){}};
 const AUTH={key:"uwn_user",user:null,tok:null,pending:false,expire:null};
 try{const q=(sessionStorage.getItem(AUTH.key)||"").split("|"),u=q[0];if(u&&UA.includes(u)&&/^[0-9a-f]{64}$/.test(q[1]||"")){AUTH.user=u;AUTH.tok=q[1];AUTH.pending=true}}catch(e){}
 if(!AUTH.user)document.body.classList.add("lk");
@@ -2940,7 +2940,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.40";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.41";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -6469,7 +6469,7 @@ g('cfFiles').addEventListener('change', e => {
   const all = learned(); if (x.plan) all[squash(x.sn)] = x.plan; else delete all[squash(x.sn)];
   try { localStorage.setItem('uwn_cf_plans', JSON.stringify(all)); } catch (er) {}
 });
-g('cfClear').onclick = () => { left = []; list = []; show(); say(''); g('cfNotes').innerHTML = ''; };
+g('cfClear').onclick = () => { left = []; list = []; show(); say(''); g('cfNotes').innerHTML = ''; save(); };
 g('cfPick').onclick = () => g('cfAdd').click();
 /* v4.3.32: add every report file in a folder (subfolders included); Excel lock files are skipped */
 g('cfPickDir').onclick = () => g('cfAddDir').click();
@@ -6531,7 +6531,7 @@ g('cfAdd').onchange = async (e, hints, own) => {
     for (const file of picked) {
       say('Reading ' + file.name + '\u2026');
       const wb = X.read(await csvToXlsx(file.name, await file.arrayBuffer()), { type: 'array' });
-      const nf = { file, wb, branch: hints && hints.has(file) ? hints.get(file) : C.detectBranch(X, file.name, wb) || '', sheets: readSheets(X, wb) };
+      const buf = await file.arrayBuffer(); const nf = { file, buf, wb, branch: hints && hints.has(file) ? hints.get(file) : C.detectBranch(X, file.name, wb) || '', sheets: readSheets(X, wb) };
       if (unmarked(file, nf.sheets)) { left.push(safe(file.name)); continue; }
       dropRepeats(nf, list); list.push(nf);
       show();
@@ -6539,6 +6539,7 @@ g('cfAdd').onchange = async (e, hints, own) => {
     say(list.length + ' file(s) added. Check the branch of each file.' + (left.length ? ' ' + left.length + ' GYRT file(s) with no S.I or C.R in the name were left out.' : ''));
     if (left.length) g('cfNotes').innerHTML = '<details open><summary>Left out: ' + left.length + ' file(s)</summary><ul><li>' + left.join('</li><li>') + '</li></ul></details>';
   } catch (x) { say(x.message, true); }
+  save();
 };
 /* v4.2.2: shares the Save location setting with the letters */
 function svShow() {
@@ -6553,6 +6554,56 @@ g('cfDir').onclick = async () => {
 };
 new MutationObserver(svShow).observe(g('cfApp'), { attributes: true, attributeFilter: ['class'] });
 svShow();
+/* v4.3.41: files and choices are kept for a page refresh (IndexedDB + session storage); cleared on log out */
+const idb = async (mode, run) => {
+  const d = await new Promise((ok, no) => { const r = indexedDB.open('uwn_cf', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  return new Promise((ok, no) => { const t = d.transaction('f', mode), q = run(t.objectStore('f')); t.oncomplete = () => { d.close(); ok(q.result); }; t.onerror = t.onabort = () => { d.close(); no(t.error); }; });
+};
+const who = () => (typeof AUTH !== 'undefined' && AUTH.user) || '';
+let tok = '', restoring = null, user = '';
+const mem = window.uwnMem('uwn_cf', () => restoring || (who() ? { owner: who(), tok: list.length ? tok : '', ua: g('cfUa').value, month: g('cfMonth').value, year: g('cfYear').value, left,
+  files: list.map(f => ({ branch: f.branch, sheets: f.sheets.map(x => ({ sn: x.sn, plan: x.plan, note: x.note, manual: !!x.manual })) })) } : null));
+function save() {
+  const t = tok = Date.now().toString(36) + Math.random().toString(36).slice(2), files = list.map(f => ({ name: f.file.name, buf: f.buf }));
+  mem.later();
+  idb('readwrite', o => o.put({ tok: t, files }, 'cur')).then(mem.now).catch(() => { if (tok === t) tok = ''; mem.now(); });
+}
+const lockAdd = on => ['cfBuild', 'cfPick', 'cfPickDir', 'cfClear'].forEach(i => g(i).disabled = on);
+function restore() {
+  const m = window.uwnMemLoad('uwn_cf');
+  if (!m || !m.owner || m.owner !== who()) return;
+  g('cfUa').value = m.ua; g('cfMonth').value = m.month; g('cfYear').value = m.year; left = m.left || [];
+  if (!m.tok || !window.indexedDB) return;
+  restoring = m; lockAdd(true); batching = true; say('Bringing back your report files\u2026');
+  (async () => {
+    try {
+      const r = await idb('readonly', o => o.get('cur'));
+      if (r && r.tok === m.tok) {
+        const X = await loadXL(), back = [];
+        for (let i = 0; i < r.files.length; i++) {
+          const { name, buf } = r.files[i], wb = X.read(await csvToXlsx(name, buf), { type: 'array' }), sheets = readSheets(X, wb), was = m.files[i];
+          sheets.forEach(x => { const w = was.sheets.find(y => y.sn === x.sn); if (w) Object.assign(x, { plan: w.plan, note: w.note, manual: w.manual }); });
+          back.push({ file: { name }, buf, wb, branch: was.branch, sheets });
+        }
+        if (restoring !== m) return;   // logged out meanwhile
+        list = back; tok = m.tok; show();
+        say(list.length + ' file(s) brought back.');
+      } else say('');
+    } catch (e) { say('Could not bring back your report files. Add them again.', true); }
+    finally { if (restoring === m) { restoring = null; batching = false; lockAdd(false); mem.later(); } }
+  })();
+}
+function followUser() {
+  const u = who(); if (u === user) return;
+  if (user) { list = []; left = []; tok = ''; restoring = null; batching = false; lockAdd(false); show(); say(''); g('cfNotes').innerHTML = ''; }
+  user = u;
+  const c = String(u).trim().split(/\s+/).map(w => w.charAt(0)).join('').toUpperCase().replace(/^HCUO$/, 'HCOO');
+  if (['JCTA', 'JLJS', 'KRMO', 'HCOO'].includes(c)) g('cfUa').value = c;
+}
+g('cfApp').addEventListener('change', () => mem.later());
+new MutationObserver(followUser).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+followUser();
+restore();
 g('cfBuild').onclick = () => build();
 async function build(batch) {
   if (!list.length || list.some(f => !f.branch)) return say('Add the report files and choose the branch of each one.', true);
