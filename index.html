@@ -906,6 +906,8 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
   <p class="rs-mut">Drag and drop your FICCO Remittances (.xlsx, .xlsm, .xls or .csv) here, paste copied files with Ctrl+V, or use the button.</p>
   <input type="file" id="cfAdd" accept=".xlsx,.xlsm,.xls,.csv" multiple hidden>
   <button class="p" id="cfPick" type="button">Add report files</button>
+  <button id="cfPickDir" type="button">Add folder</button>
+  <input type="file" id="cfAddDir" webkitdirectory multiple hidden>
   <button id="cfClear" type="button">Clear all</button>
   <div class="rs-files" id="cfFiles"></div>
 </div>
@@ -2889,7 +2891,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.31";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.32";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -6400,6 +6402,13 @@ g('cfFiles').addEventListener('change', e => {
 });
 g('cfClear').onclick = () => { list = []; show(); say(''); g('cfNotes').innerHTML = ''; };
 g('cfPick').onclick = () => g('cfAdd').click();
+/* v4.3.32: add every report file in a folder (subfolders included); Excel lock files are skipped */
+g('cfPickDir').onclick = () => g('cfAddDir').click();
+g('cfAddDir').onchange = e => {
+  const files = [...e.target.files].filter(f => /\.(xlsx|xlsm|xls|csv)$/i.test(f.name) && !/^~\$/.test(f.name)); e.target.value = '';
+  if (!files.length) return say('No .xlsx, .xlsm, .xls or .csv files in that folder.', true);
+  g('cfAdd').onchange({ target: { files, value: '' } });
+};
 fileDrop(g('cfApp'), g('cfDrop'), files => g('cfAdd').onchange({ target: { files: [...files].filter(f => /\.(xlsx|xlsm|xls|csv)$/i.test(f.name)), value: '' } }));
 g('cfAdd').onchange = async e => {
   const picked = [...e.target.files]; e.target.value = '';
