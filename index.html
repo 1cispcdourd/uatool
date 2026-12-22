@@ -2833,7 +2833,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.26";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.28";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3677,10 +3677,14 @@ function gEst(n){
 }
 const gEstimate=n=>gEst(n).g;
 /* v4.3.26: names in the check report are written in Proper Case; II, III, IV and other Roman numeral extensions stay in capitals; a word already in mixed case (McArthur) is kept */
-const pName=s=>String(s||"").replace(/[^\s\-'’.,()\/]+/g,w=>{
+/* v4.3.27: the only dots are on Ma., Jr. and Sr.; middle initials have none. A first word "Ma" is left alone, as it can be a surname */
+const pDots=s=>s.replace(/([^\s\-'’.,()\/]+)\./g,(m,w)=>/^(ma|jr|sr)$/i.test(w)?m+" ":w+" ")
+  .replace(/(^|[\s\-(])(Jr|Sr)(?![^\s\-,)])/g,"$1$2.").replace(/(\s)Ma(?![^\s\-,)])/g,"$1Ma.")
+  .replace(/\s+/g," ").replace(/ (?=[,)])/g,"").trim();
+const pName=s=>pDots(String(s||"").replace(/[^\s\-'’.,()\/]+/g,w=>{
   if(/^(ii|iii|iv|vi|vii|viii|ix|x)$/i.test(w))return w.toUpperCase();
   if(w[0]!==w[0].toLowerCase()&&w!==w.toUpperCase())return w;
-  return w[0].toUpperCase()+w.slice(1).toLowerCase()});
+  return w[0].toUpperCase()+w.slice(1).toLowerCase()}));
 async function dlReport(){
   if(!R)return;
   try{
