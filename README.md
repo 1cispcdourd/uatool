@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v4.3.28
+**Current version:** v4.3.29
 
 ## Tools
 
@@ -49,6 +49,8 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Values are shown exactly as the Google Sheet displays them (percent signs, dates). Empty cells are left out. Header labels come from the sheet, so new columns appear without changing the page. Columns are matched by the header row (NAME OF COOPERATIVE) of each tab, so a new plan tab is picked up too; hidden tabs are ignored.
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+
+**v4.3.29:** Letter Generator: every Word, PDF or print output (letter, request form, authorization form) is saved as a draft named "Auto date time - reference - addressee - letter type", to review under Drafts. It goes to your Google Drive folder when signed in, otherwise to this browser. The newest 100 Auto drafts are kept in Drive (50 in the browser); drafts you name yourself are not removed. No Apps Script change.
 
 **v4.3.28:** Name Checker: a space follows Ma. in check report names (Ma.Alexandra becomes Ma. Alexandra). Names that only start with "Ma", like Marlea, get no dot. No Apps Script change.
 
