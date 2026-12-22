@@ -2833,7 +2833,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.18";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.19";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3124,7 +3124,7 @@ function detect(ws){
     const fc=fnd(/^(first\s*name|given\s*name)/i);
     if(fc){const mc=fnd(/^(middle\s*(name|initial)|m\.?\s?i\.?$)/i),sc=fnd(/^(suffix|extension|ext\b)/i);parts=[best.name,fc,mc,sc].filter(Boolean)}
   }
-  return{hr:best.hr,name:best.name,eff:best.eff,parts,st:find(/^status\b/i),bd:find(/birth\s*-?\s*date|date\s*of\s*birth|birthday|^b-?day/i)||find(/birth/i),sx:find(/\b(sex|gender)\b/i),prem:find(/premium\s*paid/i)||find(/net\s*premium/i)||find(/^premium\b/i)||find(/premium/i),gp:find(/gross\s*prem/i),si:find(/sum\s*insured|amount\s*of\s*(insurance|coverage)|insurance\s*amount|^coverage\b/i)||find(/loan\s*amount/i),age:find(/^age\b/i),opt:find(/^(unit|option|package|plan)\b|\b(unit|option|package)\s*(no\.?|number|#)?$/i),exp:find(/expir/i),term:find(/^term\b/i),labels,found:true};
+  return{hr:best.hr,name:best.name,eff:best.eff,parts,st:find(/^status\b/i),bd:find(/birth\s*-?\s*date|date\s*of\s*birth|birthday|^b-?day/i)||find(/birth/i),sx:find(/\b(sex|gender)\b/i),prem:find(/premium\s*paid/i)||find(/net\s*premium/i)||find(/^premium\b/i)||find(/premium/i),gp:find(/gross\s*(prem|amount)/i)||find(/^gross\b|^g\.?p\.?$/i)||find(/^(total\s*)?prem(ium)?(\s*amount)?$/i),si:find(/sum\s*insured|amount\s*of\s*(insurance|coverage)|insurance\s*amount|^coverage\b/i)||find(/loan\s*amount/i),age:find(/^age\b/i),opt:find(/^(unit|option|package|plan)\b|\b(unit|option|package)\s*(no\.?|number|#)?$/i),exp:find(/expir/i),term:find(/^term\b/i),labels,found:true};
 }
 /* ---- read the members of the chosen sheet ---- */
 function readRows(s){
@@ -3479,11 +3479,11 @@ function card(s,id){
 const tbl=(head,body)=>'<div class="nc-wrap"><table><tr>'+head.map(h=>"<th>"+h+"</th>").join("")+"</tr>"+body+"</table></div>";
 const more=(n)=>n>CAP?'<p class="nc-mut" style="margin-top:8px">Showing the first '+CAP+" of "+n.toLocaleString()+". The check report lists all of them.</p>":"";
 function render(){
-  /* v4.3.18: FICCO SRRS takes every sheet named with the plan (LPPI ...) as that plan and adds the sheets of different centers together */
-  /* v4.3.18: FICCO SRRS recognises more SII LAB sheet names (LAB SII, SPP-LAB, LABORATORY, "LAB 17 below", "SII 18 above") */
-  /* v4.3.18: FICCO SRRS adds age-band sheets of one plan together (SII LAB 17 below + 18 below + 18 above) */
-  /* v4.3.18: FICCO SRRS (and its twin page) now use the full page width so the tables show more columns */
-  /* v4.3.18: the remark beside NET OVER(UNDER) is now an optional field in the request form (page and Excel); the fixed "*individual underpayment to collect" text is gone */
+  /* v4.3.19: FICCO SRRS takes every sheet named with the plan (LPPI ...) as that plan and adds the sheets of different centers together */
+  /* v4.3.19: FICCO SRRS recognises more SII LAB sheet names (LAB SII, SPP-LAB, LABORATORY, "LAB 17 below", "SII 18 above") */
+  /* v4.3.19: FICCO SRRS adds age-band sheets of one plan together (SII LAB 17 below + 18 below + 18 above) */
+  /* v4.3.19: FICCO SRRS (and its twin page) now use the full page width so the tables show more columns */
+  /* v4.3.19: the remark beside NET OVER(UNDER) is now an optional field in the request form (page and Excel); the fixed "*individual underpayment to collect" text is gone */
   /* v4.3.17: only the first file is shown; the other files are in a list that is closed until opened */
   const cards=(L,idf,dk)=>!L.length?"":card(L[0],idf(0))+(L.length>1?'<details data-dk="'+dk+'"'+(OPENS.has(dk)?" open":"")+'><summary>'+(L.length-1)+" more file"+(L.length===2?"":"s")+" ("+esc(L.slice(1).map(x=>arOf(x.name)).join(", "))+')</summary>'+L.slice(1).map((x,i)=>card(x,idf(i+1))).join("")+"</details>":"");
   $("#ncnew").innerHTML=cards(NEWS,i=>"n"+i,"fcur");
@@ -3680,9 +3680,9 @@ async function dlReport(){
   try{
     const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Check report");
     const wd=wb.addWorksheet("Match details");
-    /* v4.3.10: the first sheet is NO., FULL NAME, BIRTHDATE, AGE, GENDER, SUM INSURED, PREMIUM DUE, EFFECTIVITY, EXPIRY DATE, TERM; the old columns (status, match, previous list, remarks) are on the Match details sheet */
+    /* v4.3.10: the first sheet is NO., FULL NAME, BIRTHDATE, AGE, GENDER, SUM INSURED, GROSS PREMIUM, PREMIUM DUE (hidden when the age check is off), EFFECTIVITY, EXPIRY DATE, TERM; the old columns (status, match, previous list, remarks) are on the Match details sheet */
     {const DAY=864e5,XS=d=>d.getTime()/DAY+25569;
-     const H=["NO.","FULL NAME","BIRTHDATE","AGE","GENDER","SUM INSURED","PREMIUM DUE","EFFECTIVITY","EXPIRY DATE","TERM","STATUS","PREVIOUS LIST REFERENCE","REMARKS"],Wd=[6,36,12,8,9,16,14,13,13,8,12,24,70];
+     const H=["NO.","FULL NAME","BIRTHDATE","AGE","GENDER","SUM INSURED","GROSS PREMIUM","PREMIUM DUE","EFFECTIVITY","EXPIRY DATE","TERM","STATUS","PREVIOUS LIST REFERENCE","REMARKS"],Wd=[6,36,12,8,9,16,16,14,13,13,8,12,24,70];
      ws.columns=H.map((h,k)=>({header:h,width:Wd[k]}));
      const rmk=n=>{const pl=n.m?arOf(PREV[n.m.src].name):"",x=[];
       if(n.m)x.push("Found in previous list "+pl+" as "+n.m.raw+" (effectivity "+fmt(n.m.eff)+"): "+n.how);else x.push("Not found in any previous list");
@@ -3694,10 +3694,11 @@ async function dlReport(){
       ag=bd&&ef?Math.round((ef-bd)/DAY/365):null,
       tm=ef?Math.round(364/(365/12)):null,
       g=mf(n.sex||(n.m&&n.m.sex)||"")||gEstimate(n);
-      ws.addRow([k+1,n.raw,bd,bd&&ef?{formula:"ROUND((H"+r+"-C"+r+")/365,0)",result:ag}:null,g,n.si==null?null:n.si,n.pd==null?null:n.pd,ef,ef?{formula:"H"+r+"+364",result:XS(ex)}:null,ef?{formula:"ROUND((I"+r+"-H"+r+")/(365/12),0)",result:tm}:null,n.status,n.m?arOf(PREV[n.m.src].name):"",rmk(n)]);
+      ws.addRow([k+1,n.raw,bd,bd&&ef?{formula:"ROUND((I"+r+"-C"+r+")/365,0)",result:ag}:null,g,n.si==null?null:n.si,n.gp==null?null:n.gp,n.pd==null?null:n.pd,ef,ef?{formula:"I"+r+"+364",result:XS(ex)}:null,ef?{formula:"ROUND((J"+r+"-I"+r+")/(365/12),0)",result:tm}:null,n.status,n.m?arOf(PREV[n.m.src].name):"",rmk(n)]);
       if(!mf(n.sex||(n.m&&n.m.sex)||"")&&g){const c=ws.getRow(r).getCell(5),e=gEst(n);c.font={italic:true,color:{argb:"FF7F7F7F"}};if(e.weak)c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFF2CC"}}}});
-     [3,8,9].forEach(c=>{ws.getColumn(c).numFmt="mm/dd/yyyy"});[6,7].forEach(c=>{ws.getColumn(c).numFmt="#,##0.00"});[4,10].forEach(c=>{ws.getColumn(c).numFmt="0"});
-     if(EL.on){const tr=ws.addRow(["","TOTAL",null,null,null,null,R.tp]);tr.font={bold:true}}
+     [3,9,10].forEach(c=>{ws.getColumn(c).numFmt="mm/dd/yyyy"});[6,7,8].forEach(c=>{ws.getColumn(c).numFmt="#,##0.00"});[4,11].forEach(c=>{ws.getColumn(c).numFmt="0"});
+     if(!EL.on)ws.getColumn(8).hidden=true;
+     if(EL.on){const tr=ws.addRow(["","TOTAL",null,null,null,null,R.rows.reduce((t,n)=>t+(n.gp||0),0),R.tp]);tr.font={bold:true}}
      ws.getRow(1).font={bold:true};ws.views=[{state:"frozen",ySplit:1}];
      wb.calcProperties=Object.assign(wb.calcProperties||{},{fullCalcOnLoad:true})}
     
@@ -5241,7 +5242,7 @@ const MON={};
   const isNum = v => typeof v === 'number' && isFinite(v);
   const r2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
   const txt = v => (v == null ? '' : String(v));
-  const SRBC = /business\s*c(e|ent)|(^|[^a-z])b\.?c\.?(?![a-z])/i;   // Business Center sheets: BC1, BC TAGUM, BUSINESS CENTER 2 (v4.3.18)
+  const SRBC = /business\s*c(e|ent)|(^|[^a-z])b\.?c\.?(?![a-z])/i;   // Business Center sheets: BC1, BC TAGUM, BUSINESS CENTER 2 (v4.3.19)
 
   /* sheet name -> plan key (null = not a plan we summarise) */
   function planOf(name) {
@@ -5261,9 +5262,9 @@ const MON={};
     if (/^icard$|^icard/.test(n)) return 'ICARD';
     if (/^lpp(ptcash|pcl)/.test(n)) return 'LPPI PCL';
     if (/^lpp/.test(n) && /gc/.test(n)) return 'LPPI GC';
-    if (/^lpp/.test(n) && !/summary|breakdown|remit/.test(n)) return 'LPPI';   // the plan name is the key: every other LPPI sheet (single, joint, a Business Center, a town) belongs to LPPI (v4.3.18)
+    if (/^lpp/.test(n) && !/summary|breakdown|remit/.test(n)) return 'LPPI';   // the plan name is the key: every other LPPI sheet (single, joint, a Business Center, a town) belongs to LPPI (v4.3.19)
     if (/infra/.test(n)) return 'SII INFRA';
-    if (/(sii|spp).*lab|lab.*(sii|spp)/.test(n) && !/infra|pref/.test(n)) return 'SII LAB';   // any order: SII LAB, LAB SII, SPP-LAB, SII LABORATORY (v4.3.18)
+    if (/(sii|spp).*lab|lab.*(sii|spp)/.test(n) && !/infra|pref/.test(n)) return 'SII LAB';   // any order: SII LAB, LAB SII, SPP-LAB, SII LABORATORY (v4.3.19)
     if (/^lab(oratory|s)?\d{1,2}(and|to)?(below|above|under|over|up)/.test(n)) return 'SII LAB';   // "LAB 17 below" with no SII in the name
     if (/^(sii|spp)\d{1,2}(and|to|yo|yrs?|years?(old)?)?(below|above|under|over|up)/.test(n)) return 'SII LAB';   // "SII 17 below / SII 18 above": the age-band sheets belong to SII LAB
     if (/^(sii|spp)/.test(n)) {
@@ -5422,8 +5423,8 @@ const MON={};
       }
     }
     const plans = {};
-    const SRBAND = /(^|[^0-9])\d{1,2}\s*(yo|y\/o|yrs?\.?|years?(\s*old)?)?[\s\-&+,.\/]*(and\s*|to\s*)?(below|above|under|over|up)\b/i;   // age-band sheets (17 below, 18 below, 18 above) hold different members and are added together (v4.3.18)
-    /* one plan, one run; a branch with several Business Center sheets runs each center on its own, then the centers are added together (v4.3.18) */
+    const SRBAND = /(^|[^0-9])\d{1,2}\s*(yo|y\/o|yrs?\.?|years?(\s*old)?)?[\s\-&+,.\/]*(and\s*|to\s*)?(below|above|under|over|up)\b/i;   // age-band sheets (17 below, 18 below, 18 above) hold different members and are added together (v4.3.19)
+    /* one plan, one run; a branch with several Business Center sheets runs each center on its own, then the centers are added together (v4.3.19) */
     const runPlan = (plan, sheets, plans, grp) => {
       let list = sheets.filter(x => x.parsed && x.parsed.last);
       const mem = sheets.filter(x => x.parsed && x.parsed.members);

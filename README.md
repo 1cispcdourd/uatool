@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v4.3.18
+**Current version:** v4.3.19
 
 ## Tools
 
@@ -49,6 +49,8 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Values are shown exactly as the Google Sheet displays them (percent signs, dates). Empty cells are left out. Header labels come from the sheet, so new columns appear without changing the page. Columns are matched by the header row (NAME OF COOPERATIVE) of each tab, so a new plan tab is picked up too; hidden tabs are ignored.
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+
+**v4.3.19:** Name Checker: the downloaded report's first sheet now has a Gross Premium column copied from the current list, beside Sum Insured. Premium Due is hidden when the age check is off.
 
 **v4.3.18:** Request for payment (refund form): the fixed note "*individual underpayment to collect" beside the NET REFUND / NET OVER(UNDER) table is replaced by an optional **Remark beside NET OVER(UNDER)** box in the *Reconciliation block* of the form. Type any remark; it prints on the page and in the Excel download beside the table, and nothing prints when the box is blank. The amounts are unchanged. No Apps Script change. FICCO SRRS (and the page that shares its layout) now uses the full width of the window instead of a centered 1100 px column, so the tables show more columns before scrolling sideways. FICCO SRRS now adds the age-band sheets of one plan together, e.g. **SII LAB 17 below + 18 below** (and 18 above): counts, sum insured and premium are summed, the member lists are joined, and the source line names every sheet used. Before, only the 18 below / 18 above pair was added. FICCO SRRS also recognises more SII LAB sheet names, because branches name them differently: SII or SPP before or after LAB, LABORATORY, "LAB 17 below" without SII, and "SII 17 below / SII 18 above". The same applies to the SII LAB column of the Summary Breakdown. FICCO SRRS also handles branches with several LPPI sheets (Business Centers or any other split): the plan name is the key, so every sheet whose name starts with LPPI (not GC / PCL, not a summary sheet) is read as LPPI. Sheets that only differ by Single / Joint / Total are combined as before. Sheets with a different extra word (BC1, BC TAGUM, a town, a number) are separate parts that are read on their own and then added together as one LPPI plan: counts, amounts, member list and FICA. The adjustment is taken against the Summary Breakdown total of the whole plan. A consolidated sheet that equals all the other sheets together is not counted twice, and a note lists the sheets added.
 
