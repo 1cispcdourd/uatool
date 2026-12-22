@@ -2833,7 +2833,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.19";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.20";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3479,11 +3479,11 @@ function card(s,id){
 const tbl=(head,body)=>'<div class="nc-wrap"><table><tr>'+head.map(h=>"<th>"+h+"</th>").join("")+"</tr>"+body+"</table></div>";
 const more=(n)=>n>CAP?'<p class="nc-mut" style="margin-top:8px">Showing the first '+CAP+" of "+n.toLocaleString()+". The check report lists all of them.</p>":"";
 function render(){
-  /* v4.3.19: FICCO SRRS takes every sheet named with the plan (LPPI ...) as that plan and adds the sheets of different centers together */
-  /* v4.3.19: FICCO SRRS recognises more SII LAB sheet names (LAB SII, SPP-LAB, LABORATORY, "LAB 17 below", "SII 18 above") */
-  /* v4.3.19: FICCO SRRS adds age-band sheets of one plan together (SII LAB 17 below + 18 below + 18 above) */
-  /* v4.3.19: FICCO SRRS (and its twin page) now use the full page width so the tables show more columns */
-  /* v4.3.19: the remark beside NET OVER(UNDER) is now an optional field in the request form (page and Excel); the fixed "*individual underpayment to collect" text is gone */
+  /* v4.3.20: FICCO SRRS takes every sheet named with the plan (LPPI ...) as that plan and adds the sheets of different centers together */
+  /* v4.3.20: FICCO SRRS recognises more SII LAB sheet names (LAB SII, SPP-LAB, LABORATORY, "LAB 17 below", "SII 18 above") */
+  /* v4.3.20: FICCO SRRS adds age-band sheets of one plan together (SII LAB 17 below + 18 below + 18 above) */
+  /* v4.3.20: FICCO SRRS (and its twin page) now use the full page width so the tables show more columns */
+  /* v4.3.20: the remark beside NET OVER(UNDER) is now an optional field in the request form (page and Excel); the fixed "*individual underpayment to collect" text is gone */
   /* v4.3.17: only the first file is shown; the other files are in a list that is closed until opened */
   const cards=(L,idf,dk)=>!L.length?"":card(L[0],idf(0))+(L.length>1?'<details data-dk="'+dk+'"'+(OPENS.has(dk)?" open":"")+'><summary>'+(L.length-1)+" more file"+(L.length===2?"":"s")+" ("+esc(L.slice(1).map(x=>arOf(x.name)).join(", "))+')</summary>'+L.slice(1).map((x,i)=>card(x,idf(i+1))).join("")+"</details>":"");
   $("#ncnew").innerHTML=cards(NEWS,i=>"n"+i,"fcur");
@@ -3695,9 +3695,10 @@ async function dlReport(){
       tm=ef?Math.round(364/(365/12)):null,
       g=mf(n.sex||(n.m&&n.m.sex)||"")||gEstimate(n);
       ws.addRow([k+1,n.raw,bd,bd&&ef?{formula:"ROUND((I"+r+"-C"+r+")/365,0)",result:ag}:null,g,n.si==null?null:n.si,n.gp==null?null:n.gp,n.pd==null?null:n.pd,ef,ef?{formula:"I"+r+"+364",result:XS(ex)}:null,ef?{formula:"ROUND((J"+r+"-I"+r+")/(365/12),0)",result:tm}:null,n.status,n.m?arOf(PREV[n.m.src].name):"",rmk(n)]);
-      if(!mf(n.sex||(n.m&&n.m.sex)||"")&&g){const c=ws.getRow(r).getCell(5),e=gEst(n);c.font={italic:true,color:{argb:"FF7F7F7F"}};if(e.weak)c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFF2CC"}}}});
+     });
      [3,9,10].forEach(c=>{ws.getColumn(c).numFmt="mm/dd/yyyy"});[6,7,8].forEach(c=>{ws.getColumn(c).numFmt="#,##0.00"});[4,11].forEach(c=>{ws.getColumn(c).numFmt="0"});
      if(!EL.on)ws.getColumn(8).hidden=true;
+     [3,4,5,9,10,11,12].forEach(c=>{ws.getColumn(c).alignment={horizontal:"center"}});
      if(EL.on){const tr=ws.addRow(["","TOTAL",null,null,null,null,R.rows.reduce((t,n)=>t+(n.gp||0),0),R.tp]);tr.font={bold:true}}
      ws.getRow(1).font={bold:true};ws.views=[{state:"frozen",ySplit:1}];
      wb.calcProperties=Object.assign(wb.calcProperties||{},{fullCalcOnLoad:true})}
@@ -3727,8 +3728,8 @@ async function dlReport(){
       dr.columns=[["MEMBER NAME",36],["TIMES LISTED",12],["ROWS (PREMIUM)",34],["ROW KEPT (HIGHER PREMIUM)",16],["DUPLICATE ROWS TO REFUND",18],["REFUND AMOUNT (LESSER PREMIUM)",20],["SAME BIRTHDATE",28]].map(a=>({header:a[0],width:a[1]}));
       L.forEach(r=>dr.addRow(r));dr.getColumn(6).numFmt="#,##0.00";
       const tr=dr.addRow(["TOTAL REFUND",null,null,null,null,tot,""]);tr.font={bold:true};dr.getRow(1).font={bold:true};dr.views=[{state:"frozen",ySplit:1}]}}
-    if(est)rv.addRow(["Note","Gender in grey italic was estimated from the first name because the list has no gender. Please check it."]);
-    if(weak)rv.addRow(["Note","Gender with a yellow cell is a weak guess from the ending of the first name ("+weak+" members). Please check it."]);
+    if(est)rv.addRow(["Note","Some genders were estimated from the first name because the list has no gender. Please check them."]);
+    if(weak)rv.addRow(["Note",""+weak+" of those genders are weak guesses from the ending of the first name. Please check them."]);
     const buf=await wb.xlsx.writeBuffer();
     await send(NEW.base+"_CHECK_REPORT.xlsx",new Blob([buf],{type:XT}),": "+R.rows.length.toLocaleString()+" members.");
   }catch(err){status("Couldn’t build the report.",1)}
@@ -5242,7 +5243,7 @@ const MON={};
   const isNum = v => typeof v === 'number' && isFinite(v);
   const r2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
   const txt = v => (v == null ? '' : String(v));
-  const SRBC = /business\s*c(e|ent)|(^|[^a-z])b\.?c\.?(?![a-z])/i;   // Business Center sheets: BC1, BC TAGUM, BUSINESS CENTER 2 (v4.3.19)
+  const SRBC = /business\s*c(e|ent)|(^|[^a-z])b\.?c\.?(?![a-z])/i;   // Business Center sheets: BC1, BC TAGUM, BUSINESS CENTER 2 (v4.3.20)
 
   /* sheet name -> plan key (null = not a plan we summarise) */
   function planOf(name) {
@@ -5262,9 +5263,9 @@ const MON={};
     if (/^icard$|^icard/.test(n)) return 'ICARD';
     if (/^lpp(ptcash|pcl)/.test(n)) return 'LPPI PCL';
     if (/^lpp/.test(n) && /gc/.test(n)) return 'LPPI GC';
-    if (/^lpp/.test(n) && !/summary|breakdown|remit/.test(n)) return 'LPPI';   // the plan name is the key: every other LPPI sheet (single, joint, a Business Center, a town) belongs to LPPI (v4.3.19)
+    if (/^lpp/.test(n) && !/summary|breakdown|remit/.test(n)) return 'LPPI';   // the plan name is the key: every other LPPI sheet (single, joint, a Business Center, a town) belongs to LPPI (v4.3.20)
     if (/infra/.test(n)) return 'SII INFRA';
-    if (/(sii|spp).*lab|lab.*(sii|spp)/.test(n) && !/infra|pref/.test(n)) return 'SII LAB';   // any order: SII LAB, LAB SII, SPP-LAB, SII LABORATORY (v4.3.19)
+    if (/(sii|spp).*lab|lab.*(sii|spp)/.test(n) && !/infra|pref/.test(n)) return 'SII LAB';   // any order: SII LAB, LAB SII, SPP-LAB, SII LABORATORY (v4.3.20)
     if (/^lab(oratory|s)?\d{1,2}(and|to)?(below|above|under|over|up)/.test(n)) return 'SII LAB';   // "LAB 17 below" with no SII in the name
     if (/^(sii|spp)\d{1,2}(and|to|yo|yrs?|years?(old)?)?(below|above|under|over|up)/.test(n)) return 'SII LAB';   // "SII 17 below / SII 18 above": the age-band sheets belong to SII LAB
     if (/^(sii|spp)/.test(n)) {
@@ -5423,8 +5424,8 @@ const MON={};
       }
     }
     const plans = {};
-    const SRBAND = /(^|[^0-9])\d{1,2}\s*(yo|y\/o|yrs?\.?|years?(\s*old)?)?[\s\-&+,.\/]*(and\s*|to\s*)?(below|above|under|over|up)\b/i;   // age-band sheets (17 below, 18 below, 18 above) hold different members and are added together (v4.3.19)
-    /* one plan, one run; a branch with several Business Center sheets runs each center on its own, then the centers are added together (v4.3.19) */
+    const SRBAND = /(^|[^0-9])\d{1,2}\s*(yo|y\/o|yrs?\.?|years?(\s*old)?)?[\s\-&+,.\/]*(and\s*|to\s*)?(below|above|under|over|up)\b/i;   // age-band sheets (17 below, 18 below, 18 above) hold different members and are added together (v4.3.20)
+    /* one plan, one run; a branch with several Business Center sheets runs each center on its own, then the centers are added together (v4.3.20) */
     const runPlan = (plan, sheets, plans, grp) => {
       let list = sheets.filter(x => x.parsed && x.parsed.last);
       const mem = sheets.filter(x => x.parsed && x.parsed.members);
