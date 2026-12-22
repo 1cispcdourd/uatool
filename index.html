@@ -2940,7 +2940,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.35";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.36";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -6286,7 +6286,7 @@ async function xlsxBlob(data) {
   const gz = Uint8Array.from(atob(TPL.pk), c => c.charCodeAt(0));
   const P = JSON.parse(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
   const last = data.length + 4, L = 'ABCDEFGHIJKLMNOPQRS', NS = 'http://schemas.openxmlformats.org/', R = NS + 'officeDocument/2006/relationships';
-  const sheet = [enc.encode('<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="' + NS + 'spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>' + TPL.cols + '<sheetData>' + TPL.head)];
+  const sheet = [enc.encode('<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="' + NS + 'spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>' + TPL.cols.replace(/ hidden="1"/g, '') + '<sheetData>' + TPL.head)];
   for (let i = 0; i < data.length; i += 5000) {
     sheet.push(enc.encode(data.slice(i, i + 5000).map((row, j) => { const n = i + j + 5; return '<row r="' + n + '">' + row.map((v, c) => { const a = '<c r="' + L[c] + n + '" s="' + TPL.s[c] + '"'; return v === '' || v === null ? a + '/>' : typeof v === 'number' ? a + '><v>' + v + '</v></c>' : a + ' t="inlineStr"><is><t>' + x(v) + '</t></is></c>'; }).join('') + '</row>'; }).join('')));
     await new Promise(r => setTimeout(r, 0));
