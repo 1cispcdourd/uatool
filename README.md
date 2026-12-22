@@ -4,7 +4,7 @@ A single-file web tool (`index.html`) for 1CISP Underwriting Analysts (UAs) to p
 
 Developed by Daigo. © 2026 Daigo. All rights reserved.
 
-**Current version:** v4.3.25
+**Current version:** v4.3.26
 
 ## Tools
 
@@ -49,6 +49,8 @@ The **Underwriting Tools** button at the top opens a list of tool buttons. Pick 
    - Values are shown exactly as the Google Sheet displays them (percent signs, dates). Empty cells are left out. Header labels come from the sheet, so new columns appear without changing the page. Columns are matched by the header row (NAME OF COOPERATIVE) of each tab, so a new plan tab is picked up too; hidden tabs are ignored.
    - Needs Google Apps Script **v3.0.176** or newer (paste, then deploy a new version). The first open reads all the tabs and can take several seconds; the list is then kept for a few minutes. **Refresh from Google Sheet** reads the sheet again.
 8. **Underwriting FAQ:** a searchable list of questions and answers from the Underwriting Department FAQ deck (LPPI plan), with a section filter.
+
+**v4.3.26:** Name Checker: member names in the check report are written in Proper Case, with II, III, IV and other Roman numeral extensions in capitals. The checked list and the REMARKS text are unchanged. No Apps Script change.
 
 **v4.3.25:** Name Checker: a Reinstated member always keeps the month and day written in the current list. The year is the A.R. date year when the A.R. date option is used, otherwise the year of coverage. New members still take the full A.R. date. No Apps Script change.
 

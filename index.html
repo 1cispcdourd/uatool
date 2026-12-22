@@ -2833,7 +2833,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.25";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.26";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3676,6 +3676,11 @@ function gEst(n){
   return{g:"",weak:false};
 }
 const gEstimate=n=>gEst(n).g;
+/* v4.3.26: names in the check report are written in Proper Case; II, III, IV and other Roman numeral extensions stay in capitals; a word already in mixed case (McArthur) is kept */
+const pName=s=>String(s||"").replace(/[^\s\-'’.,()\/]+/g,w=>{
+  if(/^(ii|iii|iv|vi|vii|viii|ix|x)$/i.test(w))return w.toUpperCase();
+  if(w[0]!==w[0].toLowerCase()&&w!==w.toUpperCase())return w;
+  return w[0].toUpperCase()+w.slice(1).toLowerCase()});
 async function dlReport(){
   if(!R)return;
   try{
@@ -3698,7 +3703,7 @@ async function dlReport(){
       ag=bd&&ef?Math.round((ef-bd)/DAY/365):null,
       tm=ef?Math.round((ex-ef)/DAY/(365/12)):null,
       g=mf(n.sex||(n.m&&n.m.sex)||"")||gEstimate(n);
-      ws.addRow([k+1,n.raw,bd,bd&&ef?{formula:"ROUND(("+cE+r+"-C"+r+")/365,0)",result:ag}:null,g,n.si==null?null:n.si,n.gp==null?null:n.gp,...(P?[n.pd==null?null:n.pd]:[]),ef,ef?{formula:"EDATE("+cE+r+",12)-1",result:XS(ex)}:null,ef?{formula:"ROUND(("+cX+r+"-"+cE+r+")/(365/12),0)",result:tm}:null,n.status,n.m?arOf(PREV[n.m.src].name):"",rmk(n)]);
+      ws.addRow([k+1,pName(n.raw),bd,bd&&ef?{formula:"ROUND(("+cE+r+"-C"+r+")/365,0)",result:ag}:null,g,n.si==null?null:n.si,n.gp==null?null:n.gp,...(P?[n.pd==null?null:n.pd]:[]),ef,ef?{formula:"EDATE("+cE+r+",12)-1",result:XS(ex)}:null,ef?{formula:"ROUND(("+cX+r+"-"+cE+r+")/(365/12),0)",result:tm}:null,n.status,n.m?arOf(PREV[n.m.src].name):"",rmk(n)]);
      });
      [3,8+P,9+P].forEach(c=>{ws.getColumn(c).numFmt="mm/dd/yyyy"});(P?[6,7,8]:[6,7]).forEach(c=>{ws.getColumn(c).numFmt="#,##0.00"});[4,10+P].forEach(c=>{ws.getColumn(c).numFmt="0"});
      [3,4,5,8+P,9+P,10+P,11+P].forEach(c=>{ws.getColumn(c).alignment={horizontal:"center"}});
@@ -3707,26 +3712,26 @@ async function dlReport(){
      wb.calcProperties=Object.assign(wb.calcProperties||{},{fullCalcOnLoad:true})}
     
     wd.columns=[["NO",6],["MEMBER NAME",36],["BIRTHDATE",12],["GENDER",9],["ROW IN NEW LIST",10],["STATUS",11],["EFFECTIVITY IN NEW LIST",14],["PREVIOUS EFFECTIVITY",14],["EFFECTIVITY RESULT",14],["SUM INSURED",16],["GROSS PREMIUM",14],["PREMIUM PAID",14],["PREVIOUS LIST",22],["MATCH",26],["REMARKS",48]].concat(EL.on?[["AGE",8],["AGE GROUP",12],["PREMIUM DUE",14],["SERVICE FEE",14],["NET PREMIUM DUE",16]]:[]).map(a=>({header:a[0],width:a[1]}));
-    R.rows.forEach((n,i)=>wd.addRow([i+1,n.raw,n.bd||null,mf(n.sex||(n.m&&n.m.sex)||"")||gEstimate(n),n.r,n.status,n.eff,n.m?n.m.eff:null,n.newEff||n.eff,n.si==null?null:n.si,n.gp==null?null:n.gp,n.prem==null?null:n.prem,n.m?arOf(PREV[n.m.src].name):"",n.how||"Not in a previous list",n.note||""].concat(EL.on?[n.age==null?null:n.age,n.grp,n.pd,n.sf,n.np]:[])));
+    R.rows.forEach((n,i)=>wd.addRow([i+1,pName(n.raw),n.bd||null,mf(n.sex||(n.m&&n.m.sex)||"")||gEstimate(n),n.r,n.status,n.eff,n.m?n.m.eff:null,n.newEff||n.eff,n.si==null?null:n.si,n.gp==null?null:n.gp,n.prem==null?null:n.prem,n.m?arOf(PREV[n.m.src].name):"",n.how||"Not in a previous list",n.note||""].concat(EL.on?[n.age==null?null:n.age,n.grp,n.pd,n.sf,n.np]:[])));
     let est=0,weak=0;R.rows.forEach((n,i)=>{if(!mf(n.sex||(n.m&&n.m.sex)||"")&&gEstimate(n)){const c=wd.getRow(i+2).getCell(4),e=gEst(n);c.font={italic:true,color:{argb:"FF7F7F7F"}};if(e.weak){c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFF2CC"}};weak++}est++}});
         [3,7,8,9].forEach(c=>{wd.getColumn(c).numFmt="mm/dd/yyyy"});[10,11,12].forEach(c=>{wd.getColumn(c).numFmt="#,##0.00"});
     if(EL.on){[18,19,20].forEach(c=>{wd.getColumn(c).numFmt="#,##0.00"});const tr=wd.addRow(["","TOTAL",null,null,null,null,null,null,null,null,null,null,null,null,"",null,null,R.tp,R.ts,R.tn]);tr.font={bold:true}}
     wd.getRow(1).font={bold:true};wd.views=[{state:"frozen",ySplit:1}];
     const rv=wb.addWorksheet("Review");
     rv.columns=[["TYPE",34],["NAME",36],["ROW / LIST",22],["DETAIL",50]].map(a=>({header:a[0],width:a[1]}));
-    R.poss.forEach(n=>n.cands.forEach(c=>rv.addRow(["Possible match"+(acc.has(c.ck)?" (accepted: Renewal)":""),n.raw,"Row "+n.r,c.p.raw+" in "+arOf(PREV[c.p.src].name)+", effectivity "+fmt(c.p.eff)+" - "+c.why+" ("+c.bdn+")"])));
-    R.dups.forEach(a=>rv.addRow(["Listed more than once",a[0].raw,"Rows "+a.map(n=>n.r).join(", "),a.map(n=>n.status+" "+fmt(n.newEff||n.eff)).join("; ")]));
-    R.yf.forEach(n=>rv.addRow(["New member, effectivity year is not "+year,n.raw,"Row "+n.r,fmt(n.eff)+(n.newEff?" becomes "+fmt(n.newEff):"")]));
-    R.auto.forEach(n=>rv.addRow(["Renewal by similar name - please review",n.raw,"Row "+n.r,n.m.raw+" in "+arOf(PREV[n.m.src].name)+", effectivity "+fmt(n.m.eff)+" - "+n.sim.why+" ("+n.sim.bn+")"]));
-    R.nin.forEach(p=>rv.addRow(["In the previous list only",p.raw,arOf(PREV[p.src].name),"Effectivity "+fmt(p.eff)]));
-    (R.dl||R.rows.filter(n=>n.status==="Denied")).forEach(n=>rv.addRow(["Denied due to age ineligibility",n.raw,"Row "+n.r,n.note]));
+    R.poss.forEach(n=>n.cands.forEach(c=>rv.addRow(["Possible match"+(acc.has(c.ck)?" (accepted: Renewal)":""),pName(n.raw),"Row "+n.r,c.p.raw+" in "+arOf(PREV[c.p.src].name)+", effectivity "+fmt(c.p.eff)+" - "+c.why+" ("+c.bdn+")"])));
+    R.dups.forEach(a=>rv.addRow(["Listed more than once",pName(a[0].raw),"Rows "+a.map(n=>n.r).join(", "),a.map(n=>n.status+" "+fmt(n.newEff||n.eff)).join("; ")]));
+    R.yf.forEach(n=>rv.addRow(["New member, effectivity year is not "+year,pName(n.raw),"Row "+n.r,fmt(n.eff)+(n.newEff?" becomes "+fmt(n.newEff):"")]));
+    R.auto.forEach(n=>rv.addRow(["Renewal by similar name - please review",pName(n.raw),"Row "+n.r,n.m.raw+" in "+arOf(PREV[n.m.src].name)+", effectivity "+fmt(n.m.eff)+" - "+n.sim.why+" ("+n.sim.bn+")"]));
+    R.nin.forEach(p=>rv.addRow(["In the previous list only",pName(p.raw),arOf(PREV[p.src].name),"Effectivity "+fmt(p.eff)]));
+    (R.dl||R.rows.filter(n=>n.status==="Denied")).forEach(n=>rv.addRow(["Denied due to age ineligibility",pName(n.raw),"Row "+n.r,n.note]));
     rv.getRow(1).font={bold:true};
     /* v4.3.3: members entered twice in the new list - keep the entry with the higher premium, refund the lesser (duplicate) amount */
     {const pr=n=>n.prem!=null?n.prem:n.gp!=null?n.gp:null,L=[];let tot=0;
      R.dups.forEach(a=>{const v=a.map(pr);if(v.every(x=>x==null))return;
       const o=a.map((n,i)=>({n,a:v[i]==null?0:v[i]})).sort((x,y)=>y.a-x.a||x.n.r-y.n.r),k=o[0],same=new Set(a.map(n=>dk(n.bd))).size===1;
       const rf=o.slice(1).reduce((t,x)=>t+x.a,0);tot+=rf;
-      L.push([k.n.raw,a.length,o.map(x=>x.n.r+" ("+x.a.toFixed(2)+")").join("; "),k.n.r,o.slice(1).map(x=>x.n.r).join(", "),rf,same?"Yes":"No - check if the same person"])});
+      L.push([pName(k.n.raw),a.length,o.map(x=>x.n.r+" ("+x.a.toFixed(2)+")").join("; "),k.n.r,o.slice(1).map(x=>x.n.r).join(", "),rf,same?"Yes":"No - check if the same person"])});
      if(L.length){const dr=wb.addWorksheet("Double entry refund");
       dr.columns=[["MEMBER NAME",36],["TIMES LISTED",12],["ROWS (PREMIUM)",34],["ROW KEPT (HIGHER PREMIUM)",16],["DUPLICATE ROWS TO REFUND",18],["REFUND AMOUNT (LESSER PREMIUM)",20],["SAME BIRTHDATE",28]].map(a=>({header:a[0],width:a[1]}));
       L.forEach(r=>dr.addRow(r));dr.getColumn(6).numFmt="#,##0.00";
