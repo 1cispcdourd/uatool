@@ -2833,7 +2833,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.22";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.23";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3680,9 +3680,12 @@ async function dlReport(){
   try{
     const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet("Check report");
     const wd=wb.addWorksheet("Match details");
-    /* v4.3.10: the first sheet is NO., FULL NAME, BIRTHDATE, AGE, GENDER, SUM INSURED, GROSS PREMIUM, PREMIUM DUE (hidden when the age check is off), EFFECTIVITY, EXPIRY DATE, TERM; the old columns (status, match, previous list, remarks) are on the Match details sheet */
+    /* v4.3.10: the first sheet is NO., FULL NAME, BIRTHDATE, AGE, GENDER, SUM INSURED, GROSS PREMIUM, PREMIUM DUE (left out when the age check is off), EFFECTIVITY, EXPIRY DATE, TERM; the old columns (status, match, previous list, remarks) are on the Match details sheet */
     {const DAY=864e5,XS=d=>d.getTime()/DAY+25569;
      const H=["NO.","FULL NAME","BIRTHDATE","AGE","GENDER","SUM INSURED","GROSS PREMIUM","PREMIUM DUE","EFFECTIVITY","EXPIRY DATE","TERM","STATUS","PREVIOUS LIST REFERENCE","REMARKS"],Wd=[6,36,12,8,9,16,16,14,13,13,8,12,24,70];
+     /* v4.3.23: with the age check off there is no PREMIUM DUE column, so the columns after it move one to the left */
+     const P=EL.on?1:0,cE=P?"I":"H",cX=P?"J":"I";
+     if(!P){H.splice(7,1);Wd.splice(7,1)}
      ws.columns=H.map((h,k)=>({header:h,width:Wd[k]}));
      const rmk=n=>{const pl=n.m?arOf(PREV[n.m.src].name):"",x=[];
       if(n.m)x.push("Found in previous list "+pl+" as "+n.m.raw+" (effectivity "+fmt(n.m.eff)+"): "+n.how);else x.push("Not found in any previous list");
@@ -3694,11 +3697,10 @@ async function dlReport(){
       ag=bd&&ef?Math.round((ef-bd)/DAY/365):null,
       tm=ef?Math.round((ex-ef)/DAY/(365/12)):null,
       g=mf(n.sex||(n.m&&n.m.sex)||"")||gEstimate(n);
-      ws.addRow([k+1,n.raw,bd,bd&&ef?{formula:"ROUND((I"+r+"-C"+r+")/365,0)",result:ag}:null,g,n.si==null?null:n.si,n.gp==null?null:n.gp,n.pd==null?null:n.pd,ef,ef?{formula:"EDATE(I"+r+",12)-1",result:XS(ex)}:null,ef?{formula:"ROUND((J"+r+"-I"+r+")/(365/12),0)",result:tm}:null,n.status,n.m?arOf(PREV[n.m.src].name):"",rmk(n)]);
+      ws.addRow([k+1,n.raw,bd,bd&&ef?{formula:"ROUND(("+cE+r+"-C"+r+")/365,0)",result:ag}:null,g,n.si==null?null:n.si,n.gp==null?null:n.gp,...(P?[n.pd==null?null:n.pd]:[]),ef,ef?{formula:"EDATE("+cE+r+",12)-1",result:XS(ex)}:null,ef?{formula:"ROUND(("+cX+r+"-"+cE+r+")/(365/12),0)",result:tm}:null,n.status,n.m?arOf(PREV[n.m.src].name):"",rmk(n)]);
      });
-     [3,9,10].forEach(c=>{ws.getColumn(c).numFmt="mm/dd/yyyy"});[6,7,8].forEach(c=>{ws.getColumn(c).numFmt="#,##0.00"});[4,11].forEach(c=>{ws.getColumn(c).numFmt="0"});
-     if(!EL.on)ws.getColumn(8).hidden=true;
-     [3,4,5,9,10,11,12].forEach(c=>{ws.getColumn(c).alignment={horizontal:"center"}});
+     [3,8+P,9+P].forEach(c=>{ws.getColumn(c).numFmt="mm/dd/yyyy"});(P?[6,7,8]:[6,7]).forEach(c=>{ws.getColumn(c).numFmt="#,##0.00"});[4,10+P].forEach(c=>{ws.getColumn(c).numFmt="0"});
+     [3,4,5,8+P,9+P,10+P,11+P].forEach(c=>{ws.getColumn(c).alignment={horizontal:"center"}});
      if(EL.on){const tr=ws.addRow(["","TOTAL",null,null,null,null,R.rows.reduce((t,n)=>t+(n.gp||0),0),R.tp]);tr.font={bold:true}}
      ws.getRow(1).font={bold:true};ws.views=[{state:"frozen",ySplit:1}];
      wb.calcProperties=Object.assign(wb.calcProperties||{},{fullCalcOnLoad:true})}
