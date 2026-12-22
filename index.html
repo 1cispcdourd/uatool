@@ -783,7 +783,7 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
 <div class="nc-set">
   <label class="nc-f"><span>Year of coverage</span><input type="number" id="ncyear" min="1990" max="2200" step="1"></label>
   <label class="ns-chk"><input type="checkbox" id="ncfix"> Also change the effectivity year of New members when it is not the year of coverage</label>
-  <label class="ns-chk"><input type="checkbox" id="ncar"> Use the A.R. date as the effectivity of New and Reinstated members (otherwise the encoded effectivity is kept)</label>
+  <label class="ns-chk"><input type="checkbox" id="ncar"> Use the A.R. date: New members take it as their effectivity; Reinstated members take only its year</label>
   <label class="nc-f"><span>A.R. date</span><input type="date" id="ncardt"></label>
 </div>
 <p class="nc-mut" id="ncyh" style="margin-top:8px"></p>
@@ -819,7 +819,7 @@ window.GSP={plan(){},start(){return 0},stop(){},mount(el,msg){el.textContent=msg
   <ul>
     <li>A name matches when the words are the same, ignoring capital letters, commas, dots and extra spaces (for example &ldquo;Abad, Danica P.&rdquo; and &ldquo;ABAD DANICA P&rdquo; are the same name).</li>
     <li><b>Renewal:</b> the name is in a previous list. The Status is set to Renewal and the Effectivity date becomes the previous effectivity date with the year changed to the year of coverage. If the name is in more than one previous list, the latest previous coverage is used (its effectivity date).</li>
-    <li><b>Reinstated:</b> the member is not in the previous year's list but only in an older one (a lapse of a year or more, up to 3 years, by the effectivity year of the latest coverage), so it is not a Renewal. The Status is set to Reinstated and the Effectivity date is the encoded one, or the A.R. date if you tick that option under Settings.</li>
+    <li><b>Reinstated:</b> the member is not in the previous year's list but only in an older one (a lapse of a year or more, up to 3 years, by the effectivity year of the latest coverage), so it is not a Renewal. The Status is set to Reinstated and the Effectivity date is the encoded month and day with the year changed to the year of coverage (for example 01/01/2026 becomes 01/01/2027), or the A.R. date if you tick that option under Settings.</li>
     <li><b>Denied (age):</b> when the age check is on, a New member who is older than the maximum age on the effectivity date is set to Denied, with no premium. This includes a member whose last coverage was more than 3 years back. Renewal and Reinstated overage members stay and are listed as overage.</li>
     <li><b>Still New:</b> if the latest previous coverage is more than 3 years back (by its effectivity year), the member is New. Also if it was under 12 months (Expiry or Term column of the previous list), the member is still New, and the Effectivity date becomes the <b>day after the previous expiry date</b> (for example previous coverage 06/26/2026 to 01/25/2027 gives 01/26/2027). A previous list without an Expiry or Term column is read as a 12-month coverage.</li>
     <li><b>New:</b> the name is in no previous list. The Status is set to New and its Effectivity date is the encoded one, or the A.R. date if you tick that option under Settings (or the year change option above).</li>
@@ -2833,7 +2833,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.23";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.25";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3448,7 +3448,8 @@ function compute(){
   for(const n of rows){
     n.note="";const kd=n.m?classify(n.m):"";
     if(n.m&&kd==="renew"){n.status="Renewal";n.newEff=withYear(n.m.eff,year);ren++}
-    else if(n.m&&kd==="lapsed"){n.status="Reinstated";n.newEff=arD||null;rein++;n.note="Lapsed: not in the previous year ("+(year-1)+"), last coverage "+fmt(n.m.eff)+(arD?". Effectivity is the A.R. date "+fmt(arD):". Encoded effectivity kept")}
+    else if(n.m&&kd==="lapsed"){n.status="Reinstated";n.newEff=withYear(n.eff,arD?arD.getUTCFullYear():year);rein++; /* v4.3.25: month and day of the current list; year of the A.R. date if used, else the year of coverage */
+      n.note="Lapsed: not in the previous year ("+(year-1)+"), last coverage "+fmt(n.m.eff)+". Effectivity is the encoded month and day with the "+(arD?"year of the A.R. date":"year of coverage")+" ("+fmt(n.newEff)+")"}
     else if(n.m&&kd==="short"&&prevExp(n.m)){const pe=prevExp(n.m),ne=new Date(pe.getTime()+864e5);n.status="New";n.newEff=ne;nw++;n.note="Previous coverage "+fmt(n.m.eff)+" to "+fmt(pe)+" was under 12 months, so the effectivity is the day after the previous expiry date ("+fmt(ne)+")"}
     else{if(kd==="short")n.note="Previous coverage "+fmt(n.m.eff)+" was under 12 months (no expiry date or term found in the previous list, encoded effectivity kept)";if(kd==="old")n.note="New - lapsed from more than 3 years from previous (last coverage "+fmt(n.m.eff)+")";n.status="New";n.newEff=arD||null;nw++;if(arD)n.note+=(n.note?". ":"")+"Effectivity is the A.R. date "+fmt(arD);else if(n.eff.getUTCFullYear()!==year){yf.push(n);if(fixNew)n.newEff=withYear(n.eff,year)}}
     n.chg=!!n.newEff&&dk(n.newEff)!==dk(n.eff);if(n.chg)chg++;
@@ -3529,7 +3530,7 @@ function render(){
     const rl=R.rows.filter(n=>n.status==="Reinstated"&&n.m);
     if(rl.length){
       const rrb=rl.slice(0,CAP).map(n=>"<tr><td>"+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.bd)+"</td><td>"+esc(n.m.raw)+"</td><td>"+esc(arOf(PREV[n.m.src].name))+"</td><td>"+fmt(n.m.eff)+"</td><td>"+esc(n.how||"")+"</td></tr>").join("");
-      h+='<details data-dk="rein"'+(OPENS.has("rein")?" open":"")+'><summary>Reinstated members ('+rl.length.toLocaleString()+')</summary><p class="nc-mut" style="margin-top:8px">These were found in a previous list, but their latest coverage is not in the previous year ('+(year-1)+'), so they are Reinstated and not Renewal. Their effectivity date is not changed.</p>'+tbl(["Row","Name in new list","Birthdate","Name in previous list","Previous list","Prev. effectivity","Match"],rrb)+more(rl.length)+"</details>";
+      h+='<details data-dk="rein"'+(OPENS.has("rein")?" open":"")+'><summary>Reinstated members ('+rl.length.toLocaleString()+')</summary><p class="nc-mut" style="margin-top:8px">These were found in a previous list, but their latest coverage is not in the previous year ('+(year-1)+'), so they are Reinstated and not Renewal. '+"Their effectivity date keeps its month and day, with the year changed to "+(useAR&&arDate?arDate.slice(0,4)+" (the A.R. date year)":year)+"."+'</p>'+tbl(["Row","Name in new list","Birthdate","Name in previous list","Previous list","Prev. effectivity","Match"],rrb)+more(rl.length)+"</details>";
     }
     if(R.dups.length)h+='<details data-dk="dups"'+(OPENS.has("dups")?" open":"")+'><summary>Names listed more than once in the new list ('+R.dups.length.toLocaleString()+')</summary>'+tbl(["Name","Rows","Status","Effectivity"],R.dups.slice(0,CAP).map(a=>"<tr><td>"+esc(a[0].raw)+"</td><td>"+a.map(n=>n.r).join(", ")+"</td><td>"+a.map(n=>n.status).join(", ")+"</td><td>"+a.map(n=>fmt(n.newEff||n.eff)).join(", ")+"</td></tr>").join(""))+more(R.dups.length)+"</details>";
     if(R.yf.length)h+='<details data-dk="yf"'+(OPENS.has("yf")?" open":"")+'><summary>New members whose effectivity year is not '+year+' ('+R.yf.length.toLocaleString()+')</summary><p class="nc-mut" style="margin-top:8px">'+(fixNew?"The year is changed to "+year+" in the downloaded list.":"They are not changed. Tick the option under Settings to change their year to "+year+".")+"</p>"+tbl(["Row","Name","Effectivity",fixNew?"Becomes":""],R.yf.slice(0,CAP).map(n=>"<tr><td>"+n.r+"</td><td>"+esc(n.raw)+"</td><td>"+fmt(n.eff)+"</td><td>"+(fixNew?fmt(n.newEff):"")+"</td></tr>").join(""))+more(R.yf.length)+"</details>";
