@@ -2891,7 +2891,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.32";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.33";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -6375,8 +6375,9 @@ function members(rows) {
       sex = g || 'F'; fill.push('gender ' + sex + (g ? ' (from first name)' : ' (name unclear, set to F)'));
     }
     const raw = String(r[C_.st] || '').trim().toUpperCase();
-    let st = /^(RI\b|REIN)/.test(raw) ? 'RI' : raw.charAt(0);
-    if (!st) { st = 'R'; fill.push('status R (was blank)'); }
+    /* v4.3.33: only R, N and RI (or the words); blank or anything else becomes N */
+    const st = /^(RI$|RE-? ?INSTAT)/.test(raw) ? 'RI' : /^(R$|RENEW)/.test(raw) ? 'R' : 'N';
+    if (!/^(N|NEW|R|RI)$|^(RENEW|RE-? ?INSTAT)/.test(raw)) fill.push('status N (was ' + (raw || 'blank') + ')');
     let term = num(r[C_.term]);
     if (!term) { term = eff && exp ? Math.max(1, Math.round((exp - eff) / (365 / 12))) : ''; if (term) fill.push('term ' + term); }
     out.push({ id: String(r[C_.id] == null ? '' : r[C_.id]).trim() || cut.id, name, bd: born, age, sex, st, sum: num(r[C_.sum]), prem: num(r[C_.prem]), eff, exp, term, fill });
