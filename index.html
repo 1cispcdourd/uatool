@@ -2940,7 +2940,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.36";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.38";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -6352,6 +6352,9 @@ function planOfSheet(name, rows) {
   if (saved === 'skip' || CF_PLANS.includes(saved)) return saved;
   let p = matchPlan(name);
   const h = rows.findIndex(r => r && r.some(c => /birth/i.test(c || '')));
+  /* v4.3.37: "GYRT" and "Officers & Volunteers" sit in different header cells */
+  const top = squash(rows.slice(0, Math.max(h, 0)).map(r => (r || []).join(' ')).join(' '));
+  if (!p && /GYRT/.test(top) && /OFFICERS?(AND)?VOLUNTEERS?/.test(top)) return 'GYRT OFFICERS/VOLUNTEERS';
   for (let i = 0; !p && i < h; i++) for (const c of rows[i] || []) if (!p && typeof c === 'string' && /[a-z]{3}/i.test(c)) p = matchPlan(c);
   return p;
 }
@@ -6376,6 +6379,9 @@ function readSheets(X, wb) {
     if (!m.length) return;
     const x = { sn, rows, n: m.length, plan: planOfSheet(sn, rows), note: '', med: (() => { const d = m.map(p => p.eff).filter(v => typeof v === 'number').sort((a, b) => a - b); return d.length ? d[d.length >> 1] : 0; })(), keys: m.map(p => squash(p.name) + '|' + (+p.prem || 0).toFixed(2)), ik: m.map(p => (p.id ? 'ID' + p.id + '|' : '') + (+p.prem || 0).toFixed(2)) };
     x.hid = hid(i);
+    /* v4.3.37: "as per Ref. S.I No. 99807 dated 05/13/2026" printed on the list, used when the monitoring sheet has none */
+    const ref = rows.map(r => (r || []).join(' ')).join('\n').match(/S\.?\s?I\.?\s*No\.?\s*(\d{4,})\s*dated\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i);
+    if (ref) x.si = [ref[1], ref[4] + '-' + ref[2].padStart(2, '0') + '-' + ref[3].padStart(2, '0')];
     if (x.hid) x.note = 'hidden sheet';
     if (!learned()[squash(sn)] && /ADJ|HOMEPROTECT/.test(squash(sn))) { x.plan = 'skip'; x.note = 'adjustment or non-life sheet'; }
     out.push(x);
@@ -6413,10 +6419,11 @@ function members(rows) {
   const head = [];
   for (let i = (rows[h - 1] || []).some(c => /(client|cilent) ?id/i.test(c || '')) ? h - 1 : h; i < h + 2; i++) (rows[i] || []).forEach((c, k) => { if (typeof c === 'string') head[k] = (head[k] || '') + ' ' + c.replace(/\s+/g, ' '); });
   const col = (...res) => { for (const re of res) { const k = head.findIndex(t => t && re.test(t)); if (k >= 0) return k; } return -1; };
-  const C_ = { id: col(/(client|cilent) ?id|id ?(no|#)/i), bd: col(/birth/i), age: col(/\bage\b/i), sex: col(/gender/i), st: col(/status of|status \(/i), sum: col(/sum insured|amount of cov/i), eff: col(/effectiv/i, /payment date/i), exp: col(/expir/i), term: col(/\bterm\b/i), prem: col(/^ *cisp(?! *comput)/i, /net premium/i, /premium paid/i, /premium/i), full: col(/last ?name ?\/ ?first/i) };
+  const C_ = { id: col(/(client|cilent) ?id|id ?(no|#)/i), bd: col(/birth/i), age: col(/\bage\b/i), sex: col(/gender/i), st: col(/status of|status \(/i, /^\s*status\b/i), sum: col(/sum insured|amount of cov/i), eff: col(/effectiv/i, /payment date/i), exp: col(/expir/i), term: col(/\bterm\b/i), prem: col(/^ *cisp(?! *comput)/i, /net premium/i, /premium paid/i, /premium/i), full: col(/last ?name ?\/ ?first/i, /full ?name/i) };
   const out = [];
   for (let i = h + 1; i < rows.length; i++) {
     const r = rows[i]; if (!r) continue;
+    if (r.some(c => /^\s*EXCLUDED BY\b/i.test(c || ''))) break;   // v4.3.37: the excluded list under the table is not counted
     const oth = /^others?$/i.test(String(r[C_.bd]).trim()), bd = oth ? String(r[C_.bd]).trim() : day(r[C_.bd]); if ((bd === null && !(num(r[C_.sum]) > 0 && /[A-Za-z\u00d1\u00f1.]\s*,\s*[A-Za-z]/.test(r.join(' ')))) || (oth && !(num(r[C_.id]) > 0 || r.some(c => /^\s*\d{3,}\s*[A-Za-z\u00d1\u00f1]/.test(String(c)))))) continue;
     const parts = r.slice(Math.max(C_.id, 0) + 1, C_.bd).map(c => String(c == null ? '' : c).trim()).filter(c => c && !/^[ab]\.$|^(married|single|widow)|^(member|spouse|child|son|daughter|principal|dependent|beneficiary|non-?member)$/i.test(c));
     let name = C_.full >= 0 ? String(r[C_.full] || '').trim() : '';
@@ -6555,11 +6562,11 @@ async function build(batch) {
   const si = await askScript('ficcosi', { year, month: m, tab: g('cfUa').value });
   const map = {}, notes = [], noSi = new Set(), data = [], fills = [];
   if (si && si.ok) si.rows.forEach(r => { map[r[0].toUpperCase() + '|' + r[1].toUpperCase()] = [r[2], r[3]]; });
-  else notes.push('S.I No. and S.I Date are blank: ' + (!si ? 'the Google Sheet could not be reached.' : si.error === 'action' ? 'paste and deploy the new directory-apps-script.gs.' : si.error === 'auth' ? 'log in as a UA.' : si.error === 'year' ? 'no saved FICCO ' + year + ' sheet (or its month dates are not ' + year + ').' : 'the ' + g('cfUa').value + ' tab could not be read.'));
-  list.slice().sort((a, b) => a.branch.localeCompare(b.branch)).forEach(f => f.sheets.forEach(({ plan, rows }) => {
+  else notes.push('S.I No. and S.I Date were not read from the monitoring sheet: ' + (!si ? 'the Google Sheet could not be reached.' : si.error === 'action' ? 'paste and deploy the new directory-apps-script.gs.' : si.error === 'auth' ? 'log in as a UA.' : si.error === 'year' ? 'no saved FICCO ' + year + ' sheet (or its month dates are not ' + year + ').' : 'the ' + g('cfUa').value + ' tab could not be read.'));
+  list.slice().sort((a, b) => a.branch.localeCompare(b.branch)).forEach(f => f.sheets.forEach(({ plan, rows, si: own }) => {
     if (plan === 'skip') return;
     members(rows).forEach(p => {
-      const key = f.branch + '|', s = map[key + plan] || map[key + rowPlan(plan)] || ['', ''];
+      const key = f.branch + '|', s = map[key + plan] || map[key + rowPlan(plan)] || (/^GYRT/.test(plan) && own) || ['', ''];
       if (!s[0]) noSi.add(f.branch + ' ' + plan);
       if (p.fill.length) fills.push(f.branch + ' ' + plan + ' \u2013 ' + p.name + ': ' + p.fill.join(', '));
       data.push([MN[m], p.id, s[0], day(s[1]) || s[1], f.branch, p.name, p.bd, p.age, p.sex, p.st, plan, p.sum, p.prem, plan === 'KOOPAMILYA' ? 'MICRO' : 'NONMICRO', p.eff, p.exp, p.term, s[1] ? s[1].slice(0, 7) + '-' + plan + '-' + p.term : '', '']);
@@ -6723,4 +6730,19 @@ root.addEventListener('click', e => {
 
 })();
 </script>
+<style>/* v4.3.38: in every tool a button is neutral until it is selected, then blue */
+button.p:not(.picked):not(.lg-ov *){background:var(--card)!important;border-color:var(--bd)!important;color:var(--tx)!important}
+button.picked:not(.rs-done){background:var(--ac)!important;border-color:var(--ac)!important;color:#fff!important}
+button.picked:not(.rs-done) *{color:#fff!important}
+</style>
+<script>(function(){
+const SKIP='.top button,.pc-tabs button,.mg-tabs button,.mc-ch button,.sr-tabs button,.lg-ov button,.pc-ddb,.pc-mi,.pc-x,.eye,.acit,.tdb,[data-rm],[data-delrow],[data-delsec],[data-sigdel],[data-unremind],[data-see]';
+const scopeOf=b=>b.closest('[id$="App"],.app,[id$="Ov"]')||document.body;
+/* a repainted button is found again by its id, or its data- attributes and branch */
+const keyOf=b=>b.id||JSON.stringify([Object.assign({},b.dataset),((b.closest('[data-b]')||{}).dataset||{}).b||'',Object.keys(b.dataset).length?'':b.textContent.trim()]);
+const sel=new Map();
+function mark(){sel.forEach((k,sc)=>sc.querySelectorAll('button').forEach(b=>{const on=keyOf(b)===k;if(b.classList.contains('picked')!==on)b.classList.toggle('picked',on)}))}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.matches(SKIP))return;sel.set(scopeOf(b),keyOf(b));mark()},true);
+new MutationObserver(mark).observe(document.body,{childList:true,subtree:true});
+})();</script>
 </body></html>
