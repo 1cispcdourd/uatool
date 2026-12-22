@@ -2833,7 +2833,7 @@ F.addEventListener("change",e=>{if(e.target.id!="clrs")return;const c=S.cl,v=e.t
   setTimeout(()=>location.reload(),rm?500:1900);
  });
 })();
-try{const APP_VER="v4.3.20";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
+try{const APP_VER="v4.3.21";document.title="Underwriting Processing Tool "+APP_VER;const lv=document.getElementById("lgVer");if(lv)lv.textContent=APP_VER}catch(e){}
 /* v3.0.108: restore the last draft after a refresh */
 try{if(PREV){const d=safeParse(PREV);if(d&&typeof d=="object"){Object.assign(S,d);S.pick=true;if(S.rt=="B.S. No."||S.rt=="O.R. No."||(S.rt=="Batch No."&&S.type!="uC"))S.rt="A.R. No.";form();render()}}}catch(e){}
 </script>
@@ -3690,11 +3690,11 @@ async function dlReport(){
       if(n.chg)x.push("Effectivity changed from "+fmt(n.eff)+" to "+fmt(n.newEff));
       return x.join(". ")};
      R.rows.forEach((n,k)=>{const r=k+2,ef=n.newEff||n.eff||null,bd=n.bd||null,
-      ex=ef?new Date(ef.getTime()+364*DAY):null,
+      ex=ef?new Date(addM(ef,12).getTime()-DAY):null,
       ag=bd&&ef?Math.round((ef-bd)/DAY/365):null,
-      tm=ef?Math.round(364/(365/12)):null,
+      tm=ef?Math.round((ex-ef)/DAY/(365/12)):null,
       g=mf(n.sex||(n.m&&n.m.sex)||"")||gEstimate(n);
-      ws.addRow([k+1,n.raw,bd,bd&&ef?{formula:"ROUND((I"+r+"-C"+r+")/365,0)",result:ag}:null,g,n.si==null?null:n.si,n.gp==null?null:n.gp,n.pd==null?null:n.pd,ef,ef?{formula:"I"+r+"+364",result:XS(ex)}:null,ef?{formula:"ROUND((J"+r+"-I"+r+")/(365/12),0)",result:tm}:null,n.status,n.m?arOf(PREV[n.m.src].name):"",rmk(n)]);
+      ws.addRow([k+1,n.raw,bd,bd&&ef?{formula:"ROUND((I"+r+"-C"+r+")/365,0)",result:ag}:null,g,n.si==null?null:n.si,n.gp==null?null:n.gp,n.pd==null?null:n.pd,ef,ef?{formula:"EDATE(I"+r+",12)-1",result:XS(ex)}:null,ef?{formula:"ROUND((J"+r+"-I"+r+")/(365/12),0)",result:tm}:null,n.status,n.m?arOf(PREV[n.m.src].name):"",rmk(n)]);
      });
      [3,9,10].forEach(c=>{ws.getColumn(c).numFmt="mm/dd/yyyy"});[6,7,8].forEach(c=>{ws.getColumn(c).numFmt="#,##0.00"});[4,11].forEach(c=>{ws.getColumn(c).numFmt="0"});
      if(!EL.on)ws.getColumn(8).hidden=true;
